@@ -408,3 +408,6 @@ body{overscroll-behavior:none}
 .mission-brief-panel p{margin:8px 0 0;color:#d1d6d3;line-height:1.55}
 .mission-brief-panel strong{display:block;margin-top:8px;color:#e8e9e5;font-size:14px;line-height:1.5}
 @media(max-width:760px){.mission-grid{grid-template-columns:1fr;gap:8px}.mission-card{min-height:0;padding:14px}.mission-brief-panel{grid-template-columns:1fr;gap:14px}.mission-card strong{font-size:18px}}
+
+.touch-ability{position:absolute;right:170px;bottom:94px;width:54px;height:54px;border-radius:50%;pointer-events:auto;touch-action:none;border:2px solid #d8f36a;background:#20291feF;color:#d8f36a;font-weight:900;font-size:16px;box-shadow:0 5px 18px #0008}
+@media(max-width:480px){.touch-ability{right:148px;bottom:91px;width:48px;height:48px}}
