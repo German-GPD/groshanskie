@@ -148,6 +148,8 @@ function startGame(){
   for(let k=0;k<3;k++)box(g,.2,.16,.18,roof,-w*.35+k*w*.35,h+.32,0);
   return g;
  }
+ const propMat=(color,metalness=0,roughness=.9)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
+ const asphalt=propMat(0x202728), rust=propMat(0x554039), steel=propMat(0x59636a,.65,.48), glass=propMat(0x172b32,.35,.22), hazard=propMat(0xb8a34e);
  districtBuilding(-4.5,-16.1,15.8,4.0,3.4,'ГИМНАЗИЯ №1','ГИМКА · СПОРТИВНЫЙ ЗАЛ',0x777c70);
  districtBuilding(-16.4,1.5,4.0,8.5,5.1,'ДОМ № 7','ЖИЛОЙ КВАРТАЛ',0x77706a);
  districtBuilding(16.4,2.2,4.2,8.0,4.5,'ГРОШАНСКИЕ','МИКРОРАЙОН',0x6a7774);
@@ -161,8 +163,7 @@ function startGame(){
  box(districtSign,2.7,.12,.14,steel,0,2.7,0);for(const x of [-1.15,1.15])box(districtSign,.1,2.7,.1,steel,x,1.3,0);
  const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.5,.72),new THREE.MeshBasicMaterial({map:signTexture(['РАЙОН','ГРОШАНСКИЕ']),side:THREE.DoubleSide}));sign.position.set(0,2.72,-.09);districtSign.add(sign);
 
- const propMat=(color,metalness=0,roughness=.9)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
- const asphalt=propMat(0x202728), rust=propMat(0x554039), steel=propMat(0x59636a,.65,.48), glass=propMat(0x172b32,.35,.22), hazard=propMat(0xb8a34e);
+
  function box(parent,w,h,d,material,x,y,z,rz=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.rotation.z=rz;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
  function wreck(x,z,rot=0){
    const car=new THREE.Group();car.position.set(x,0,z);car.rotation.y=rot;scene.add(car);
