@@ -65,7 +65,7 @@ const sounds=(()=>{
 })();
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function makeCharacter(color,scale=1){
+function makeCharacter(color,scale=1,variant='klimov'){
  const root=new THREE.Group();
  const mat=(c,rough=.82,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
  const cloth=mat(color), dark=mat(0x18212a), leather=mat(0x49382d), skin=mat(0xb98568), metal=mat(0x303b43,.38,.72);
@@ -106,12 +106,33 @@ function makeCharacter(color,scale=1){
  part(new THREE.BoxGeometry(.5,.52,.18),dark,0,1.12,.39);
  part(new THREE.BoxGeometry(.58,.12,.2),leather,0,1.4,.36);
  part(new THREE.BoxGeometry(.15,.16,.12),metal,.16,1.28,-.29);
+ // Distinct silhouettes: every recruit has their own recognizable kit, not just a palette swap.
+ if(variant==='tretyak'){
+  const scarf=mat(0x9b3e2e);part(new THREE.BoxGeometry(.48,.13,.5),scarf,0,1.52,-.03);
+  part(new THREE.CylinderGeometry(.29,.27,.12,12),mat(0x344c39),0,1.99,0);
+  part(new THREE.BoxGeometry(.24,.3,.22),mat(0x8c9a83),-.48,1.02,.08);
+  part(new THREE.BoxGeometry(.22,.38,.2),mat(0x344c39),.48,.9,.08);
+ }else if(variant==='shitikov'){
+  const armor=mat(0x59615a,.58,.25);
+  part(new THREE.BoxGeometry(.88,.34,.54),armor,0,1.35,-.015);
+  for(const x of [-.48,.48])part(new THREE.BoxGeometry(.3,.3,.38),mat(0x3c4743),x,1.43,0);
+  part(new THREE.BoxGeometry(.58,.58,.25),mat(0x343b37),0,1.1,.42);
+  part(new THREE.CylinderGeometry(.31,.28,.18,10),mat(0x454d48),0,2.0,0);
+ }else if(variant==='smolyakov'){
+  const red=mat(0x9d342b),gold=mat(0xb49a58,.4,.55);
+  part(new THREE.BoxGeometry(.9,.16,.56),red,0,1.53,0);
+  part(new THREE.BoxGeometry(.26,.22,.5),gold,-.5,1.32,0);
+  part(new THREE.BoxGeometry(.26,.22,.5),gold,.5,1.32,0);
+  part(new THREE.CylinderGeometry(.3,.28,.14,12),red,0,2.0,0);
+  part(new THREE.BoxGeometry(.18,.28,.18),gold,0,2.13,0);
+ }
+ root.userData.fighterVariant=variant;
  root.scale.setScalar(scale);return root;
 }
 function startGame(){
  const host=$('#game-root');host.innerHTML='';
  const scene=new THREE.Scene();scene.background=new THREE.Color(0x121b23);scene.fog=new THREE.Fog(0x121b23,18,42);
- const camera=new THREE.PerspectiveCamera(48,1,.1,100);camera.position.set(0,16,15);
+ const camera=new THREE.OrthographicCamera(-12,12,12,-12,.1,100);camera.position.set(0,32,0);camera.up.set(0,0,-1);camera.lookAt(0,0,0);
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
  scene.add(new THREE.HemisphereLight(0xb9d2dc,0x26301f,2));
  const sun=new THREE.DirectionalLight(0xffdfaa,2.1);sun.position.set(-7,13,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-16;sun.shadow.camera.right=16;sun.shadow.camera.top=16;sun.shadow.camera.bottom=-16;scene.add(sun);
@@ -201,7 +222,7 @@ function startGame(){
  const flagText=document.createElement('canvas');flagText.width=512;flagText.height=256;const ctx=flagText.getContext('2d');ctx.fillStyle='#101318';ctx.fillRect(0,0,512,256);ctx.fillStyle='#d8f36a';ctx.font='bold 54px Arial';ctx.textAlign='center';ctx.fillText('ГРОШАНСКИЕ',256,145);const tex=new THREE.CanvasTexture(flagText);flag.material=new THREE.MeshStandardMaterial({map:tex,side:THREE.DoubleSide});
  // Character models face their local -Z axis. Keep the rifle, face and movement vector aligned.
  const soundButton=$('#sound-toggle');if(soundButton){soundButton.onclick=()=>{sounds.unlock();sounds.set(!sounds.enabled);soundButton.textContent=sounds.enabled?'♫ ЗВУК: ВКЛ':'♫ ЗВУК: ВЫКЛ';soundButton.setAttribute('aria-pressed',String(sounds.enabled));if(sounds.enabled)sounds.pager();};}window.addEventListener('groshanskie:pager',()=>sounds.pager());
- const selected=fighter();const player=makeCharacter(selected.id==='klimov'?0x245dba:selected.id==='smolyakov'?0xa94a27:0x267d91);scene.add(player);player.position.set(0,0,0);player.rotation.y=Math.PI;
+ const selected=fighter();const playerColor=selected.id==='klimov'?0x245dba:selected.id==='smolyakov'?0xa94a27:selected.id==='shitikov'?0x59615a:0x267d91;const player=makeCharacter(playerColor,1,selected.id);scene.add(player);player.position.set(0,0,0);player.rotation.y=Math.PI;
 
  const zombies=[],bullets=[],effects=[],pickups=[];const keys={};let running=false,paused=false,finished=false,time=59,kills=0,hp=selected.hp,spawnClock=0,lastShot=0,lastDash=0,raf=0,last=performance.now(),pointer=new THREE.Vector2(),aimPoint=new THREE.Vector3(0,0,-1),mouseDown=false,touchFire=false,pickupClock=8,damageFlash=0,combo=0,comboTimer=0;
  let armorCharges=state.inventory.armor||0,ammoBoost=state.inventory.ammo>0;
@@ -220,7 +241,7 @@ function startGame(){
  const releaseFire=()=>{touchFire=false;fireButton.classList.remove('pressed');};fireButton.addEventListener('pointerup',releaseFire);fireButton.addEventListener('pointercancel',releaseFire);fireButton.addEventListener('pointerleave',releaseFire);
  dashButton.addEventListener('pointerdown',e=>{e.preventDefault();keys.ShiftLeft=true;setTimeout(()=>keys.ShiftLeft=false,220);});
  const raycaster=new THREE.Raycaster(),ground=new THREE.Plane(new THREE.Vector3(0,1,0),0);
- function resize(){const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/Math.max(h,1);camera.position.set(0,16,15);camera.lookAt(0,0,0);camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
+ function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight),aspect=w/h,viewHeight=25;camera.left=-viewHeight*aspect/2;camera.right=viewHeight*aspect/2;camera.top=viewHeight/2;camera.bottom=-viewHeight/2;camera.position.set(player.position.x,32,player.position.z);camera.up.set(0,0,-1);camera.lookAt(player.position.x,0,player.position.z);camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
  resize();const ro=new ResizeObserver(resize);ro.observe(host);
  function spawnZombie(){
  if(zombies.length>=34)return;
@@ -265,7 +286,7 @@ function darken(material){return material;}
  for(let i=zombies.length-1;i>=0;i--){const z=zombies[i],v=new THREE.Vector3(player.position.x-z.position.x,0,player.position.z-z.position.z),dist=v.length();z.userData.phase+=dt*7;z.rotation.z=Math.sin(z.userData.phase)*.045;if(dist>1.15){v.normalize();z.position.addScaledVector(v,z.userData.speed*dt);z.rotation.y=Math.atan2(-v.x,-v.z);z.position.y=Math.abs(Math.sin(z.userData.phase))*.035;}else{z.userData.hit-=dt;if(z.userData.hit<=0){const damage=z.userData.kind==='brute'?19:z.userData.kind==='runner'?7:10;hp-=armorCharges>0?damage*.72:damage;if(armorCharges>0)armorCharges--;damageFlash=.22;sounds.playerHit();z.userData.hit=z.userData.kind==='brute'?1.05:.82;const push=new THREE.Vector3(player.position.x-z.position.x,0,player.position.z-z.position.z).normalize();player.position.addScaledVector(push,.32);if(hp<=0){hp=0;updateHud();endGame('Тебя окружили.','Орда оказалась сильнее. Попробуй другую тактику.');return;}}}}
  for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];b.life-=dt;b.mesh.position.addScaledVector(b.dir,17*dt);let hit=false;for(let j=zombies.length-1;j>=0;j--){const z=zombies[j];if(b.mesh.position.distanceTo(new THREE.Vector3(z.position.x,z.position.y+1,z.position.z))<.65){z.userData.hp-=b.damage;burst(z.position);sounds.hit();if(z.userData.hp<=0){scene.remove(z);zombies.splice(j,1);kills++;combo++;comboTimer=2.4;}hit=true;break;}}if(hit||b.life<=0||Math.abs(b.mesh.position.x)>17||Math.abs(b.mesh.position.z)>17){scene.remove(b.mesh);bullets.splice(i,1);}}
  for(let i=pickups.length-1;i>=0;i--){const p=pickups[i];p.life-=dt;p.phase+=dt*3;p.mesh.position.y=.12+Math.sin(p.phase)*.12;p.mesh.rotation.y+=dt*.8;if(player.position.distanceTo(p.mesh.position)<1.15){hp=Math.min(selected.hp,hp+28);toast('Аптечка: +28 HP');scene.remove(p.mesh);pickups.splice(i,1);continue;}if(p.life<=0){scene.remove(p.mesh);pickups.splice(i,1);}}for(let i=effects.length-1;i>=0;i--){const e=effects[i];e.life-=dt;e.mesh.scale.setScalar(1+(1-e.life/e.max)*3);e.mesh.material.opacity=Math.max(0,e.life/e.max);if(e.life<=0){scene.remove(e.mesh);effects.splice(i,1);}}
- camera.position.x+=(player.position.x-camera.position.x)*Math.min(1,dt*2);camera.position.z+=(player.position.z+15-camera.position.z)*Math.min(1,dt*2);camera.lookAt(player.position.x,0,player.position.z);renderer.domElement.style.filter=damageFlash>0?'brightness(1.2) sepia(.35)':'none';updateHud();}
+ camera.position.x+=(player.position.x-camera.position.x)*Math.min(1,dt*7);camera.position.z+=(player.position.z-camera.position.z)*Math.min(1,dt*7);camera.lookAt(player.position.x,0,player.position.z);renderer.domElement.style.filter=damageFlash>0?'brightness(1.2) sepia(.35)':'none';updateHud();}
  let stepClock=0;function frame(now){raf=requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;update(dt);if(running&&!paused){stepClock-=dt;if(stepClock<=0&&Math.hypot((keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD?1:0)+stickVector.x,(keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD?1:0)+stickVector.y)>.2){sounds.step();stepClock=.34;}}renderer.render(scene,camera);}
  function onPointer(e){const rect=renderer.domElement.getBoundingClientRect();pointer.x=(e.clientX-rect.left)/rect.width*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const p=new THREE.Vector3();if(raycaster.ray.intersectPlane(ground,p))aimPoint.copy(p);}
  function keydown(e){keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='Escape'&&running){paused=!paused;overlay(paused?'Пауза':'Ночь продолжается',paused?'Передохни. Нажми продолжить, когда будешь готов.':'Не дай им подойти слишком близко.',paused?'PAUSED':'SURVIVE',paused?'Продолжить':'Пауза');}}
