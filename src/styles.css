@@ -70,5 +70,7 @@
 .pager-sender{font-size:10px;font-weight:900;letter-spacing:2px;margin-top:12px;color:#4b573e}
 .pager-message{font:700 25px/1.1 'Space Grotesk';min-height:42px;padding:8px 0 12px}
 .pager-bottom{border:0;border-top:1px solid #6c755b;padding:7px 0 0;color:#58644c;font-size:7px}
-@media(max-width:900px){.store-grid{grid-template-columns:1fr 1fr}.device-chip{display:none}}
+@media(max-width:900px){.store-grid{grid-template-columns:1fr 1fr}.device-chip{display:inline-block;font-size:8px;padding:5px 6px}}
 @media(max-width:600px){.store-grid{grid-template-columns:1fr}.fullscreen-btn span{display:none}.fullscreen-btn{padding:8px 10px}.top-stats{gap:8px}.pager{right:12px;top:82px}.store-balance{padding:14px}.supply-card{min-height:225px}}
+
+@media(max-width:480px){.device-chip{font-size:7px;letter-spacing:0;padding:5px 5px}.top-stats{gap:6px}.fullscreen-btn{padding:7px 8px}}
