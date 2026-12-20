@@ -39,16 +39,7 @@
   .touch-dash { transform:scale(.88); transform-origin:bottom right; }
 }
 
-/* Tactical shop, device hints and fullscreen */
 .device-chip{color:#aab5bf!important;border:1px solid #3a4651;padding:7px 9px;font:700 9px 'Space Grotesk';letter-spacing:.7px;white-space:nowrap}
-.fullscreen-btn,.game-fullscreen{border:1px solid #46515c;background:#202832;color:#e8edf0;font-weight:800}
-.fullscreen-btn{padding:9px 11px;font-size:10px;white-space:nowrap}
-.fullscreen-btn:hover,.game-fullscreen:hover{border-color:var(--accent);color:var(--accent)}
-.game-fullscreen{position:absolute;right:12px;top:12px;z-index:5;width:40px;height:40px;font-size:20px}
-.game-frame:fullscreen{width:100vw;height:100dvh;min-height:100dvh;border:0;background:#101820}
-.game-frame:fullscreen #game-root,.game-frame:fullscreen #game-root canvas{height:100%;width:100%}
-.game-frame:fullscreen .game-fullscreen{top:max(12px,env(safe-area-inset-top))}
-:fullscreen .app-shell{max-width:none}
 .store-heading{padding-bottom:18px}
 .store-balance{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;margin-bottom:14px;background:#1a222b;border:1px solid #3a4651}
 .store-balance span{font:700 10px 'Space Grotesk';letter-spacing:1.6px;color:#99a5b1}
@@ -71,9 +62,9 @@
 .pager-message{font:700 25px/1.1 'Space Grotesk';min-height:42px;padding:8px 0 12px}
 .pager-bottom{border:0;border-top:1px solid #6c755b;padding:7px 0 0;color:#58644c;font-size:7px}
 @media(max-width:900px){.store-grid{grid-template-columns:1fr 1fr}.device-chip{display:inline-block;font-size:8px;padding:5px 6px}}
-@media(max-width:600px){.store-grid{grid-template-columns:1fr}.fullscreen-btn span{display:none}.fullscreen-btn{padding:8px 10px}.top-stats{gap:8px}.pager{right:12px;top:82px}.store-balance{padding:14px}.supply-card{min-height:225px}}
+@media(max-width:600px){.store-grid{grid-template-columns:1fr}.fullscreen-btn span{display:none}.top-stats{gap:8px}.pager{right:12px;top:82px}.store-balance{padding:14px}.supply-card{min-height:225px}}
 
-@media(max-width:480px){.device-chip{font-size:7px;letter-spacing:0;padding:5px 5px}.top-stats{gap:6px}.fullscreen-btn{padding:7px 8px}}
+@media(max-width:480px){.device-chip{font-size:7px;letter-spacing:0;padding:5px 5px}.top-stats{gap:6px}}
 
 /* District landmark signage and sound toggle */
 .sound-toggle{border:1px solid #59634b;background:#202820;color:#d8f36a;padding:7px 10px;font:800 9px 'Space Grotesk';letter-spacing:.7px;white-space:nowrap}
@@ -148,13 +139,7 @@ footer{border-color:#282e2e;color:#626a63}
 #view-game .game-hint span{border-color:#747b5b;color:#d1d39c;background:#111713}
 #view-game .game-bottom{flex:0 0 auto;min-height:38px;padding:9px 2px 0;color:#a0a397}
 #view-game .game-bottom .text-btn{color:#c3ca91;text-transform:uppercase;letter-spacing:1px}
-#view-game .game-fullscreen{background:#111817;border-color:#747b5b;color:#e5e4d7}
-#view-game:fullscreen{width:100vw;height:100dvh;padding:clamp(8px,1.2vw,18px);background:#080b0d}
-#view-game:fullscreen .game-frame{min-height:0}
-#view-game:fullscreen .game-fullscreen{top:max(12px,env(safe-area-inset-top));right:12px}
-#view-game:fullscreen .game-toolbar{padding-top:env(safe-area-inset-top)}
-#view-game:fullscreen .game-bottom{padding-bottom:env(safe-area-inset-bottom)}
-#view-game .touch-controls{z-index:4}
+#view-game #view-game .touch-controls{z-index:4}
 #view-game .touch-pause{top:max(12px,env(safe-area-inset-top));left:12px;right:auto}
 #view-game .pager{z-index:20}
 @media(max-width:800px){
@@ -182,49 +167,6 @@ footer{border-color:#282e2e;color:#626a63}
  #view-game .game-bottom .text-btn{font-size:8px}
 }
 @media(prefers-reduced-motion:reduce){.catalog-card,.btn{transition:none}}
-
-
-/* Immersive gameplay: canvas fills the fullscreen surface like a video player. */
-#view-game:fullscreen{
-  position:relative;display:block;width:100vw;height:100dvh;min-height:100dvh;
-  padding:0!important;margin:0;background:#050707;overflow:hidden;
-}
-#view-game:fullscreen .game-frame{
-  position:absolute;inset:0;width:100%;height:100%;min-height:0;
-  border:0;box-shadow:none;background:#050707;z-index:0;
-}
-#view-game:fullscreen #game-root,
-#view-game:fullscreen #game-root canvas{
-  position:absolute;inset:0;width:100%!important;height:100%!important;
-}
-#view-game:fullscreen .game-toolbar{
-  position:absolute;top:0;left:0;right:0;z-index:3;
-  min-height:0;padding: max(16px,env(safe-area-inset-top)) 24px 24px;
-  border:0;background:linear-gradient(180deg,#050707d9 0%,#05070770 65%,transparent);
-  align-items:flex-start;pointer-events:none;
-}
-#view-game:fullscreen .game-toolbar>*{pointer-events:auto}
-#view-game:fullscreen .game-toolbar h2{font-size:clamp(13px,1.5vw,19px)}
-#view-game:fullscreen .game-toolbar .eyebrow{margin-bottom:5px}
-#view-game:fullscreen .game-bottom{
-  position:absolute;left:0;right:0;bottom:0;z-index:3;
-  min-height:0;padding:24px 24px max(16px,env(safe-area-inset-bottom));
-  background:linear-gradient(0deg,#050707dc 0%,#05070772 65%,transparent);
-  pointer-events:none;
-}
-#view-game:fullscreen .game-bottom>*{pointer-events:auto}
-#view-game:fullscreen .game-fullscreen{z-index:5;top:max(14px,env(safe-area-inset-top));right:14px}
-#view-game:fullscreen .game-hint{z-index:2;bottom:26px;left:24px}
-#view-game:fullscreen .touch-controls{position:absolute;inset:0;z-index:4}
-#view-game:fullscreen .touch-pause{top:max(14px,env(safe-area-inset-top));left:14px}
-#view-game:fullscreen .pager{z-index:8}
-@media(max-width:800px){
- #view-game:fullscreen .game-toolbar{padding: max(10px,env(safe-area-inset-top)) 12px 22px}
- #view-game:fullscreen .game-toolbar>div:first-child{display:none}
- #view-game:fullscreen .game-hud{width:calc(100% - 48px);justify-content:flex-end}
- #view-game:fullscreen .game-bottom{padding:20px 12px max(10px,env(safe-area-inset-bottom))}
- #view-game:fullscreen .game-hint{display:none}
-}
 
 
 
@@ -279,8 +221,7 @@ repeating-linear-gradient(90deg,transparent 0 7%,#080909 7.2% 7.8%,transparent 8
 #view-game .overlay-card{background:#111313;border-color:#68403b;border-radius:0}
 #view-game .overlay-card .eyebrow{color:#c45a4e}
 #view-game .btn-primary{background:#a9322c;border-color:#a9322c;color:#fff}
-#view-game .game-fullscreen{border-color:#68403b;color:#eee;background:#111313}
-@media(max-width:700px){
+#view-game @media(max-width:700px){
  .app-shell:has(#view-home.active) .topbar{padding:0 20px;height:64px}
  .app-shell:has(#view-home.active) .main-nav{top:64px;left:20px;right:20px;gap:18px;overflow-x:auto}
  .app-shell:has(#view-home.active) .nav-btn{font-size:8px;white-space:nowrap}
@@ -302,10 +243,3 @@ repeating-linear-gradient(90deg,transparent 0 7%,#080909 7.2% 7.8%,transparent 8
  #view-home .hero-meta{margin-top:16px}
 }
 
-/* The playable viewport must occupy the fullscreen surface, not remain a short card. */
-#view-game:fullscreen{display:flex;flex-direction:column;gap:8px;box-sizing:border-box;width:100vw;height:100vh;height:100dvh;padding:12px;background:#070909}
-#view-game:fullscreen .game-frame{flex:1 1 auto;width:100%;height:auto;min-height:0;max-height:none}
-#view-game:fullscreen #game-root{width:100%;height:100%;min-height:0}
-#view-game:fullscreen #game-root canvas{width:100%;height:100%}
-#view-game:fullscreen .game-toolbar{flex:0 0 auto}
-#view-game:fullscreen .game-bottom{flex:0 0 auto}
