@@ -39,7 +39,6 @@ $('#save-name').addEventListener('click',()=>{state.nickname=$('#nickname').valu
 $('#reset-save').addEventListener('click',()=>{if(confirm('Удалить весь локальный прогресс?')){localStorage.removeItem(STORAGE);state={...defaults};save();renderCatalog();toast('Сохранение сброшено.');}});
 $('#leave-game').addEventListener('click',()=>{if(game){if(!finished)endGame('Вы покинули территорию.','Раунд завершён',false);game.cleanup();game=null;}showView('home');});
 renderHeader();renderCatalog();
-showView('game');
 
 const supplyItems=[
  {id:'armor',name:'Бронепластины',price:320,mark:'ARMOR',desc:'Следующие три попадания наносят на 28% меньше урона.',unit:'заряда'},
@@ -302,3 +301,6 @@ function darken(material){return material;}
  window.dispatchEvent(new CustomEvent('groshanskie:round-start'));
  updateHud();frame(performance.now());
 }
+
+// Boot straight into the playable 3D round after all game systems are initialized.
+showView('game');
