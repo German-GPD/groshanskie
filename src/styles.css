@@ -367,3 +367,29 @@ body{overscroll-behavior:none}
   #view-game .touch-fire{bottom:max(20px,env(safe-area-inset-bottom))}
   #view-game .touch-dash{bottom:max(26px,env(safe-area-inset-bottom))}
 }
+
+
+/* Mobile-first boot feedback and stable touch layout. */
+.boot-screen,.boot-error{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:#080d0d;color:#e7e5dc;font-family:Manrope,system-ui,sans-serif}
+.boot-mark{display:grid;place-items:center;width:54px;height:54px;background:#b8c184;color:#11140e;font-size:30px;font-weight:900}
+.boot-screen strong,.boot-error strong{font:800 clamp(13px,3vw,20px) 'Space Grotesk',sans-serif;letter-spacing:1.4px}
+.boot-screen>span:last-child,.boot-error p{color:#9ba49a;font-size:12px;line-height:1.6}
+.boot-error small{max-width:100%;overflow-wrap:anywhere;color:#b38b82;font-size:10px}
+.boot-error button{min-height:48px;padding:0 20px;border:1px solid #b8c184;background:#b8c184;color:#11140e;font-weight:900;letter-spacing:1px}
+@media(max-width:800px){
+ #view-game .game-toolbar{padding-top:max(8px,env(safe-area-inset-top));}
+ #view-game .game-frame{min-height:0;}
+ #view-game .touch-controls{touch-action:none;}
+ #view-game .stick-zone{width:clamp(112px,30vw,150px);height:clamp(112px,30vw,150px);left:max(8px,env(safe-area-inset-left));}
+ #view-game .stick-base{width:78%;height:78%;}
+ #view-game .stick-knob{width:42%;height:42%;}
+ #view-game .touch-fire{width:clamp(72px,19vw,96px);height:clamp(72px,19vw,96px);right:max(12px,env(safe-area-inset-right));}
+ #view-game .touch-dash{right:clamp(92px,25vw,124px);}
+ #view-game .touch-pause{top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));}
+}
+@media(max-height:520px) and (pointer:coarse){
+ #view-game .game-toolbar{min-height:38px;padding-top:4px;padding-bottom:4px;}
+ #view-game .game-bottom{min-height:24px;padding-top:2px;padding-bottom:2px;}
+ #view-game .stick-zone{transform:scale(.82);transform-origin:bottom left;}
+ #view-game .touch-fire{transform:scale(.84);transform-origin:bottom right;}
+}
