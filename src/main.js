@@ -33,7 +33,6 @@ document.addEventListener('click',e=>{
  const w=e.target.closest('[data-weapon]');if(w){const item=weapons.find(x=>x.id===w.dataset.weapon);if(state.ownedWeapons.includes(item.id)){state.weapon=item.id;}else if(state.coins>=item.price){state.coins-=item.price;state.ownedWeapons.push(item.id);state.weapon=item.id;toast('Оружие приобретено.');}else toast('Не хватает монет.');save();renderCatalog();}
  const f=e.target.closest('[data-fighter]');if(f){const item=fighters.find(x=>x.id===f.dataset.fighter);if(state.ownedFighters.includes(item.id)){state.fighter=item.id;}else if(state.coins>=item.price){state.coins-=item.price;state.ownedFighters.push(item.id);state.fighter=item.id;toast('Боец присоединился.');}else toast('Не хватает монет.');save();renderCatalog();}
 });
-$('#start-game').addEventListener('click',()=>showView('game'));
 $('#open-armory').addEventListener('click',()=>showView('armory'));
 $('#save-name').addEventListener('click',()=>{state.nickname=$('#nickname').value.trim().slice(0,20)||'Боец Грошанских';save();toast('Позывной обновлён.');});
 $('#reset-save').addEventListener('click',()=>{if(confirm('Удалить весь локальный прогресс?')){localStorage.removeItem(STORAGE);state={...defaults};save();renderCatalog();toast('Сохранение сброшено.');}});
