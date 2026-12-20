@@ -148,10 +148,10 @@ function startGame(){
   for(let k=0;k<3;k++)box(g,.2,.16,.18,roof,-w*.35+k*w*.35,h+.32,0);
   return g;
  }
- districtBuilding(-7.8,-13.1,9.2,3.8,3.4,'ГИМНАЗИЯ №1','ГРОШАНСКИЕ',0x777c70);
- districtBuilding(7.7,-13.2,7.2,4.0,2.7,'ГИМКА','СПОРТИВНЫЙ ЗАЛ',0x666d70);
- districtBuilding(-14,1.5,4.0,8.5,5.1,'ДОМ № 7','ЖИЛОЙ КВАРТАЛ',0x77706a);
- districtBuilding(14,2.2,4.2,8.0,4.5,'ГРОШАНСКИЕ','МИКРОРАЙОН',0x6a7774);
+ districtBuilding(-7.8,-16.1,9.2,3.8,3.4,'ГИМНАЗИЯ №1','ГРОШАНСКИЕ',0x777c70);
+ districtBuilding(7.7,-16.2,7.2,4.0,2.7,'ГИМКА','СПОРТИВНЫЙ ЗАЛ',0x666d70);
+ districtBuilding(-16.4,1.5,4.0,8.5,5.1,'ДОМ № 7','ЖИЛОЙ КВАРТАЛ',0x77706a);
+ districtBuilding(16.4,2.2,4.2,8.0,4.5,'ГРОШАНСКИЕ','МИКРОРАЙОН',0x6a7774);
  // Cracked street, pedestrian crossing, bus stop and district entry sign.
  for(let i=0;i<5;i++){box(scene,1.2,.025,.18,propMat(0xb7b6a2),-1.6+i*.8,.035,9.1);box(scene,1.2,.025,.18,propMat(0xb7b6a2),-1.6+i*.8,.035,9.55);}
  const stop=new THREE.Group();stop.position.set(10,0,9);scene.add(stop);
@@ -200,7 +200,7 @@ function startGame(){
  const flag=new THREE.Mesh(new THREE.PlaneGeometry(2.1,1.1),new THREE.MeshStandardMaterial({color:0x101318,side:THREE.DoubleSide}));flag.position.set(-6.1,3.3,-7);scene.add(flag);
  const flagText=document.createElement('canvas');flagText.width=512;flagText.height=256;const ctx=flagText.getContext('2d');ctx.fillStyle='#101318';ctx.fillRect(0,0,512,256);ctx.fillStyle='#d8f36a';ctx.font='bold 54px Arial';ctx.textAlign='center';ctx.fillText('ГРОШАНСКИЕ',256,145);const tex=new THREE.CanvasTexture(flagText);flag.material=new THREE.MeshStandardMaterial({map:tex,side:THREE.DoubleSide});
  // Character models face their local -Z axis. Keep the rifle, face and movement vector aligned.
- const soundButton=$('#sound-toggle');if(soundButton){soundButton.addEventListener('click',()=>{sounds.unlock();sounds.set(!sounds.enabled);soundButton.textContent=sounds.enabled?'♫ ЗВУК: ВКЛ':'♫ ЗВУК: ВЫКЛ';soundButton.setAttribute('aria-pressed',String(sounds.enabled));if(sounds.enabled)sounds.pager();});}
+ const soundButton=$('#sound-toggle');if(soundButton){soundButton.addEventListener('click',()=>{sounds.unlock();sounds.set(!sounds.enabled);soundButton.textContent=sounds.enabled?'♫ ЗВУК: ВКЛ':'♫ ЗВУК: ВЫКЛ';soundButton.setAttribute('aria-pressed',String(sounds.enabled));if(sounds.enabled)sounds.pager();});}window.addEventListener('groshanskie:pager',()=>sounds.pager());
  const selected=fighter();const player=makeCharacter(selected.id==='klimov'?0x245dba:selected.id==='smolyakov'?0xa94a27:0x267d91);scene.add(player);player.position.set(0,0,0);player.rotation.y=Math.PI;
 
  const zombies=[],bullets=[],effects=[],pickups=[];const keys={};let running=false,paused=false,finished=false,time=59,kills=0,hp=selected.hp,spawnClock=0,lastShot=0,lastDash=0,raf=0,last=performance.now(),pointer=new THREE.Vector2(),aimPoint=new THREE.Vector3(0,0,-1),mouseDown=false,touchFire=false,pickupClock=8,damageFlash=0,combo=0,comboTimer=0;
