@@ -14,9 +14,9 @@ const fighters = [
   {id:'shitikov',name:'Шитиков',rarity:'Эпик',price:4800,desc:'Крепкий боец с дополнительным запасом здоровья.',mark:'Ш',hp:135,speed:5.2},
   {id:'smolyakov',name:'Смоляков',rarity:'Легендарный',price:11500,desc:'Ударная волна отбрасывает ближайших противников.',mark:'С',hp:110,speed:5.8}
 ];
-const defaults = {nickname:'Боец Грошанских',coins:200,stars:0,wins:0,kills:0,ownedWeapons:['ak'],weapon:'ak',ownedFighters:['klimov'],fighter:'klimov'};
+const defaults = {nickname:'Боец Грошанских',coins:200,stars:0,wins:0,kills:0,ownedWeapons:['ak'],weapon:'ak',ownedFighters:['klimov'],fighter:'klimov',inventory:{armor:0,stim:0,ammo:0}};
 let state;
-try { state={...defaults,...JSON.parse(localStorage.getItem(STORAGE)||'{}')}; } catch { state={...defaults}; }
+try { state={...defaults,...JSON.parse(localStorage.getItem(STORAGE)||'{}')}; state.inventory={...defaults.inventory,...(state.inventory||{})}; } catch { state={...defaults,inventory:{...defaults.inventory}}; }
 const save=()=>{try{localStorage.setItem(STORAGE,JSON.stringify(state));}catch{};renderHeader();};
 const weapon=()=>weapons.find(x=>x.id===state.weapon)||weapons[0];
 const fighter=()=>fighters.find(x=>x.id===state.fighter)||fighters[0];
@@ -40,7 +40,30 @@ $('#reset-save').addEventListener('click',()=>{if(confirm('Удалить вес
 $('#leave-game').addEventListener('click',()=>{if(game){if(!finished)endGame('Вы покинули территорию.','Раунд завершён',false);game.cleanup();game=null;}showView('home');});
 renderHeader();renderCatalog();
 
+const supplyItems=[
+ {id:'armor',name:'Бронепластины',price:320,mark:'ARMOR',desc:'Следующие три попадания наносят на 28% меньше урона.',unit:'заряда'},
+ {id:'stim',name:'Адреналиновый укол',price:260,mark:'STIM',desc:'Начни следующий бой с дополнительными 25 HP.',unit:'укола'},
+ {id:'ammo',name:'Экспансивные патроны',price:420,mark:'AMMO',desc:'Урон оружия увеличен на 25% в следующем раунде.',unit:'комплекта'}
+];
+window.Groshanskie={getState:()=>state,supplyItems,buySupply(id){const item=supplyItems.find(x=>x.id===id);if(!item||state.coins<item.price)return false;state.coins-=item.price;state.inventory[id]=(state.inventory[id]||0)+1;save();return true;},notify:toast};
 let game=null;
+
+// Lightweight synthesized soundscape. Audio starts only after a user gesture.
+const sounds=(()=>{
+ let ctx=null,master=null,ambience=null,windGain=null,sirenOsc=null,enabled=false;
+ function unlock(){if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();master=ctx.createGain();master.gain.value=.42;master.connect(ctx.destination);}if(ctx.state==='suspended')ctx.resume();}
+ function tone(freq,duration,type='sine',volume=.12,slide=0){if(!enabled||!ctx)return;const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),t+duration);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(master);o.start(t);o.stop(t+duration+.03);}
+ function noise(duration,volume,filter=900){if(!enabled||!ctx)return;const n=Math.floor(ctx.sampleRate*duration),buffer=ctx.createBuffer(1,n,ctx.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<n;i++)data[i]=(Math.random()*2-1)*(1-i/n);const src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=buffer;f.type='lowpass';f.frequency.value=filter;g.gain.value=volume;src.connect(f);f.connect(g);g.connect(master);src.start();}
+ function startAmbience(){if(!enabled||!ctx||ambience)return;ambience=ctx.createGain();ambience.gain.value=.14;ambience.connect(master);const o=ctx.createOscillator(),g=ctx.createGain(),lfo=ctx.createOscillator(),lg=ctx.createGain();o.type='sawtooth';o.frequency.value=54;g.gain.value=.12;lfo.frequency.value=.13;lg.gain.value=10;lfo.connect(lg);lg.connect(o.frequency);o.connect(g);g.connect(ambience);o.start();lfo.start();windGain=g; sirenOsc={o,lfo};}
+ function stopAmbience(){if(ambience){ambience.gain.setTargetAtTime(0,ctx.currentTime,.25);setTimeout(()=>{try{ambience?.disconnect();sirenOsc?.o.stop();sirenOsc?.lfo.stop();}catch{}ambience=null;sirenOsc=null;},1000);}}
+ return {unlock,set(value){enabled=value;if(!enabled)stopAmbience();else startAmbience();},get enabled(){return enabled;},startAmbience,stopAmbience,
+ gun(id){if(!enabled)return;unlock();if(id==='shotgun'){noise(.22,.42,1600);tone(90,.18,'sawtooth',.2,-50);}else{noise(.1,.27,2400);tone(115,.08,'square',.12,-65);}},
+ hit(){tone(180,.07,'triangle',.1,-110);},playerHit(){tone(95,.22,'sawtooth',.18,-55);},
+ growl(){if(!enabled||Math.random()>.48)return;unlock();tone(70+Math.random()*32,.42,'sawtooth',.075,-35);},
+ step(){if(!enabled)return;noise(.055,.055,380);},pager(){tone(880,.08,'square',.09);setTimeout(()=>tone(660,.1,'square',.08),115);}
+ };
+})();
+
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function makeCharacter(color,scale=1){
  const root=new THREE.Group();
@@ -70,6 +93,19 @@ function makeCharacter(color,scale=1){
  part(new THREE.BoxGeometry(.12,.12,.82),metal,.36,1.18,-.72);
  part(new THREE.BoxGeometry(.1,.22,.19),dark,.36,1.0,-.52);
  part(new THREE.BoxGeometry(.08,.07,.22),metal,.36,1.25,-1.13);
+ // Extra silhouette and face detail: helmet rim, goggles, respirator, radio aerial and field pouches.
+ part(new THREE.BoxGeometry(.68,.09,.55),metal,0,1.91,0);
+ const visor=mat(0x263e48,.18,.55);part(new THREE.BoxGeometry(.43,.105,.055),visor,0,1.73,-.235);
+ const eyeGlow=new THREE.MeshStandardMaterial({color:0xb8d8c0,emissive:0x426b4c,emissiveIntensity:.55});
+ for(const x of [-.105,.105])part(new THREE.SphereGeometry(.035,10,8),eyeGlow,x,1.74,-.275);
+ part(new THREE.CylinderGeometry(.095,.11,.08,12),dark,0,1.53,-.25,Math.PI/2);
+ part(new THREE.BoxGeometry(.22,.09,.08),metal,0,1.49,-.29);
+ part(new THREE.BoxGeometry(.12,.32,.12),metal,-.36,1.36,-.03);
+ part(new THREE.CylinderGeometry(.018,.018,.5,8),metal,-.36,1.75,.02);
+ for(const x of [-.29,.29]){part(new THREE.BoxGeometry(.2,.22,.12),leather,x,.88,-.25);part(new THREE.BoxGeometry(.23,.18,.08),dark,x,.35,-.18);}
+ part(new THREE.BoxGeometry(.5,.52,.18),dark,0,1.12,.39);
+ part(new THREE.BoxGeometry(.58,.12,.2),leather,0,1.4,.36);
+ part(new THREE.BoxGeometry(.15,.16,.12),metal,.16,1.28,-.29);
  root.scale.setScalar(scale);return root;
 }
 function startGame(){
@@ -83,6 +119,48 @@ function startGame(){
  
  const grid=new THREE.GridHelper(34,34,0x63705e,0x48534c);grid.position.y=.012;scene.add(grid);
  // Abandoned quarantine-zone dressing: wrecks, concrete barriers, fencing and warning lamps.
+
+// Groshanskie district landmarks: Gymnasium No. 1, the sports hall ("Gimka") and apartment blocks.
+ function signTexture(lines){
+  const cv=document.createElement('canvas');cv.width=768;cv.height=220;const x=cv.getContext('2d');
+  x.fillStyle='#182127';x.fillRect(0,0,768,220);x.strokeStyle='#d8f36a';x.lineWidth=7;x.strokeRect(8,8,752,204);
+  x.fillStyle='#d8f36a';x.font='bold 54px Arial';x.textAlign='center';lines.forEach((s,i)=>x.fillText(s,384,90+i*66));
+  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;
+ }
+ function districtBuilding(x,z,w,d,h,label,sub,wall=0x77796e){
+  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+  const masonry=propMat(wall),roof=propMat(0x30363a),trim=propMat(0x343b3c),windowMat=new THREE.MeshStandardMaterial({color:0x9aafaa,emissive:0x243b3b,emissiveIntensity:.3,roughness:.3}),doorMat=propMat(0x292f30);
+  box(g,w,h,d,masonry,0,h/2,0);
+  box(g,w+.25,.22,d+.25,roof,0,h+.1,0);
+  box(g,w*.72,.18,.3,trim,0,h+.23,-d/2-.08);
+  const rows=Math.max(1,Math.floor((h-.8)/1.15)),cols=Math.max(2,Math.floor(w/1.35));
+  for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+   const wx=(col-(cols-1)/2)*(w/(cols+.25)),wy=1.05+row*1.12;
+   box(g,.58,.68,.07,trim,wx,wy,-d/2-.055);
+   box(g,.44,.53,.035,windowMat,wx,wy,-d/2-.1);
+   box(g,.62,.055,.12,trim,wx,wy-.39,-d/2-.09);
+  }
+  box(g,1.05,1.85,.13,doorMat,0,.93,-d/2-.08);
+  const plaque=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(w*.82,7),.9),new THREE.MeshBasicMaterial({map:signTexture([label,sub]),side:THREE.DoubleSide}));
+  plaque.position.set(0,h-.6,-d/2-.13);g.add(plaque);
+  // Fire escape, drain pipes and rooftop ventilation make the buildings read as a lived-in district.
+  box(g,.12,h*.8,.12,trim,-w/2+.24,h*.45,-d/2-.12);
+  for(let k=0;k<3;k++)box(g,.2,.16,.18,roof,-w*.35+k*w*.35,h+.32,0);
+  return g;
+ }
+ districtBuilding(-4.5,-16.1,15.8,4.0,3.4,'ГИМНАЗИЯ №1','ГИМКА · СПОРТИВНЫЙ ЗАЛ',0x777c70);
+ districtBuilding(-16.4,1.5,4.0,8.5,5.1,'ДОМ № 7','ЖИЛОЙ КВАРТАЛ',0x77706a);
+ districtBuilding(16.4,2.2,4.2,8.0,4.5,'ГРОШАНСКИЕ','МИКРОРАЙОН',0x6a7774);
+ // Cracked street, pedestrian crossing, bus stop and district entry sign.
+ for(let i=0;i<5;i++){box(scene,1.2,.025,.18,propMat(0xb7b6a2),-1.6+i*.8,.035,9.1);box(scene,1.2,.025,.18,propMat(0xb7b6a2),-1.6+i*.8,.035,9.55);}
+ const stop=new THREE.Group();stop.position.set(10,0,9);scene.add(stop);
+ box(stop,2.6,.12,.8,steel,0,2.25,0);for(const x of [-1.15,1.15])box(stop,.1,2.25,.1,steel,x,1.1,0);
+ box(stop,2.2,1.1,.07,glass,0,1.45,-.32);box(stop,1.2,.42,.09,trim,0,2.65,-.08);
+ const stopTex=signTexture(['ОСТАНОВКА','ГРОШАНСКИЕ']);const stopSign=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.48),new THREE.MeshBasicMaterial({map:stopTex}));stopSign.position.set(0,2.65,-.15);stop.add(stopSign);
+ const districtSign=new THREE.Group();districtSign.position.set(-11,0,10.5);scene.add(districtSign);
+ box(districtSign,2.7,.12,.14,steel,0,2.7,0);for(const x of [-1.15,1.15])box(districtSign,.1,2.7,.1,steel,x,1.3,0);
+ const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.5,.72),new THREE.MeshBasicMaterial({map:signTexture(['РАЙОН','ГРОШАНСКИЕ']),side:THREE.DoubleSide}));sign.position.set(0,2.72,-.09);districtSign.add(sign);
+
  const propMat=(color,metalness=0,roughness=.9)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
  const asphalt=propMat(0x202728), rust=propMat(0x554039), steel=propMat(0x59636a,.65,.48), glass=propMat(0x172b32,.35,.22), hazard=propMat(0xb8a34e);
  function box(parent,w,h,d,material,x,y,z,rz=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.rotation.z=rz;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
@@ -120,8 +198,14 @@ function startGame(){
  const flagPole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,4,8),new THREE.MeshStandardMaterial({color:0x8c938b,metalness:.5}));flagPole.position.set(-7,2, -7);scene.add(flagPole);
  const flag=new THREE.Mesh(new THREE.PlaneGeometry(2.1,1.1),new THREE.MeshStandardMaterial({color:0x101318,side:THREE.DoubleSide}));flag.position.set(-6.1,3.3,-7);scene.add(flag);
  const flagText=document.createElement('canvas');flagText.width=512;flagText.height=256;const ctx=flagText.getContext('2d');ctx.fillStyle='#101318';ctx.fillRect(0,0,512,256);ctx.fillStyle='#d8f36a';ctx.font='bold 54px Arial';ctx.textAlign='center';ctx.fillText('ГРОШАНСКИЕ',256,145);const tex=new THREE.CanvasTexture(flagText);flag.material=new THREE.MeshStandardMaterial({map:tex,side:THREE.DoubleSide});
- const selected=fighter();const player=makeCharacter(selected.id==='klimov'?0x245dba:selected.id==='smolyakov'?0xa94a27:0x267d91);scene.add(player);player.position.set(0,0,0);
+ // Character models face their local -Z axis. Keep the rifle, face and movement vector aligned.
+ const soundButton=$('#sound-toggle');if(soundButton){soundButton.onclick=()=>{sounds.unlock();sounds.set(!sounds.enabled);soundButton.textContent=sounds.enabled?'♫ ЗВУК: ВКЛ':'♫ ЗВУК: ВЫКЛ';soundButton.setAttribute('aria-pressed',String(sounds.enabled));if(sounds.enabled)sounds.pager();};}window.addEventListener('groshanskie:pager',()=>sounds.pager());
+ const selected=fighter();const player=makeCharacter(selected.id==='klimov'?0x245dba:selected.id==='smolyakov'?0xa94a27:0x267d91);scene.add(player);player.position.set(0,0,0);player.rotation.y=Math.PI;
+
  const zombies=[],bullets=[],effects=[],pickups=[];const keys={};let running=false,paused=false,finished=false,time=59,kills=0,hp=selected.hp,spawnClock=0,lastShot=0,lastDash=0,raf=0,last=performance.now(),pointer=new THREE.Vector2(),aimPoint=new THREE.Vector3(0,0,-1),mouseDown=false,touchFire=false,pickupClock=8,damageFlash=0,combo=0,comboTimer=0;
+ let armorCharges=state.inventory.armor||0,ammoBoost=state.inventory.ammo>0;
+ if(state.inventory.stim>0){hp=Math.min(selected.hp+25,hp+25);state.inventory.stim--;save();}
+ if(ammoBoost){state.inventory.ammo--;save();}
  const touchUI=document.createElement('div');touchUI.className='touch-controls';touchUI.innerHTML='<button class="touch-pause" type="button" aria-label="Пауза">Ⅱ</button><div class="stick-zone"><div class="stick-base"><div class="stick-knob"></div></div></div><button class="touch-fire" type="button" aria-label="Стрелять">FIRE</button><button class="touch-dash" type="button" aria-label="Рывок">↯</button>';host.parentElement.appendChild(touchUI);
  const pauseButton=touchUI.querySelector('.touch-pause'),stick=touchUI.querySelector('.stick-zone'),base=touchUI.querySelector('.stick-base'),knob=touchUI.querySelector('.stick-knob'),fireButton=touchUI.querySelector('.touch-fire'),dashButton=touchUI.querySelector('.touch-dash');
  pauseButton.addEventListener('click',()=>{if(!running||finished)return;paused=!paused;overlay(paused?'Пауза':'Ночь продолжается',paused?'Передохни. Нажми продолжить, когда будешь готов.':'Не дай им подойти слишком близко.',paused?'PAUSED':'SURVIVE',paused?'Продолжить':'Пауза');});
@@ -139,6 +223,7 @@ function startGame(){
  resize();const ro=new ResizeObserver(resize);ro.observe(host);
  function spawnZombie(){
  if(zombies.length>=34)return;
+ sounds.growl();
  const a=Math.random()*Math.PI*2,r=13+Math.random()*1.4,z=new THREE.Group();
  const roll=Math.random();const kind=roll<.15?'brute':roll<.39?'runner':'walker';
  const skin=kind==='brute'?0x53634b:kind==='runner'?0x8a9870:0x71866a;
@@ -167,28 +252,28 @@ function startGame(){
  scene.add(z);zombies.push(z);
 }
 function darken(material){return material;}
- function shoot(){const now=performance.now();if(now-lastShot<weapon().rate)return;lastShot=now;const dir=new THREE.Vector3().subVectors(aimPoint,player.position);dir.y=0;dir.normalize();player.rotation.y=Math.atan2(dir.x,dir.z);const count=weapon().pellets||1;for(let i=0;i<count;i++){const d=dir.clone();d.applyAxisAngle(new THREE.Vector3(0,1,0),(Math.random()-.5)*weapon().spread);const mesh=new THREE.Mesh(new THREE.SphereGeometry(.075,8,6),new THREE.MeshBasicMaterial({color:0xd8f36a}));mesh.position.set(player.position.x,1.12,player.position.z);scene.add(mesh);bullets.push({mesh,dir:d,life:1.1,damage:weapon().damage});}}
+ function shoot(){const now=performance.now();if(now-lastShot<weapon().rate)return;lastShot=now;sounds.gun(weapon().id);const dir=new THREE.Vector3().subVectors(aimPoint,player.position);dir.y=0;dir.normalize();player.rotation.y=Math.atan2(-dir.x,-dir.z);const count=weapon().pellets||1;for(let i=0;i<count;i++){const d=dir.clone();d.applyAxisAngle(new THREE.Vector3(0,1,0),(Math.random()-.5)*weapon().spread);const mesh=new THREE.Mesh(new THREE.SphereGeometry(.075,8,6),new THREE.MeshBasicMaterial({color:0xd8f36a}));mesh.position.set(player.position.x,1.12,player.position.z);scene.add(mesh);bullets.push({mesh,dir:d,life:1.1,damage:weapon().damage*(ammoBoost?1.25:1)});}}
  function burst(pos){const ring=new THREE.Mesh(new THREE.RingGeometry(.2,.35,32),new THREE.MeshBasicMaterial({color:0xd8f36a,transparent:true,opacity:.8,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.copy(pos);ring.position.y=.08;scene.add(ring);effects.push({mesh:ring,life:.45,max:.45});}
  function updateHud(){$('#timer').textContent='00:'+String(Math.max(0,Math.ceil(time))).padStart(2,'0');$('#health-fill').style.width=clamp(hp/selected.hp*100,0,100)+'%';$('#health-label').textContent=Math.max(0,Math.ceil(hp))+' HP';$('#kill-count').textContent='УБИЙСТВА: '+kills+(combo>1?' · COMBO ×'+combo:'');$('#wave-label').textContent='ВОЛНА '+String(1+Math.floor((59-time)/15)).padStart(2,'0');}
  function overlay(title,desc,eyebrow,button){$('#overlay-title').textContent=title;$('#overlay-text').textContent=desc;$('#overlay-eyebrow').textContent=eyebrow;$('#overlay-action').textContent=button;$('#game-overlay').classList.remove('hidden');}
- function endGame(title,desc,win){if(finished)return;finished=true;running=false;mouseDown=false;if(win){state.wins++;state.stars+=5;const reward=10+kills*2;state.coins+=reward;toast('Победа! +5 звёзд и '+reward+' монет.');}else{toast('Бой окончен. Убийств: '+kills);}state.kills+=kills;save();renderHeader();overlay(title,desc,win?'MISSION COMPLETE':'MISSION FAILED','Ещё раз');}
+ function endGame(title,desc,win){if(finished)return;finished=true;running=false;mouseDown=false;sounds.stopAmbience();window.dispatchEvent(new CustomEvent('groshanskie:round-end'));if(win){state.wins++;state.stars+=5;const reward=10+kills*2;state.coins+=reward;toast('Победа! +5 звёзд и '+reward+' монет.');}else{toast('Бой окончен. Убийств: '+kills);}state.kills+=kills;save();renderHeader();overlay(title,desc,win?'MISSION COMPLETE':'MISSION FAILED','Ещё раз');}
  function spawnMedkit(){const g=new THREE.Group();const box=new THREE.Mesh(new THREE.BoxGeometry(.62,.28,.62),new THREE.MeshStandardMaterial({color:0x315c3c,emissive:0x163b20,emissiveIntensity:.7}));box.position.y=.2;g.add(box);const crossMat=new THREE.MeshBasicMaterial({color:0xd8f36a});const a=new THREE.Mesh(new THREE.BoxGeometry(.12,.035,.42),crossMat),b=new THREE.Mesh(new THREE.BoxGeometry(.42,.035,.12),crossMat);a.position.y=.36;b.position.y=.36;g.add(a,b);g.position.set((Math.random()-.5)*18,0,(Math.random()-.5)*18);scene.add(g);pickups.push({mesh:g,life:12,phase:Math.random()*6});}
  function update(dt){if(!running||paused||finished)return;time-=dt;damageFlash=Math.max(0,damageFlash-dt);comboTimer=Math.max(0,comboTimer-dt);if(comboTimer===0)combo=0;if(time<=0){time=0;updateHud();endGame('Рассвет. Ты выжил.','Территория удержана. Награда: +5 звёзд и монеты за убийства.',true);return;}spawnClock-=dt;if(spawnClock<=0){spawnZombie();spawnClock=Math.max(.48,1.55-time*.013);}pickupClock-=dt;if(pickupClock<=0){spawnMedkit();pickupClock=13+Math.random()*5;}
- const move=new THREE.Vector3((keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+stickVector.x,0,(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+stickVector.y);if(move.lengthSq()>0){move.normalize();const speed=selected.speed*(keys.ShiftLeft&&performance.now()-lastDash>1100?1.8:1);if(keys.ShiftLeft&&performance.now()-lastDash>1100)lastDash=performance.now();player.position.addScaledVector(move,speed*dt);player.rotation.y=Math.atan2(move.x,move.z);}player.position.x=clamp(player.position.x,-12.5,12.5);player.position.z=clamp(player.position.z,-12.5,12.5);
+ const move=new THREE.Vector3((keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+stickVector.x,0,(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+stickVector.y);if(move.lengthSq()>0){move.normalize();const speed=selected.speed*(keys.ShiftLeft&&performance.now()-lastDash>1100?1.8:1);if(keys.ShiftLeft&&performance.now()-lastDash>1100)lastDash=performance.now();player.position.addScaledVector(move,speed*dt);player.rotation.y=Math.atan2(-move.x,-move.z);}player.position.x=clamp(player.position.x,-12.5,12.5);player.position.z=clamp(player.position.z,-12.5,12.5);
  if(mouseDown||keys.Space||touchFire){if(touchFire&&zombies.length){let nearest=zombies[0],best=Infinity;for(const z of zombies){const d=player.position.distanceToSquared(z.position);if(d<best){best=d;nearest=z;}}aimPoint.set(nearest.position.x,0,nearest.position.z);}shoot();}
- for(let i=zombies.length-1;i>=0;i--){const z=zombies[i],v=new THREE.Vector3(player.position.x-z.position.x,0,player.position.z-z.position.z),dist=v.length();z.userData.phase+=dt*7;z.rotation.z=Math.sin(z.userData.phase)*.045;if(dist>1.15){v.normalize();z.position.addScaledVector(v,z.userData.speed*dt);z.rotation.y=Math.atan2(v.x,v.z);z.position.y=Math.abs(Math.sin(z.userData.phase))*.035;}else{z.userData.hit-=dt;if(z.userData.hit<=0){const damage=z.userData.kind==='brute'?19:z.userData.kind==='runner'?7:10;hp-=damage;damageFlash=.22;z.userData.hit=z.userData.kind==='brute'?1.05:.82;const push=new THREE.Vector3(player.position.x-z.position.x,0,player.position.z-z.position.z).normalize();player.position.addScaledVector(push,.32);if(hp<=0){hp=0;updateHud();endGame('Тебя окружили.','Орда оказалась сильнее. Попробуй другую тактику.');return;}}}}
- for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];b.life-=dt;b.mesh.position.addScaledVector(b.dir,17*dt);let hit=false;for(let j=zombies.length-1;j>=0;j--){const z=zombies[j];if(b.mesh.position.distanceTo(new THREE.Vector3(z.position.x,z.position.y+1,z.position.z))<.65){z.userData.hp-=b.damage;burst(z.position);if(z.userData.hp<=0){scene.remove(z);zombies.splice(j,1);kills++;combo++;comboTimer=2.4;}hit=true;break;}}if(hit||b.life<=0||Math.abs(b.mesh.position.x)>17||Math.abs(b.mesh.position.z)>17){scene.remove(b.mesh);bullets.splice(i,1);}}
+ for(let i=zombies.length-1;i>=0;i--){const z=zombies[i],v=new THREE.Vector3(player.position.x-z.position.x,0,player.position.z-z.position.z),dist=v.length();z.userData.phase+=dt*7;z.rotation.z=Math.sin(z.userData.phase)*.045;if(dist>1.15){v.normalize();z.position.addScaledVector(v,z.userData.speed*dt);z.rotation.y=Math.atan2(-v.x,-v.z);z.position.y=Math.abs(Math.sin(z.userData.phase))*.035;}else{z.userData.hit-=dt;if(z.userData.hit<=0){const damage=z.userData.kind==='brute'?19:z.userData.kind==='runner'?7:10;hp-=armorCharges>0?damage*.72:damage;if(armorCharges>0)armorCharges--;damageFlash=.22;sounds.playerHit();z.userData.hit=z.userData.kind==='brute'?1.05:.82;const push=new THREE.Vector3(player.position.x-z.position.x,0,player.position.z-z.position.z).normalize();player.position.addScaledVector(push,.32);if(hp<=0){hp=0;updateHud();endGame('Тебя окружили.','Орда оказалась сильнее. Попробуй другую тактику.');return;}}}}
+ for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];b.life-=dt;b.mesh.position.addScaledVector(b.dir,17*dt);let hit=false;for(let j=zombies.length-1;j>=0;j--){const z=zombies[j];if(b.mesh.position.distanceTo(new THREE.Vector3(z.position.x,z.position.y+1,z.position.z))<.65){z.userData.hp-=b.damage;burst(z.position);sounds.hit();if(z.userData.hp<=0){scene.remove(z);zombies.splice(j,1);kills++;combo++;comboTimer=2.4;}hit=true;break;}}if(hit||b.life<=0||Math.abs(b.mesh.position.x)>17||Math.abs(b.mesh.position.z)>17){scene.remove(b.mesh);bullets.splice(i,1);}}
  for(let i=pickups.length-1;i>=0;i--){const p=pickups[i];p.life-=dt;p.phase+=dt*3;p.mesh.position.y=.12+Math.sin(p.phase)*.12;p.mesh.rotation.y+=dt*.8;if(player.position.distanceTo(p.mesh.position)<1.15){hp=Math.min(selected.hp,hp+28);toast('Аптечка: +28 HP');scene.remove(p.mesh);pickups.splice(i,1);continue;}if(p.life<=0){scene.remove(p.mesh);pickups.splice(i,1);}}for(let i=effects.length-1;i>=0;i--){const e=effects[i];e.life-=dt;e.mesh.scale.setScalar(1+(1-e.life/e.max)*3);e.mesh.material.opacity=Math.max(0,e.life/e.max);if(e.life<=0){scene.remove(e.mesh);effects.splice(i,1);}}
  camera.position.x+=(player.position.x-camera.position.x)*Math.min(1,dt*2);camera.position.z+=(player.position.z+15-camera.position.z)*Math.min(1,dt*2);camera.lookAt(player.position.x,0,player.position.z);renderer.domElement.style.filter=damageFlash>0?'brightness(1.2) sepia(.35)':'none';updateHud();}
- function frame(now){raf=requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;update(dt);renderer.render(scene,camera);}
+ let stepClock=0;function frame(now){raf=requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;update(dt);if(running&&!paused){stepClock-=dt;if(stepClock<=0&&Math.hypot((keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD?1:0)+stickVector.x,(keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD?1:0)+stickVector.y)>.2){sounds.step();stepClock=.34;}}renderer.render(scene,camera);}
  function onPointer(e){const rect=renderer.domElement.getBoundingClientRect();pointer.x=(e.clientX-rect.left)/rect.width*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const p=new THREE.Vector3();if(raycaster.ray.intersectPlane(ground,p))aimPoint.copy(p);}
  function keydown(e){keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='Escape'&&running){paused=!paused;overlay(paused?'Пауза':'Ночь продолжается',paused?'Передохни. Нажми продолжить, когда будешь готов.':'Не дай им подойти слишком близко.',paused?'PAUSED':'SURVIVE',paused?'Продолжить':'Пауза');}}
  function keyup(e){keys[e.code]=false;}
  const onDown=e=>{if(e.button===0){mouseDown=true;onPointer(e);}};const onUp=()=>mouseDown=false;
  renderer.domElement.addEventListener('pointermove',onPointer);renderer.domElement.addEventListener('pointerdown',onDown);window.addEventListener('pointerup',onUp);window.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup);
- const cleanup=()=>{cancelAnimationFrame(raf);ro.disconnect();renderer.domElement.removeEventListener('pointermove',onPointer);renderer.domElement.removeEventListener('pointerdown',onDown);window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('pointerup',onUp);touchUI.remove();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){for(const m of (Array.isArray(o.material)?o.material:[o.material])){if(m.map)m.map.dispose();m.dispose();}}});renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};
+ const cleanup=()=>{sounds.stopAmbience();cancelAnimationFrame(raf);ro.disconnect();renderer.domElement.removeEventListener('pointermove',onPointer);renderer.domElement.removeEventListener('pointerdown',onDown);window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('pointerup',onUp);touchUI.remove();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){for(const m of (Array.isArray(o.material)?o.material:[o.material])){if(m.map)m.map.dispose();m.dispose();}}});renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};
  game={cleanup,scene,renderer,player};
- $('#overlay-action').onclick=()=>{if(finished){cleanup();game=null;startGame();return;}if(paused){paused=false;$('#game-overlay').classList.add('hidden');return;}$('#game-overlay').classList.add('hidden');running=true;last=performance.now();};
+ $('#overlay-action').onclick=()=>{sounds.unlock();if(finished){cleanup();game=null;startGame();return;}if(paused){paused=false;$('#game-overlay').classList.add('hidden');return;}$('#game-overlay').classList.add('hidden');running=true;last=performance.now();sounds.startAmbience();window.dispatchEvent(new CustomEvent('groshanskie:round-start'));};
  $('#game-overlay').classList.remove('hidden');overlay('Ночь начинается.','Продержись 59 секунд. Двигайся, держи дистанцию и стреляй по приближающейся орде.','MISSION READY','В бой');
  updateHud();frame(performance.now());
 }
