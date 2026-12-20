@@ -80,7 +80,41 @@ function startGame(){
  scene.add(new THREE.HemisphereLight(0xb9d2dc,0x26301f,2));
  const sun=new THREE.DirectionalLight(0xffdfaa,2.1);sun.position.set(-7,13,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-16;sun.shadow.camera.right=16;sun.shadow.camera.top=16;sun.shadow.camera.bottom=-16;scene.add(sun);
  const floor=new THREE.Mesh(new THREE.PlaneGeometry(34,34),new THREE.MeshStandardMaterial({color:0x303a36,roughness:1}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+ 
  const grid=new THREE.GridHelper(34,34,0x63705e,0x48534c);grid.position.y=.012;scene.add(grid);
+ // Abandoned quarantine-zone dressing: wrecks, concrete barriers, fencing and warning lamps.
+ const propMat=(color,metalness=0,roughness=.9)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
+ const asphalt=propMat(0x202728), rust=propMat(0x554039), steel=propMat(0x59636a,.65,.48), glass=propMat(0x172b32,.35,.22), hazard=propMat(0xb8a34e);
+ function box(parent,w,h,d,material,x,y,z,rz=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.rotation.z=rz;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+ function wreck(x,z,rot=0){
+   const car=new THREE.Group();car.position.set(x,0,z);car.rotation.y=rot;scene.add(car);
+   box(car,2.7,.62,1.35,asphalt,0,.55,0);
+   box(car,1.48,.65,1.18,rust,-.12,1.08,0,.04);
+   box(car,1.12,.46,1.22,glass,-.12,1.12,0,.04);
+   for(const wx of [-.88,.88])for(const wz of [-.73,.73]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.18,12),propMat(0x101416));wheel.rotation.z=Math.PI/2;wheel.position.set(wx,.34,wz);wheel.castShadow=true;car.add(wheel);}
+   box(car,.18,.18,1.42,steel,-1.34,.54,0);
+   const lamp=new THREE.PointLight(0xff6a43,.55,4);lamp.position.set(.9,1.2,0);car.add(lamp);
+ }
+ wreck(-10,-5,.35);wreck(10,6,-.6);wreck(6,-11,2.2);
+ for(let i=0;i<13;i++){
+   const a=i/13*Math.PI*2,x=Math.cos(a)*13.4,z=Math.sin(a)*13.4;
+   const barrier=new THREE.Group();barrier.position.set(x,0,z);barrier.rotation.y=-a;scene.add(barrier);
+   box(barrier,2.2,.72,.42, i%3===0?hazard:steel,0,.36,0);
+   for(let k=-1;k<=1;k++)box(barrier,.22,.78,.46,rust,k*.68,.4,-.01);
+ }
+ for(const [x,z] of [[-13,1],[13,-2],[-3,13],[3,-13]]){
+   const pole=new THREE.Group();pole.position.set(x,0,z);scene.add(pole);
+   const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,4.8,8),steel);shaft.position.y=2.4;shaft.castShadow=true;pole.add(shaft);
+   box(pole,.7,.14,.24,hazard,.28,4.7,0);
+   const lamp=new THREE.PointLight(0xc9d9b3,1.3,10);lamp.position.set(.28,4.45,0);pole.add(lamp);
+ }
+ for(let i=0;i<24;i++){
+   const a=Math.random()*Math.PI*2,r=3+Math.random()*9,x=Math.cos(a)*r,z=Math.sin(a)*r;
+   const stain=new THREE.Mesh(new THREE.CircleGeometry(.18+Math.random()*.32,12),new THREE.MeshBasicMaterial({color:0x421f20,transparent:true,opacity:.58,depthWrite:false}));
+   stain.rotation.x=-Math.PI/2;stain.position.set(x,.025,z);stain.scale.set(1+Math.random()*1.8,.65+Math.random(),1);scene.add(stain);
+   if(i%3===0){const debris=new THREE.Mesh(new THREE.DodecahedronGeometry(.18+Math.random()*.2,0),propMat(0x414746));debris.position.set(x+.45,.13,z-.35);debris.rotation.set(Math.random(),Math.random(),Math.random());debris.castShadow=true;scene.add(debris);}
+ }
+
  const arena=new THREE.Mesh(new THREE.RingGeometry(13.9,14.12,64),new THREE.MeshBasicMaterial({color:0xc4e66a,side:THREE.DoubleSide}));arena.rotation.x=-Math.PI/2;arena.position.y=.025;scene.add(arena);
  for(let i=0;i<18;i++){const a=i/18*Math.PI*2,r=14.5;const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+Math.random()*.55,0),new THREE.MeshStandardMaterial({color:i%2?0x414941:0x53594a,roughness:1}));rock.position.set(Math.cos(a)*r,.25,Math.sin(a)*r);rock.scale.y=.7;rock.castShadow=true;scene.add(rock);}
  const flagPole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,4,8),new THREE.MeshStandardMaterial({color:0x8c938b,metalness:.5}));flagPole.position.set(-7,2, -7);scene.add(flagPole);
