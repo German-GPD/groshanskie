@@ -225,3 +225,79 @@ footer{border-color:#282e2e;color:#626a63}
  #view-game:fullscreen .game-bottom{padding:20px 12px max(10px,env(safe-area-inset-bottom))}
  #view-game:fullscreen .game-hint{display:none}
 }
+
+
+
+/* 2D survival-horror title screen — replace the previous tech-dashboard look. */
+:root{--accent:#b63c32;--red:#b63c32;--bg:#080909;--panel:#141516;--line:#34302f;--text:#eee9e2;--muted:#a19a91}
+body{background:#080909;color:#eee9e2}
+.app-shell{max-width:none;padding:0}
+.app-shell:has(#view-home.active) .topbar{position:absolute;z-index:30;top:0;left:0;right:0;height:76px;padding:0 7vw;border:0;background:linear-gradient(180deg,#050606dc,transparent);display:flex}
+.app-shell:has(#view-home.active) .brand{color:#f1ece5;font:900 13px Impact,'Arial Narrow',sans-serif;letter-spacing:3px}
+.app-shell:has(#view-home.active) .brand-mark{background:#a8322c;color:#fff;border-radius:0}
+.app-shell:has(#view-home.active) .brand small{color:#a7a09a;font:700 8px 'Space Grotesk';letter-spacing:2px}
+.app-shell:has(#view-home.active) .top-stats{display:none}
+.app-shell:has(#view-home.active) .main-nav{position:absolute;z-index:31;top:76px;left:7vw;right:7vw;margin:0;padding:0;border:0;gap:24px;background:transparent}
+.app-shell:has(#view-home.active) .nav-btn{padding:10px 0;background:transparent;border:0;border-radius:0;color:#a49d95;font:800 10px 'Space Grotesk';letter-spacing:1.8px}
+.app-shell:has(#view-home.active) .nav-btn.active,.app-shell:has(#view-home.active) .nav-btn:hover{color:#fff;background:transparent}
+.app-shell:has(#view-home.active) .nav-btn.active:before{height:2px;bottom:0;background:#b63c32}
+#view-home.view.active{position:fixed;inset:0;z-index:20;display:block;padding:0;overflow:hidden;background:#080909}
+#view-home .hero-panel{position:absolute;inset:0;display:block;min-height:100%;height:100%;border:0;background:#080909;overflow:hidden}
+#view-home .hero-art{position:absolute;inset:0;min-height:0;background:#111414;overflow:hidden}
+#view-home .art-grid{display:none}
+#view-home .art-sun{position:absolute;right:17%;top:20%;width:min(37vw,510px);height:min(37vw,510px);background:#5b2421;opacity:.34;box-shadow:0 0 100px #6b252033}
+#view-home .hero-art:before{content:"";position:absolute;inset:0;background:
+linear-gradient(90deg,#080909 0%,#080909ed 24%,#0809098c 56%,#08090930 100%),
+linear-gradient(0deg,#080909 0%,#080909b8 12%,transparent 55%),
+repeating-linear-gradient(90deg,transparent 0 7%,#080909 7.2% 7.8%,transparent 8% 14%);
+}
+#view-home .hero-art:after{content:"";position:absolute;right:8%;bottom:-4%;width:min(39vw,540px);height:83%;opacity:.83;background:#090b0b;clip-path:polygon(42% 0,52% 1%,60% 7%,63% 17%,59% 24%,72% 28%,82% 39%,89% 57%,96% 72%,100% 100%,5% 100%,10% 81%,17% 65%,21% 47%,30% 34%,36% 29%,33% 20%,35% 9%);filter:drop-shadow(-22px 0 28px #000)}
+#view-home .art-label{position:absolute;right:7vw;top:19%;z-index:2;color:#d0c4b8;font:800 10px 'Space Grotesk';letter-spacing:3px;text-align:right}
+#view-home .art-cross{display:none}
+#view-home .hero-copy{position:absolute;z-index:3;left:7vw;bottom:10vh;width:min(760px,68vw);padding:0;display:block}
+#view-home .hero-copy .eyebrow{color:#c45a4e;font:800 10px 'Space Grotesk';letter-spacing:4px;margin-bottom:20px}
+#view-home .hero-copy h1{font:900 clamp(54px,8.4vw,124px)/.86 Impact,'Arial Narrow',sans-serif;letter-spacing:-.025em;color:#f1ece5;text-transform:uppercase;text-shadow:0 5px 30px #000}
+#view-home .hero-copy h1 span{color:#b63c32}
+#view-home .hero-desc{max-width:510px;margin-top:24px;color:#c0b9b1;font:500 14px/1.7 'Space Grotesk';text-shadow:0 2px 8px #000}
+#view-home .hero-actions{display:flex;gap:12px;margin-top:30px}
+#view-home .btn{min-height:52px;padding:0 27px;border-radius:0;font:900 11px 'Space Grotesk';letter-spacing:2px}
+#view-home .btn-primary{background:#a9322c;border-color:#a9322c;color:#fff;box-shadow:0 8px 26px #0008}
+#view-home .btn-primary:hover{background:#c4473b;border-color:#c4473b;transform:translateY(-2px)}
+#view-home .btn-quiet{background:#111414cc;border:1px solid #625c56;color:#e7dfd7}
+#view-home .btn-quiet:hover{border-color:#b63c32;color:#fff}
+#view-home .hero-meta{display:flex;gap:24px;margin-top:34px;color:#8f8982;font:800 9px 'Space Grotesk';letter-spacing:2px}
+#view-home .status-dot{background:#b63c32;box-shadow:0 0 10px #b63c3266}
+#view-home .section-head,#view-home .feature-grid{display:none}
+.app-shell:has(#view-home.active) footer{display:none}
+#view-armory.view.active,#view-store.view.active,#view-fighters.view.active,#view-records.view.active{min-height:calc(100vh - 150px);padding:34px clamp(18px,7vw,110px);background:#0b0d0e}
+#view-game.view.active{background:#070909}
+#view-game .game-toolbar{border-color:#3b3030}
+#view-game .game-toolbar .eyebrow,#view-game .overlay-card:before{color:#c45a4e}
+#view-game .hud-timer{color:#e2d3c8}
+#view-game .hud-health i{background:#b63c32}
+#view-game .game-overlay{background:#050606c9}
+#view-game .overlay-card{background:#111313;border-color:#68403b;border-radius:0}
+#view-game .overlay-card .eyebrow{color:#c45a4e}
+#view-game .btn-primary{background:#a9322c;border-color:#a9322c;color:#fff}
+#view-game .game-fullscreen{border-color:#68403b;color:#eee;background:#111313}
+@media(max-width:700px){
+ .app-shell:has(#view-home.active) .topbar{padding:0 20px;height:64px}
+ .app-shell:has(#view-home.active) .main-nav{top:64px;left:20px;right:20px;gap:18px;overflow-x:auto}
+ .app-shell:has(#view-home.active) .nav-btn{font-size:8px;white-space:nowrap}
+ #view-home .hero-copy{left:22px;right:22px;bottom:8vh;width:auto}
+ #view-home .hero-copy h1{font-size:clamp(48px,13vw,78px);line-height:.9}
+ #view-home .hero-desc{font-size:12px;max-width:340px}
+ #view-home .hero-art:after{right:-16%;width:78%;height:65%;opacity:.48}
+ #view-home .art-sun{right:-8%;top:25%;width:70vw;height:70vw}
+ #view-home .art-label{top:24%;right:20px;font-size:8px}
+ #view-home .hero-actions{flex-wrap:wrap}
+ #view-home .btn{min-height:48px;padding:0 18px;font-size:9px}
+ #view-home .hero-meta{font-size:8px;gap:14px}
+}
+@media(max-height:620px){
+ #view-home .hero-copy{bottom:5vh}
+ #view-home .hero-copy h1{font-size:clamp(42px,7vw,76px)}
+ #view-home .hero-desc{margin-top:12px}
+ #view-home .hero-actions{margin-top:16px}
+ #view-home .hero-meta{margin-top:16px}
+}
