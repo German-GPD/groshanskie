@@ -11,7 +11,9 @@ async function toggleFullscreen(target=document.documentElement){
  catch{const toast=$('#toast');if(toast){toast.textContent='Полноэкранный режим недоступен в этом браузере.';toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2200);}}
 }
 fullButton?.addEventListener('click',()=>toggleFullscreen(document.documentElement));
-gameFull?.addEventListener('click',()=>toggleFullscreen($('#view-game .game-frame')));
+gameFull?.addEventListener('click',()=>toggleFullscreen($('#view-game')));
+const startButton=$('#start-game');
+startButton?.addEventListener('click',()=>{const gameView=$('#view-game');if(gameView&&!document.fullscreenElement&&gameView.requestFullscreen){toggleFullscreen(gameView);}});
 function syncFullscreen(){if(fullButton){const active=!!document.fullscreenElement;fullButton.innerHTML=active?'⛶ <span>Обычный режим</span>':'⛶ <span>На весь экран</span>';fullButton.setAttribute('aria-label',active?'Выйти из полноэкранного режима':'Включить полноэкранный режим');}}
 document.addEventListener('fullscreenchange',syncFullscreen);
 const shop=$('#store-list'),balance=$('#store-coins');
