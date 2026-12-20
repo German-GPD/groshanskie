@@ -27,7 +27,7 @@
       <button class="nav-btn" data-view="records">Статистика</button>
     </nav>
     <main>
-      <section id="view-home" class="view active">
+      <section id="view-home" class="view">
         <div class="hero-panel">
           <div class="hero-copy"><p class="eyebrow">SURVIVAL / 3D</p><h1>НОЧЬ ДОЛГАЯ.<br><span>ДОЖИВИ ДО УТРА.</span></h1><p class="hero-desc">Грошанские, Орша. Ночь, которую никто не планировал пережить.</p>
             <div class="hero-actions"><button class="btn btn-primary" id="start-game">В БОЙ <span>↗</span></button><button class="btn btn-quiet" id="open-armory">Открыть арсенал</button></div>
@@ -42,7 +42,7 @@
           <article class="feature-card"><span class="feature-icon">✦</span><div><h3>Путь славы</h3><p id="home-progress">0 / 5 звёзд до награды</p></div><div class="mini-progress"><i id="home-progress-bar"></i></div></article>
         </div>
       </section>
-      <section id="view-game" class="view game-view">
+      <section id="view-game" class="view game-view active">
         <div class="game-toolbar"><div><p class="eyebrow">SECTOR 01 / NIGHTFALL</p><h2>ГРОШАНСКИЕ / НОЧНАЯ ВЫЛАЗКА</h2></div><div class="game-hud"><span class="hud-health"><i id="health-fill"></i></span><b id="health-label">100 HP</b><span class="hud-timer" id="timer">00:59</span><button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false">♫ ЗВУК: ВЫКЛ</button></div></div>
         <div class="game-frame"><div id="game-root"></div><button class="game-fullscreen" id="game-fullscreen" type="button" aria-label="Развернуть игру">⛶</button><div class="game-overlay" id="game-overlay"><div class="overlay-card"><p class="eyebrow" id="overlay-eyebrow">MISSION READY</p><h2 id="overlay-title">ГОРОД УЖЕ НЕ СПИТ.</h2><p id="overlay-text">Найди припасы. Держи строй. Не дай заражённым окружить тебя.</p><button class="btn btn-primary" id="overlay-action">В бой <span>↗</span></button></div></div><div class="game-hint" id="game-hint"><span>WASD</span> движение <span>МЫШЬ</span> прицел <span>ЛКМ</span> огонь <span>SHIFT</span> рывок <span>ESC</span> пауза</div></div>
         <div class="game-bottom"><span id="kill-count">УБИЙСТВА: 0</span><span id="wave-label">ВОЛНА 01</span><button class="text-btn" id="leave-game">Выйти из боя ↗</button></div>
