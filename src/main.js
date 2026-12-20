@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-window.__GROSHANSKIE_MODULE_READY__ = true;
 
 const $ = (s) => document.querySelector(s);
 const STORAGE = 'groshanskie_survival_save_v2';
@@ -22,7 +21,7 @@ const save=()=>{try{localStorage.setItem(STORAGE,JSON.stringify(state));}catch{}
 const weapon=()=>weapons.find(x=>x.id===state.weapon)||weapons[0];
 const fighter=()=>fighters.find(x=>x.id===state.fighter)||fighters[0];
 function toast(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2300);}
-function showView(name){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+name));document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.view===name));if(name==='game'&&!game){try{startGame();}catch(error){console.error('[Грошанские] Не удалось запустить 3D-сцену:',error);try{startFallbackGame(error);}catch(fallbackError){console.error('[Грошанские] Ошибка резервного режима:',fallbackError);const host=$('#game-root');host.innerHTML='<div style="padding:28px;color:#f1ece5;background:#141516;font:14px/1.6 Arial"><h2>НЕ УДАЛОСЬ ЗАПУСТИТЬ ИГРУ</h2><p>Браузер сообщил об ошибке запуска. Обнови страницу и попробуй ещё раз.</p><pre style="white-space:pre-wrap;color:#e18a7e">'+String(fallbackError?.message||error?.message||'Unknown error')+'</pre></div>';}}}}
+function showView(name){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+name));document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.view===name));if(name==='game'&&!game)startGame();}
 function renderHeader(){$('#coins').textContent=state.coins.toLocaleString('ru-RU');$('#stars').textContent=state.stars;$('#player-name').textContent=state.nickname;$('#home-fighter').textContent=fighter().name+' · '+fighter().rarity;$('#home-weapon').textContent=weapon().name+' · '+weapon().rarity;$('#home-progress').textContent=state.stars%5+' / 5 звёзд до награды';$('#home-progress-bar').style.width=(state.stars%5*20)+'%';$('#record-wins').textContent=state.wins;$('#record-kills').textContent=state.kills;$('#record-stars').textContent=state.stars;$('#record-coins').textContent=state.coins.toLocaleString('ru-RU');$('#record-name').textContent=state.nickname;$('#nickname').value=state.nickname;}
 function renderCatalog(){
   $('#weapon-list').innerHTML=weapons.map(w=>{const owned=state.ownedWeapons.includes(w.id),active=state.weapon===w.id;return '<article class="catalog-card"><div class="item-mark">'+w.mark+'</div><h3>'+w.name+'</h3><p>'+w.rarity+' · Урон '+w.damage+' · '+(w.pellets||1)+' снаряд(а)</p><div class="item-foot"><span class="price">'+(owned?'В СОБСТВЕННОСТИ':w.price.toLocaleString('ru-RU')+' ◈')+'</span><button class="small-btn '+(active?'equipped':'')+'" data-weapon="'+w.id+'">'+(active?'Выбрано':owned?'Экипировать':'Купить')+'</button></div></article>';}).join('');
@@ -108,35 +107,6 @@ function makeCharacter(color,scale=1){
  part(new THREE.BoxGeometry(.58,.12,.2),leather,0,1.4,.36);
  part(new THREE.BoxGeometry(.15,.16,.12),metal,.16,1.28,-.29);
  root.scale.setScalar(scale);return root;
-}
-function startFallbackGame(cause){
- const host=$('#game-root');host.innerHTML='';
- const canvas=document.createElement('canvas');canvas.style.cssText='display:block;width:100%;height:100%;min-height:390px;background:#111';host.appendChild(canvas);
- const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas 2D недоступен');
- const overlayEl=$('#game-overlay'),title=$('#overlay-title'),desc=$('#overlay-text'),eyebrow=$('#overlay-eyebrow'),action=$('#overlay-action');
- let w=1,h=1,alive=true,active=false,ended=false,seconds=59,kills=0,hp=100,shot=0,spawn=0,last=performance.now(),raf=0,mouse={x:0,y:0,down:false},keys={},zombies=[],bullets=[],player={x:0,y:0,r:13,speed:230};
- const resize=()=>{const r=host.getBoundingClientRect();w=Math.max(1,r.width);h=Math.max(1,r.height);const d=Math.min(devicePixelRatio||1,1.6);canvas.width=Math.floor(w*d);canvas.height=Math.floor(h*d);ctx.setTransform(d,0,0,d,0,0);};const ro=new ResizeObserver(resize);ro.observe(host);resize();
- const show=(t,d,e,b)=>{title.textContent=t;desc.textContent=d;eyebrow.textContent=e;action.textContent=b;overlayEl.classList.remove('hidden');};
- const spawnZombie=()=>{const a=Math.random()*Math.PI*2,r=Math.max(w,h)*.55;zombies.push({x:player.x+Math.cos(a)*r,y:player.y+Math.sin(a)*r,r:12+Math.random()*5,s:38+Math.random()*35,hp:2});};
- const pointer=e=>{const r=canvas.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top;};canvas.addEventListener('pointermove',pointer);canvas.addEventListener('pointerdown',e=>{mouse.down=true;pointer(e);});window.addEventListener('pointerup',()=>mouse.down=false);
- const kd=e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();};const ku=e=>keys[e.code]=false;window.addEventListener('keydown',kd);window.addEventListener('keyup',ku);
- const actionClick=()=>{if(ended){zombies=[];bullets=[];seconds=59;kills=0;hp=100;ended=false;player.x=w/2;player.y=h/2;}active=!active;overlayEl.classList.add('hidden');last=performance.now();};
- action.onclick=actionClick;
- function frame(now){if(!alive)return;raf=requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;if(active&&!ended){seconds-=dt;if(seconds<=0){seconds=0;ended=true;active=false;show('РАССВЕТ','Ты продержался до утра. Уничтожено заражённых: '+kills,'MISSION COMPLETE','ЕЩЁ РАЗ');}
- const dx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),dy=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);const len=Math.hypot(dx,dy)||1;player.x=Math.max(18,Math.min(w-18,player.x+dx/len*player.speed*dt));player.y=Math.max(18,Math.min(h-18,player.y+dy/len*player.speed*dt));
- spawn-=dt;if(spawn<=0){spawnZombie();spawn=.85;}
- if(mouse.down||keys.Space){shot-=dt;if(shot<=0){let target=null,best=Infinity;for(const z of zombies){const d=Math.hypot(z.x-mouse.x,z.y-mouse.y);if(d<best){best=d;target=z;}}if(target){const a=Math.atan2(target.y-player.y,target.x-player.x);bullets.push({x:player.x,y:player.y,dx:Math.cos(a),dy:Math.sin(a),life:.8});}shot=.22;}}
- for(const z of zombies){const a=Math.atan2(player.y-z.y,player.x-z.x);z.x+=Math.cos(a)*z.s*dt;z.y+=Math.sin(a)*z.s*dt;if(Math.hypot(z.x-player.x,z.y-player.y)<z.r+player.r){hp-=18*dt;if(hp<=0){hp=0;ended=true;active=false;show('ТЕБЯ ОКРУЖИЛИ','Уничтожено заражённых: '+kills,'MISSION FAILED','ЕЩЁ РАЗ');}}}
- for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];b.x+=b.dx*650*dt;b.y+=b.dy*650*dt;b.life-=dt;let hit=false;for(let j=zombies.length-1;j>=0;j--){const z=zombies[j];if(Math.hypot(z.x-b.x,z.y-b.y)<z.r+4){z.hp--;hit=true;if(z.hp<=0){zombies.splice(j,1);kills++;}break;}}if(hit||b.life<=0)bullets.splice(i,1);}
- }
- ctx.clearRect(0,0,w,h);ctx.fillStyle='#111817';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#242e2b';ctx.lineWidth=1;for(let x=0;x<w;x+=48){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}for(let y=0;y<h;y+=48){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
- ctx.fillStyle='#9b302b';for(const z of zombies){ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d9c5b2';ctx.fillRect(z.x-5,z.y-3,3,3);ctx.fillRect(z.x+3,z.y-3,3,3);ctx.fillStyle='#9b302b';}
- ctx.fillStyle='#c9d2c8';for(const b of bullets){ctx.beginPath();ctx.arc(b.x,b.y,3,0,Math.PI*2);ctx.fill();}
- ctx.fillStyle='#d9d4ca';ctx.beginPath();ctx.arc(player.x,player.y,player.r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#282f31';ctx.fillRect(player.x-5,player.y-15,10,9);ctx.fillStyle='#aaa';ctx.fillRect(player.x+7,player.y-4,19,5);
- $('#timer').textContent='00:'+String(Math.ceil(seconds)).padStart(2,'0');$('#health-fill').style.width=hp+'%';$('#health-label').textContent=Math.ceil(hp)+' HP';$('#kill-count').textContent='УБИЙСТВА: '+kills;$('#wave-label').textContent='РЕЗЕРВНЫЙ РЕЖИМ · 2D';
- }
- player.x=w/2;player.y=h/2;show('ЗАПАСНОЙ РЕЖИМ','3D-движок не запустился. Игра продолжится в резервном режиме. Ошибка: '+String(cause?.message||cause||'WebGL'),'SURVIVAL / 2D','В БОЙ');frame(performance.now());
- game={cleanup(){alive=false;cancelAnimationFrame(raf);ro.disconnect();canvas.removeEventListener('pointermove',pointer);window.removeEventListener('keydown',kd);window.removeEventListener('keyup',ku);overlayEl.classList.add('hidden');}};
 }
 function startGame(){
  const host=$('#game-root');host.innerHTML='';
