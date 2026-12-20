@@ -5,17 +5,6 @@ const mobile=coarse||narrow||navigator.userAgentData?.mobile===true;
 const deviceLabel=mobile?'ТЕЛЕФОН · СТИК':'ПК · WASD';
 const chip=$('#device-chip');if(chip)chip.textContent=deviceLabel;
 const hint=$('#game-hint');if(hint)hint.innerHTML=mobile?'<span>СТИК</span> движение <span>FIRE</span> огонь <span>↯</span> рывок <span>Ⅱ</span> пауза':'<span>WASD</span> движение <span>МЫШЬ</span> прицел <span>ЛКМ</span> огонь <span>SHIFT</span> рывок <span>ESC</span> пауза';
-const fullButton=$('#fullscreen-toggle'),gameFull=$('#game-fullscreen');
-async function toggleFullscreen(target=document.documentElement){
- try{if(document.fullscreenElement){await document.exitFullscreen();}else{await target.requestFullscreen();}}
- catch{const toast=$('#toast');if(toast){toast.textContent='Полноэкранный режим недоступен в этом браузере.';toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2200);}}
-}
-fullButton?.addEventListener('click',()=>toggleFullscreen(document.documentElement));
-gameFull?.addEventListener('click',()=>toggleFullscreen($('#view-game')));
-const startButton=$('#start-game');
-startButton?.addEventListener('click',()=>{const gameView=$('#view-game');if(gameView&&!document.fullscreenElement&&gameView.requestFullscreen){toggleFullscreen(gameView);}});
-function syncFullscreen(){if(fullButton){const active=!!document.fullscreenElement;fullButton.innerHTML=active?'⛶ <span>Обычный режим</span>':'⛶ <span>На весь экран</span>';fullButton.setAttribute('aria-label',active?'Выйти из полноэкранного режима':'Включить полноэкранный режим');}}
-document.addEventListener('fullscreenchange',syncFullscreen);
 const shop=$('#store-list'),balance=$('#store-coins');
 function renderShop(){
  const api=window.Groshanskie;if(!api||!shop)return;
