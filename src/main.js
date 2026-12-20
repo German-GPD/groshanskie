@@ -8,13 +8,20 @@ const weapons = [
   {id:'shotgun',name:'Дробовик «Заря»',rarity:'Эпик',price:3800,damage:19,rate:520,spread:.22,pellets:5,mark:'12G'},
   {id:'rifle',name:'Снайперский карабин',rarity:'Легендарный',price:8500,damage:88,rate:650,spread:.006,mark:'SR'}
 ];
+const missions = [
+ {id:'school',title:'После звонка',place:'Гимназия №1 · «Гимка»',brief:'Последний урок закончился раньше времени. В здании остались люди. Найди выход и удержи коридор, пока Луковский ищет машину.',objective:'Выдержать 3 минуты и устранить не меньше 25 заражённых.',duration:180,kills:25,reward:450,boss:false},
+ {id:'yards',title:'Чужие дворы',place:'Жилой квартал Грошанских',brief:'Связь рвётся. Во дворах появились быстрые заражённые. Пробейся через квартал и собери припасы.',objective:'Выдержать 4 минуты и устранить не меньше 40 заражённых.',duration:240,kills:40,reward:650,boss:false},
+ {id:'last-stop',title:'Последняя остановка',place:'Остановка · въезд в район',brief:'Луковский сообщил о крупном заражённом. Это не обычная орда. Уничтожь главаря, пока район не пал.',objective:'Уничтожить босса до окончания таймера.',duration:210,kills:0,reward:1000,boss:true}
+];
+let selectedMissionId='school';
+let activeMission=missions[0];
 const fighters = [
   {id:'klimov',name:'Климов',rarity:'Обычный',price:0,desc:'Стартовый боец. Надёжный и без лишних разговоров.',mark:'K',hp:100,speed:5.7},
   {id:'tretyak',name:'Третьяк младший',rarity:'Редкий',price:2200,desc:'Лёгкий боец с повышенной скоростью передвижения.',mark:'T',hp:90,speed:7},
   {id:'shitikov',name:'Шитиков',rarity:'Эпик',price:4800,desc:'Крепкий боец с дополнительным запасом здоровья.',mark:'Ш',hp:135,speed:5.2},
   {id:'smolyakov',name:'Смоляков',rarity:'Легендарный',price:11500,desc:'Ударная волна отбрасывает ближайших противников.',mark:'С',hp:110,speed:5.8}
 ];
-const defaults = {nickname:'Боец Грошанских',coins:200,stars:0,wins:0,kills:0,ownedWeapons:['ak'],weapon:'ak',ownedFighters:['klimov'],fighter:'klimov',inventory:{armor:0,stim:0,ammo:0}};
+const defaults = {completedMissions:[],unlockedMissions:['school'],crates:0,nickname:'Боец Грошанских',coins:200,stars:0,wins:0,kills:0,ownedWeapons:['ak'],weapon:'ak',ownedFighters:['klimov'],fighter:'klimov',inventory:{armor:0,stim:0,ammo:0}};
 let state;
 try { state={...defaults,...JSON.parse(localStorage.getItem(STORAGE)||'{}')}; state.inventory={...defaults.inventory,...(state.inventory||{})}; } catch { state={...defaults,inventory:{...defaults.inventory}}; }
 const save=()=>{try{localStorage.setItem(STORAGE,JSON.stringify(state));}catch{};renderHeader();};
@@ -130,6 +137,7 @@ function makeCharacter(color,scale=1,variant='klimov'){
  root.scale.setScalar(scale);return root;
 }
 function startGame(){
+ activeMission=missions.find(x=>x.id===selectedMissionId)||missions[0];
  const host=$('#game-root');host.innerHTML='';
  const scene=new THREE.Scene();scene.background=new THREE.Color(0x121b23);scene.fog=new THREE.Fog(0x121b23,18,42);
  const camera=new THREE.OrthographicCamera(-12,12,12,-12,.1,100);camera.position.set(0,32,0);camera.up.set(0,0,-1);camera.lookAt(0,0,0);
@@ -225,7 +233,7 @@ function startGame(){
  const soundButton=$('#sound-toggle');if(soundButton){soundButton.onclick=()=>{sounds.unlock();sounds.set(!sounds.enabled);soundButton.textContent=sounds.enabled?'♫ ЗВУК: ВКЛ':'♫ ЗВУК: ВЫКЛ';soundButton.setAttribute('aria-pressed',String(sounds.enabled));if(sounds.enabled)sounds.pager();};}window.addEventListener('groshanskie:pager',()=>sounds.pager());
  const selected=fighter();const playerColor=selected.id==='klimov'?0x245dba:selected.id==='smolyakov'?0xa94a27:selected.id==='shitikov'?0x59615a:0x267d91;const player=makeCharacter(playerColor,1,selected.id);scene.add(player);player.position.set(0,0,0);player.rotation.y=Math.PI;
 
- const zombies=[],bullets=[],effects=[],pickups=[];const keys={};let running=false,paused=false,finished=false,time=59,kills=0,hp=selected.hp,spawnClock=0,lastShot=0,lastDash=0,raf=0,last=performance.now(),pointer=new THREE.Vector2(),aimPoint=new THREE.Vector3(0,0,-1),mouseDown=false,touchFire=false,pickupClock=8,damageFlash=0,combo=0,comboTimer=0;
+ const zombies=[],bullets=[],effects=[],pickups=[];const keys={};let running=false,paused=false,finished=false,time=activeMission.duration,kills=0,bossSpawned=false,bossKilled=false,hp=selected.hp,spawnClock=0,lastShot=0,lastDash=0,raf=0,last=performance.now(),pointer=new THREE.Vector2(),aimPoint=new THREE.Vector3(0,0,-1),mouseDown=false,touchFire=false,pickupClock=8,damageFlash=0,combo=0,comboTimer=0;
  let armorCharges=state.inventory.armor||0,ammoBoost=state.inventory.ammo>0;
  if(state.inventory.stim>0){hp=Math.min(selected.hp+25,hp+25);state.inventory.stim--;save();}
  if(ammoBoost){state.inventory.ammo--;save();}
@@ -248,13 +256,13 @@ function startGame(){
  if(zombies.length>=(mobileDevice?18:34))return;
  sounds.growl();
  const a=Math.random()*Math.PI*2,r=13+Math.random()*1.4,z=new THREE.Group();
- const roll=Math.random();const kind=roll<.15?'brute':roll<.39?'runner':'walker';
- const skin=kind==='brute'?0x53634b:kind==='runner'?0x8a9870:0x71866a;
+ const roll=Math.random();const isBoss=activeMission.boss&&!bossSpawned&&time<activeMission.duration-18;const kind=isBoss?'boss':roll<.15?'brute':roll<.39?'runner':'walker';if(isBoss)bossSpawned=true;
+ const skin=kind==='boss'?0x4b292d:kind==='brute'?0x53634b:kind==='runner'?0x8a9870:0x71866a;
  const flesh=new THREE.MeshStandardMaterial({color:skin,roughness:1});
  const rotten=new THREE.MeshStandardMaterial({color:0x3c5140,roughness:1});
  const torn=new THREE.MeshStandardMaterial({color:0x4a3530,roughness:1});
  const add=(geo,m,x,y,zz,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,zz);o.rotation.set(rx,ry,rz);o.castShadow=true;z.add(o);return o;};
- const scale=kind==='brute'?1.3:kind==='runner'?.82:1;
+ const scale=kind==='boss'?2.15:kind==='brute'?1.3:kind==='runner'?.82:1;
  add(new THREE.BoxGeometry(.72*scale,1.0*scale,.46*scale),rotten,0,.92*scale,0,.12,0,.08);
  add(new THREE.SphereGeometry(.27*scale,12,10),flesh,0,1.63*scale,-.03);
  // Distinct decomposed face, glowing eyes and jaw.
@@ -271,21 +279,21 @@ function startGame(){
  for(let k=0;k<3;k++)add(new THREE.BoxGeometry(.32*scale,.035*scale,.025),flesh,-.12*scale,(.91+k*.12)*scale,-.27*scale);
  if(kind==='brute')add(new THREE.BoxGeometry(.9, .25,.55),torn,0,1.38,0);
  z.scale.setScalar(1);z.position.set(Math.cos(a)*r,0,Math.sin(a)*r);
- z.userData={kind,hp:(kind==='brute'?125:kind==='runner'?30:52)+Math.floor((59-time)/12)*8,speed:(kind==='brute'?.68:kind==='runner'?2.25:1.22)+Math.random()*.3+(59-time)*.009,hit:0,phase:Math.random()*6,parts:z.children};
+ z.userData={kind,hp:(kind==='boss'?900:kind==='brute'?125:kind==='runner'?30:52)+Math.floor((activeMission.duration-time)/24)*8,speed:(kind==='boss'?.82:kind==='brute'?.68:kind==='runner'?2.25:1.22)+Math.random()*.3+(activeMission.duration-time)*.004,hit:0,phase:Math.random()*6,parts:z.children};
  scene.add(z);zombies.push(z);
 }
 function darken(material){return material;}
  function shoot(){const now=performance.now();if(now-lastShot<weapon().rate)return;lastShot=now;sounds.gun(weapon().id);const dir=new THREE.Vector3().subVectors(aimPoint,player.position);dir.y=0;dir.normalize();player.rotation.y=Math.atan2(-dir.x,-dir.z);const count=weapon().pellets||1;for(let i=0;i<count;i++){const d=dir.clone();d.applyAxisAngle(new THREE.Vector3(0,1,0),(Math.random()-.5)*weapon().spread);const mesh=new THREE.Mesh(new THREE.SphereGeometry(.075,8,6),new THREE.MeshBasicMaterial({color:0xd8f36a}));mesh.position.set(player.position.x,1.12,player.position.z);scene.add(mesh);bullets.push({mesh,dir:d,life:1.1,damage:weapon().damage*(ammoBoost?1.25:1)});}}
  function burst(pos){const ring=new THREE.Mesh(new THREE.RingGeometry(.2,.35,32),new THREE.MeshBasicMaterial({color:0xd8f36a,transparent:true,opacity:.8,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.copy(pos);ring.position.y=.08;scene.add(ring);effects.push({mesh:ring,life:.45,max:.45});}
- function updateHud(){$('#timer').textContent='00:'+String(Math.max(0,Math.ceil(time))).padStart(2,'0');$('#health-fill').style.width=clamp(hp/selected.hp*100,0,100)+'%';$('#health-label').textContent=Math.max(0,Math.ceil(hp))+' HP';$('#kill-count').textContent='УБИЙСТВА: '+kills+(combo>1?' · COMBO ×'+combo:'');$('#wave-label').textContent='ВОЛНА '+String(1+Math.floor((59-time)/15)).padStart(2,'0');}
+ function updateHud(){$('#timer').textContent=String(Math.floor(Math.max(0,time)/60)).padStart(2,'0')+':'+String(Math.ceil(Math.max(0,time)%60)).padStart(2,'0');$('#health-fill').style.width=clamp(hp/selected.hp*100,0,100)+'%';$('#health-label').textContent=Math.max(0,Math.ceil(hp))+' HP';$('#kill-count').textContent='УБИЙСТВА: '+kills+(combo>1?' · COMBO ×'+combo:'');$('#wave-label').textContent=activeMission.title.toUpperCase();}
  function overlay(title,desc,eyebrow,button){$('#overlay-title').textContent=title;$('#overlay-text').textContent=desc;$('#overlay-eyebrow').textContent=eyebrow;$('#overlay-action').textContent=button;$('#game-overlay').classList.remove('hidden');}
- function endGame(title,desc,win){if(finished)return;finished=true;running=false;mouseDown=false;sounds.stopAmbience();window.dispatchEvent(new CustomEvent('groshanskie:round-end'));if(win){state.wins++;state.stars+=5;const reward=10+kills*2;state.coins+=reward;toast('Победа! +5 звёзд и '+reward+' монет.');}else{toast('Бой окончен. Убийств: '+kills);}state.kills+=kills;save();renderHeader();overlay(title,desc,win?'MISSION COMPLETE':'MISSION FAILED','Ещё раз');}
+ function endGame(title,desc,win){if(finished)return;finished=true;running=false;mouseDown=false;sounds.stopAmbience();window.dispatchEvent(new CustomEvent('groshanskie:round-end'));if(win){state.wins++;state.stars+=5;const reward=activeMission.reward+kills*2;state.coins+=reward;if(!state.completedMissions.includes(activeMission.id))state.completedMissions.push(activeMission.id);const next=missions[missions.findIndex(x=>x.id===activeMission.id)+1];if(next&&!state.unlockedMissions.includes(next.id))state.unlockedMissions.push(next.id);toast('Задание выполнено! +5 звёзд и '+reward+' монет.');}else{toast('Бой окончен. Убийств: '+kills);}state.kills+=kills;save();renderHeader();overlay(title,desc,win?'MISSION COMPLETE':'MISSION FAILED','Ещё раз');}
  function spawnMedkit(){const g=new THREE.Group();const box=new THREE.Mesh(new THREE.BoxGeometry(.62,.28,.62),new THREE.MeshStandardMaterial({color:0x315c3c,emissive:0x163b20,emissiveIntensity:.7}));box.position.y=.2;g.add(box);const crossMat=new THREE.MeshBasicMaterial({color:0xd8f36a});const a=new THREE.Mesh(new THREE.BoxGeometry(.12,.035,.42),crossMat),b=new THREE.Mesh(new THREE.BoxGeometry(.42,.035,.12),crossMat);a.position.y=.36;b.position.y=.36;g.add(a,b);g.position.set((Math.random()-.5)*18,0,(Math.random()-.5)*18);scene.add(g);pickups.push({mesh:g,life:12,phase:Math.random()*6});}
- function update(dt){if(!running||paused||finished)return;time-=dt;damageFlash=Math.max(0,damageFlash-dt);comboTimer=Math.max(0,comboTimer-dt);if(comboTimer===0)combo=0;if(time<=0){time=0;updateHud();endGame('Рассвет. Ты выжил.','Территория удержана. Награда: +5 звёзд и монеты за убийства.',true);return;}spawnClock-=dt;if(spawnClock<=0){spawnZombie();spawnClock=Math.max(.48,1.55-time*.013);}pickupClock-=dt;if(pickupClock<=0){spawnMedkit();pickupClock=13+Math.random()*5;}
+ function update(dt){if(!running||paused||finished)return;time-=dt;damageFlash=Math.max(0,damageFlash-dt);comboTimer=Math.max(0,comboTimer-dt);if(comboTimer===0)combo=0;if(time<=0){time=0;updateHud();const objectiveDone=activeMission.boss?bossKilled:kills>=activeMission.kills;if(objectiveDone)endGame('Рассвет. Вы справились.','Задание выполнено: '+activeMission.title+'. Район пока держится.',true);else endGame('Задание провалено.','Не выполнена цель: '+activeMission.objective,false);return;}spawnClock-=dt;if(spawnClock<=0){spawnZombie();spawnClock=Math.max(.48,1.55-time*.013);}pickupClock-=dt;if(pickupClock<=0){spawnMedkit();pickupClock=13+Math.random()*5;}
  const move=new THREE.Vector3((keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+stickVector.x,0,(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+stickVector.y);if(move.lengthSq()>0){move.normalize();const speed=selected.speed*(keys.ShiftLeft&&performance.now()-lastDash>1100?1.8:1);if(keys.ShiftLeft&&performance.now()-lastDash>1100)lastDash=performance.now();player.position.addScaledVector(move,speed*dt);player.rotation.y=Math.atan2(-move.x,-move.z);}player.position.x=clamp(player.position.x,-12.5,12.5);player.position.z=clamp(player.position.z,-12.5,12.5);
  if(mouseDown||keys.Space||touchFire){if(touchFire&&zombies.length){let nearest=zombies[0],best=Infinity;for(const z of zombies){const d=player.position.distanceToSquared(z.position);if(d<best){best=d;nearest=z;}}aimPoint.set(nearest.position.x,0,nearest.position.z);}shoot();}
- for(let i=zombies.length-1;i>=0;i--){const z=zombies[i],v=new THREE.Vector3(player.position.x-z.position.x,0,player.position.z-z.position.z),dist=v.length();z.userData.phase+=dt*7;z.rotation.z=Math.sin(z.userData.phase)*.045;if(dist>1.15){v.normalize();z.position.addScaledVector(v,z.userData.speed*dt);z.rotation.y=Math.atan2(-v.x,-v.z);z.position.y=Math.abs(Math.sin(z.userData.phase))*.035;}else{z.userData.hit-=dt;if(z.userData.hit<=0){const damage=z.userData.kind==='brute'?19:z.userData.kind==='runner'?7:10;hp-=armorCharges>0?damage*.72:damage;if(armorCharges>0)armorCharges--;damageFlash=.22;sounds.playerHit();z.userData.hit=z.userData.kind==='brute'?1.05:.82;const push=new THREE.Vector3(player.position.x-z.position.x,0,player.position.z-z.position.z).normalize();player.position.addScaledVector(push,.32);if(hp<=0){hp=0;updateHud();endGame('Тебя окружили.','Орда оказалась сильнее. Попробуй другую тактику.');return;}}}}
- for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];b.life-=dt;b.mesh.position.addScaledVector(b.dir,17*dt);let hit=false;for(let j=zombies.length-1;j>=0;j--){const z=zombies[j];if(b.mesh.position.distanceTo(new THREE.Vector3(z.position.x,z.position.y+1,z.position.z))<.65){z.userData.hp-=b.damage;burst(z.position);sounds.hit();if(z.userData.hp<=0){scene.remove(z);zombies.splice(j,1);kills++;combo++;comboTimer=2.4;}hit=true;break;}}if(hit||b.life<=0||Math.abs(b.mesh.position.x)>17||Math.abs(b.mesh.position.z)>17){scene.remove(b.mesh);bullets.splice(i,1);}}
+ for(let i=zombies.length-1;i>=0;i--){const z=zombies[i],v=new THREE.Vector3(player.position.x-z.position.x,0,player.position.z-z.position.z),dist=v.length();z.userData.phase+=dt*7;z.rotation.z=Math.sin(z.userData.phase)*.045;if(dist>1.15){v.normalize();z.position.addScaledVector(v,z.userData.speed*dt);z.rotation.y=Math.atan2(-v.x,-v.z);z.position.y=Math.abs(Math.sin(z.userData.phase))*.035;}else{z.userData.hit-=dt;if(z.userData.hit<=0){const damage=z.userData.kind==='boss'?28:z.userData.kind==='brute'?19:z.userData.kind==='runner'?7:10;hp-=armorCharges>0?damage*.72:damage;if(armorCharges>0)armorCharges--;damageFlash=.22;sounds.playerHit();z.userData.hit=z.userData.kind==='brute'?1.05:.82;const push=new THREE.Vector3(player.position.x-z.position.x,0,player.position.z-z.position.z).normalize();player.position.addScaledVector(push,.32);if(hp<=0){hp=0;updateHud();endGame('Тебя окружили.','Орда оказалась сильнее. Попробуй другую тактику.');return;}}}}
+ for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];b.life-=dt;b.mesh.position.addScaledVector(b.dir,17*dt);let hit=false;for(let j=zombies.length-1;j>=0;j--){const z=zombies[j];if(b.mesh.position.distanceTo(new THREE.Vector3(z.position.x,z.position.y+1,z.position.z))<.65){z.userData.hp-=b.damage;burst(z.position);sounds.hit();if(z.userData.hp<=0){if(z.userData.kind==='boss')bossKilled=true;scene.remove(z);zombies.splice(j,1);kills++;combo++;comboTimer=2.4;}hit=true;break;}}if(hit||b.life<=0||Math.abs(b.mesh.position.x)>17||Math.abs(b.mesh.position.z)>17){scene.remove(b.mesh);bullets.splice(i,1);}}
  for(let i=pickups.length-1;i>=0;i--){const p=pickups[i];p.life-=dt;p.phase+=dt*3;p.mesh.position.y=.12+Math.sin(p.phase)*.12;p.mesh.rotation.y+=dt*.8;if(player.position.distanceTo(p.mesh.position)<1.15){hp=Math.min(selected.hp,hp+28);toast('Аптечка: +28 HP');scene.remove(p.mesh);pickups.splice(i,1);continue;}if(p.life<=0){scene.remove(p.mesh);pickups.splice(i,1);}}for(let i=effects.length-1;i>=0;i--){const e=effects[i];e.life-=dt;e.mesh.scale.setScalar(1+(1-e.life/e.max)*3);e.mesh.material.opacity=Math.max(0,e.life/e.max);if(e.life<=0){scene.remove(e.mesh);effects.splice(i,1);}}
  camera.position.x+=(player.position.x-camera.position.x)*Math.min(1,dt*7);camera.position.z+=(player.position.z-camera.position.z)*Math.min(1,dt*7);camera.lookAt(player.position.x,0,player.position.z);renderer.domElement.style.filter=damageFlash>0?'brightness(1.2) sepia(.35)':'none';updateHud();}
  let stepClock=0;function frame(now){raf=requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;update(dt);if(running&&!paused){stepClock-=dt;if(stepClock<=0&&Math.hypot((keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD?1:0)+stickVector.x,(keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD?1:0)+stickVector.y)>.2){sounds.step();stepClock=.34;}}renderer.render(scene,camera);}
@@ -307,10 +315,10 @@ function darken(material){return material;}
 async function bootGame(){
  const root=$('#game-root');
  root.innerHTML='<div class="boot-screen"><span class="boot-mark">G</span><strong>ЗАГРУЗКА ГРОШАНСКИХ</strong><span>Поднимаем 3D-сцену…</span></div>';
- const sources=['https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js','https://unpkg.com/three@0.170.0/build/three.module.js','https://esm.sh/three@0.170.0'];
+ const sources=['https://esm.sh/three@0.170.0?bundle','https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js','https://unpkg.com/three@0.170.0/build/three.module.js','https://esm.sh/three@0.170.0'];
  let lastError=null;
  for(const source of sources){
-  try{THREE=await import(source);showView('game');return;}
+  try{THREE=await import(source);showView('home');return;}
   catch(error){lastError=error;}
  }
  root.innerHTML='<div class="boot-error"><strong>НЕ УДАЛОСЬ ЗАПУСТИТЬ 3D-ИГРУ</strong><p>Браузер не смог загрузить игровой движок. Проверь интернет и поддержку WebGL.</p><small></small><button type="button" id="retry-game">ПОВТОРИТЬ ЗАПУСК</button></div>';
