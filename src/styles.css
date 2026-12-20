@@ -182,3 +182,46 @@ footer{border-color:#282e2e;color:#626a63}
  #view-game .game-bottom .text-btn{font-size:8px}
 }
 @media(prefers-reduced-motion:reduce){.catalog-card,.btn{transition:none}}
+
+
+/* Immersive gameplay: canvas fills the fullscreen surface like a video player. */
+#view-game:fullscreen{
+  position:relative;display:block;width:100vw;height:100dvh;min-height:100dvh;
+  padding:0!important;margin:0;background:#050707;overflow:hidden;
+}
+#view-game:fullscreen .game-frame{
+  position:absolute;inset:0;width:100%;height:100%;min-height:0;
+  border:0;box-shadow:none;background:#050707;z-index:0;
+}
+#view-game:fullscreen #game-root,
+#view-game:fullscreen #game-root canvas{
+  position:absolute;inset:0;width:100%!important;height:100%!important;
+}
+#view-game:fullscreen .game-toolbar{
+  position:absolute;top:0;left:0;right:0;z-index:3;
+  min-height:0;padding: max(16px,env(safe-area-inset-top)) 24px 24px;
+  border:0;background:linear-gradient(180deg,#050707d9 0%,#05070770 65%,transparent);
+  align-items:flex-start;pointer-events:none;
+}
+#view-game:fullscreen .game-toolbar>*{pointer-events:auto}
+#view-game:fullscreen .game-toolbar h2{font-size:clamp(13px,1.5vw,19px)}
+#view-game:fullscreen .game-toolbar .eyebrow{margin-bottom:5px}
+#view-game:fullscreen .game-bottom{
+  position:absolute;left:0;right:0;bottom:0;z-index:3;
+  min-height:0;padding:24px 24px max(16px,env(safe-area-inset-bottom));
+  background:linear-gradient(0deg,#050707dc 0%,#05070772 65%,transparent);
+  pointer-events:none;
+}
+#view-game:fullscreen .game-bottom>*{pointer-events:auto}
+#view-game:fullscreen .game-fullscreen{z-index:5;top:max(14px,env(safe-area-inset-top));right:14px}
+#view-game:fullscreen .game-hint{z-index:2;bottom:26px;left:24px}
+#view-game:fullscreen .touch-controls{position:absolute;inset:0;z-index:4}
+#view-game:fullscreen .touch-pause{top:max(14px,env(safe-area-inset-top));left:14px}
+#view-game:fullscreen .pager{z-index:8}
+@media(max-width:800px){
+ #view-game:fullscreen .game-toolbar{padding: max(10px,env(safe-area-inset-top)) 12px 22px}
+ #view-game:fullscreen .game-toolbar>div:first-child{display:none}
+ #view-game:fullscreen .game-hud{width:calc(100% - 48px);justify-content:flex-end}
+ #view-game:fullscreen .game-bottom{padding:20px 12px max(10px,env(safe-area-inset-bottom))}
+ #view-game:fullscreen .game-hint{display:none}
+}
