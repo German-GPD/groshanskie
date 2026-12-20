@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+let THREE;
 
 const $ = (s) => document.querySelector(s);
 const STORAGE = 'groshanskie_survival_save_v2';
@@ -133,9 +133,10 @@ function startGame(){
  const host=$('#game-root');host.innerHTML='';
  const scene=new THREE.Scene();scene.background=new THREE.Color(0x121b23);scene.fog=new THREE.Fog(0x121b23,18,42);
  const camera=new THREE.OrthographicCamera(-12,12,12,-12,.1,100);camera.position.set(0,32,0);camera.up.set(0,0,-1);camera.lookAt(0,0,0);
- const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
+ const mobileDevice=window.matchMedia('(pointer:coarse)').matches||window.matchMedia('(max-width:800px)').matches;
+ const renderer=new THREE.WebGLRenderer({antialias:!mobileDevice,alpha:false,powerPreference:mobileDevice?'low-power':'high-performance'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mobileDevice?1.2:1.6));renderer.shadowMap.enabled=!mobileDevice;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
  scene.add(new THREE.HemisphereLight(0xb9d2dc,0x26301f,2));
- const sun=new THREE.DirectionalLight(0xffdfaa,2.1);sun.position.set(-7,13,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-16;sun.shadow.camera.right=16;sun.shadow.camera.top=16;sun.shadow.camera.bottom=-16;scene.add(sun);
+ const sun=new THREE.DirectionalLight(0xffdfaa,2.1);sun.position.set(-7,13,5);sun.castShadow=!mobileDevice;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-16;sun.shadow.camera.right=16;sun.shadow.camera.top=16;sun.shadow.camera.bottom=-16;scene.add(sun);
  const floor=new THREE.Mesh(new THREE.PlaneGeometry(34,34),new THREE.MeshStandardMaterial({color:0x303a36,roughness:1}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
  
  const grid=new THREE.GridHelper(34,34,0x63705e,0x48534c);grid.position.y=.012;scene.add(grid);
@@ -237,14 +238,14 @@ function startGame(){
  stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId)moveStick(e);});
  const releaseStick=e=>{if(e.pointerId!==stickId)return;stickId=null;stickVector={x:0,y:0};knob.style.transform='translate(0,0)';};
  stick.addEventListener('pointerup',releaseStick);stick.addEventListener('pointercancel',releaseStick);
- fireButton.addEventListener('pointerdown',e=>{e.preventDefault();touchFire=true;fireButton.classList.add('pressed');});
- const releaseFire=()=>{touchFire=false;fireButton.classList.remove('pressed');};fireButton.addEventListener('pointerup',releaseFire);fireButton.addEventListener('pointercancel',releaseFire);fireButton.addEventListener('pointerleave',releaseFire);
+ fireButton.addEventListener('pointerdown',e=>{e.preventDefault();touchFire=true;fireButton.classList.add('pressed');try{fireButton.setPointerCapture(e.pointerId);}catch{}});
+ const releaseFire=()=>{touchFire=false;fireButton.classList.remove('pressed');};window.addEventListener('pointerup',releaseFire);window.addEventListener('pointercancel',releaseFire);
  dashButton.addEventListener('pointerdown',e=>{e.preventDefault();keys.ShiftLeft=true;setTimeout(()=>keys.ShiftLeft=false,220);});
  const raycaster=new THREE.Raycaster(),ground=new THREE.Plane(new THREE.Vector3(0,1,0),0);
  function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight),aspect=w/h,viewHeight=25;camera.left=-viewHeight*aspect/2;camera.right=viewHeight*aspect/2;camera.top=viewHeight/2;camera.bottom=-viewHeight/2;camera.position.set(player.position.x,32,player.position.z);camera.up.set(0,0,-1);camera.lookAt(player.position.x,0,player.position.z);camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
  resize();const ro=new ResizeObserver(resize);ro.observe(host);
  function spawnZombie(){
- if(zombies.length>=34)return;
+ if(zombies.length>=(mobileDevice?18:34))return;
  sounds.growl();
  const a=Math.random()*Math.PI*2,r=13+Math.random()*1.4,z=new THREE.Group();
  const roll=Math.random();const kind=roll<.15?'brute':roll<.39?'runner':'walker';
@@ -293,7 +294,7 @@ function darken(material){return material;}
  function keyup(e){keys[e.code]=false;}
  const onDown=e=>{if(e.button===0){mouseDown=true;onPointer(e);}};const onUp=()=>mouseDown=false;
  renderer.domElement.addEventListener('pointermove',onPointer);renderer.domElement.addEventListener('pointerdown',onDown);window.addEventListener('pointerup',onUp);window.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup);
- const cleanup=()=>{sounds.stopAmbience();cancelAnimationFrame(raf);ro.disconnect();renderer.domElement.removeEventListener('pointermove',onPointer);renderer.domElement.removeEventListener('pointerdown',onDown);window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('pointerup',onUp);touchUI.remove();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){for(const m of (Array.isArray(o.material)?o.material:[o.material])){if(m.map)m.map.dispose();m.dispose();}}});renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};
+ const cleanup=()=>{sounds.stopAmbience();cancelAnimationFrame(raf);ro.disconnect();renderer.domElement.removeEventListener('pointermove',onPointer);renderer.domElement.removeEventListener('pointerdown',onDown);window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('pointerup',onUp);window.removeEventListener('pointerup',releaseFire);window.removeEventListener('pointercancel',releaseFire);touchUI.remove();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){for(const m of (Array.isArray(o.material)?o.material:[o.material])){if(m.map)m.map.dispose();m.dispose();}}});renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};
  game={cleanup,scene,renderer,player};
  $('#overlay-action').onclick=()=>{sounds.unlock();if(finished){cleanup();game=null;startGame();return;}if(paused){paused=false;$('#game-overlay').classList.add('hidden');return;}$('#game-overlay').classList.add('hidden');running=true;last=performance.now();sounds.startAmbience();window.dispatchEvent(new CustomEvent('groshanskie:round-start'));};
  running=true;
@@ -302,5 +303,18 @@ function darken(material){return material;}
  updateHud();frame(performance.now());
 }
 
-// Boot straight into the playable 3D round after all game systems are initialized.
-showView('game');
+// Load Three.js at runtime with CDN fallback. A failed CDN must never leave a silent blank page.
+async function bootGame(){
+ const root=$('#game-root');
+ root.innerHTML='<div class="boot-screen"><span class="boot-mark">G</span><strong>ЗАГРУЗКА ГРОШАНСКИХ</strong><span>Поднимаем 3D-сцену…</span></div>';
+ const sources=['https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js','https://unpkg.com/three@0.170.0/build/three.module.js','https://esm.sh/three@0.170.0'];
+ let lastError=null;
+ for(const source of sources){
+  try{THREE=await import(source);showView('game');return;}
+  catch(error){lastError=error;}
+ }
+ root.innerHTML='<div class="boot-error"><strong>НЕ УДАЛОСЬ ЗАПУСТИТЬ 3D-ИГРУ</strong><p>Браузер не смог загрузить игровой движок. Проверь интернет и поддержку WebGL.</p><small></small><button type="button" id="retry-game">ПОВТОРИТЬ ЗАПУСК</button></div>';
+ root.querySelector('small').textContent=String(lastError?.message||lastError||'Unknown loading error');
+ root.querySelector('#retry-game').addEventListener('click',()=>location.reload());
+}
+bootGame();
