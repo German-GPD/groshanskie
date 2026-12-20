@@ -17,20 +17,19 @@
   <div class="app-shell">
     <header class="topbar">
       <a class="brand" href="./" aria-label="Грошанские — главная"><span class="brand-mark">G</span><span>ГРОШАНСКИЕ<small>ДОЖИТЬ ДО УТРА</small></span></a>
-      <div class="top-stats"><span>◈ <b id="coins">200</b></span><span>✦ <b id="stars">0</b></span><span class="player-chip"><i id="player-avatar">🧥</i><b id="player-name">Боец</b></span><span class="device-chip" id="device-chip">ПК · WASD</span></div>
+      <div class="top-stats"><span>◈ <b id="coins">200</b></span><span>✦ <b id="stars">0</b></span><span class="player-chip"><i id="player-avatar">🧥</i><b id="player-name">Боец</b></span></div>
     </header>
     <nav class="main-nav" aria-label="Главное меню">
       <button class="nav-btn active" data-view="home">Обзор</button>
       <button class="nav-btn" data-view="armory">Арсенал</button>
-      <button class="nav-btn" data-view="store">Магазин</button>
       <button class="nav-btn" data-view="fighters">Бойцы</button>
       <button class="nav-btn" data-view="records">Статистика</button>
     </nav>
     <main>
       <section id="view-home" class="view active">
         <div class="hero-panel">
-          <div class="hero-copy"><p class="eyebrow">SURVIVAL / 3D</p><h1>НОЧЬ ДОЛГАЯ.<br><span>ДОЖИВИ ДО УТРА.</span></h1><p class="hero-desc">Грошанские, Орша. Ночь, которую никто не планировал пережить.</p>
-            <div class="hero-actions"><button class="btn btn-quiet" id="open-armory">Открыть арсенал</button></div>
+          <div class="hero-copy"><p class="eyebrow">SURVIVAL / 3D</p><h1>НОЧЬ ДОЛГАЯ.<br><span>ДОЖИВИ ДО УТРА.</span></h1><p class="hero-desc">59 секунд. Орда не остановится. Проверь, сколько продержатся Грошанские.</p>
+            <div class="hero-actions"><button class="btn btn-primary" id="start-game">Начать бой <span>↗</span></button><button class="btn btn-quiet" id="open-armory">Открыть арсенал</button></div>
             <div class="hero-meta"><span><i class="status-dot"></i> 3D ENGINE ONLINE</span><span>BUILD 0.2.0</span></div>
           </div>
           <div class="hero-art"><div class="art-grid"></div><div class="art-sun"></div><div class="art-label">SECTOR 01<br>GROSHANSKIE</div><div class="art-cross">✳</div></div>
@@ -43,19 +42,16 @@
         </div>
       </section>
       <section id="view-game" class="view game-view">
-        <div class="game-toolbar"><div><p class="eyebrow">SECTOR 01 / NIGHTFALL</p><h2>ГРОШАНСКИЕ / НОЧНАЯ ВЫЛАЗКА</h2></div><div class="game-hud"><span class="hud-health"><i id="health-fill"></i></span><b id="health-label">100 HP</b><span class="hud-timer" id="timer">00:59</span><button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false">♫ ЗВУК: ВЫКЛ</button></div></div>
-        <div class="game-frame"><div id="game-root"></div><div class="game-overlay" id="game-overlay"><div class="overlay-card"><p class="eyebrow" id="overlay-eyebrow">MISSION READY</p><h2 id="overlay-title">ГОРОД УЖЕ НЕ СПИТ.</h2><p id="overlay-text">Найди припасы. Держи строй. Не дай заражённым окружить тебя.</p><button class="btn btn-primary" id="overlay-action">В бой <span>↗</span></button></div></div><div class="game-hint" id="game-hint"><span>WASD</span> движение <span>МЫШЬ</span> прицел <span>ЛКМ</span> огонь <span>SHIFT</span> рывок <span>ESC</span> пауза</div></div>
+        <div class="game-toolbar"><div><p class="eyebrow">SECTOR 01 / NIGHTFALL</p><h2>Зачистка территории</h2></div><div class="game-hud"><span class="hud-health"><i id="health-fill"></i></span><b id="health-label">100 HP</b><span class="hud-timer" id="timer">00:59</span></div></div>
+        <div class="game-frame"><div id="game-root"></div><div class="game-overlay" id="game-overlay"><div class="overlay-card"><p class="eyebrow" id="overlay-eyebrow">MISSION READY</p><h2 id="overlay-title">Ночь начинается.</h2><p id="overlay-text">Продержись 59 секунд и не дай орде окружить тебя.</p><button class="btn btn-primary" id="overlay-action">В бой <span>↗</span></button></div></div><div class="game-hint"><span>WASD</span> движение <span>МЫШЬ</span> прицел <span>ЛКМ</span> огонь <span>SHIFT</span> рывок <span>ESC</span> пауза</div></div>
         <div class="game-bottom"><span id="kill-count">УБИЙСТВА: 0</span><span id="wave-label">ВОЛНА 01</span><button class="text-btn" id="leave-game">Выйти из боя ↗</button></div>
       </section>
       <section id="view-armory" class="view"><div class="page-heading"><p class="eyebrow">LOADOUT / 01</p><h1>Арсенал</h1><p>Оружие решает, кто встретит рассвет.</p></div><div id="weapon-list" class="catalog-grid"></div></section>
-      <section id="view-store" class="view"><div class="page-heading store-heading"><p class="eyebrow">FIELD SUPPLY / 03</p><h1>Снабжение</h1><p>Подготовься к следующей вылазке. Купленные припасы автоматически применятся в следующем раунде.</p></div><div class="store-balance"><span>БАЛАНС ОТРЯДА</span><strong>◈ <b id="store-coins">200</b></strong></div><div class="store-grid" id="store-list"></div></section>
       <section id="view-fighters" class="view"><div class="page-heading"><p class="eyebrow">ROSTER / 02</p><h1>Бойцы</h1><p>Выбери того, кто вытащит команду из этой ночи.</p></div><div id="fighter-list" class="catalog-grid"></div></section>
       <section id="view-records" class="view"><div class="page-heading"><p class="eyebrow">PERSONAL FILE</p><h1>Статистика</h1><p>Каждая ночь оставляет след.</p></div><div class="record-grid"><article class="record-card"><span>ПОБЕДЫ</span><strong id="record-wins">0</strong></article><article class="record-card"><span>УБИЙСТВА</span><strong id="record-kills">0</strong></article><article class="record-card"><span>ЗВЁЗДЫ</span><strong id="record-stars">0</strong></article><article class="record-card"><span>МОНЕТЫ</span><strong id="record-coins">200</strong></article></div><div class="profile-panel"><div><p class="eyebrow">PLAYER ID</p><h2 id="record-name">Боец Грошанских</h2><p class="muted">Прогресс сохраняется в этом браузере.</p></div><label class="name-field">Имя бойца<input id="nickname" maxlength="20" placeholder="Твой позывной"><button class="btn btn-primary" id="save-name">Сохранить</button></label></div><button class="btn btn-danger" id="reset-save">Сбросить сохранение</button></section>
     </main>
     <footer><span>© ГРОШАНСКИЕ</span><span>СДЕЛАНО ДЛЯ ТЕХ, КТО ДОЖИВАЕТ ДО УТРА.</span><span>0.2.0 / THREE.JS</span></footer>
   </div>
-  <div class="pager" id="pager" role="status" aria-live="polite"><div class="pager-top"><span>GPD / PAGER</span><i>● REC</i></div><div class="pager-sender" id="pager-sender">ЛУКОВСКИЙ</div><div class="pager-message" id="pager-message">Чёрт.</div><div class="pager-bottom">ВХОДЯЩЕЕ СООБЩЕНИЕ</div></div>
   <div class="toast" id="toast" role="status"></div>
-  <script type="module" src="./src/enhancements.js"></script>
 </body>
 </html>
