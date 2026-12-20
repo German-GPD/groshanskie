@@ -22,3 +22,5 @@ jobs:
           node-version: 22
       - name: Check game source syntax
         run: node --check src/main.js
+      - name: Check enhancement source syntax
+        run: node --check src/enhancements.js
