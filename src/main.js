@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+window.__GROSHANSKIE_MODULE_READY__ = true;
 
 const $ = (s) => document.querySelector(s);
 const STORAGE = 'groshanskie_survival_save_v2';
