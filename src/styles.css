@@ -38,3 +38,37 @@
   .touch-fire { transform:scale(.84); transform-origin:bottom right; }
   .touch-dash { transform:scale(.88); transform-origin:bottom right; }
 }
+
+/* Tactical shop, device hints and fullscreen */
+.device-chip{color:#aab5bf!important;border:1px solid #3a4651;padding:7px 9px;font:700 9px 'Space Grotesk';letter-spacing:.7px;white-space:nowrap}
+.fullscreen-btn,.game-fullscreen{border:1px solid #46515c;background:#202832;color:#e8edf0;font-weight:800}
+.fullscreen-btn{padding:9px 11px;font-size:10px;white-space:nowrap}
+.fullscreen-btn:hover,.game-fullscreen:hover{border-color:var(--accent);color:var(--accent)}
+.game-fullscreen{position:absolute;right:12px;top:12px;z-index:5;width:40px;height:40px;font-size:20px}
+.game-frame:fullscreen{width:100vw;height:100dvh;min-height:100dvh;border:0;background:#101820}
+.game-frame:fullscreen #game-root,.game-frame:fullscreen #game-root canvas{height:100%;width:100%}
+.game-frame:fullscreen .game-fullscreen{top:max(12px,env(safe-area-inset-top))}
+:fullscreen .app-shell{max-width:none}
+.store-heading{padding-bottom:18px}
+.store-balance{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;margin-bottom:14px;background:#1a222b;border:1px solid #3a4651}
+.store-balance span{font:700 10px 'Space Grotesk';letter-spacing:1.6px;color:#99a5b1}
+.store-balance strong{font:700 22px 'Space Grotesk';color:var(--accent)}
+.store-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.supply-card{position:relative;min-height:260px;display:flex;flex-direction:column;padding:22px;background:linear-gradient(145deg,#222c35,#171d25 70%);border:1px solid #3a4651;overflow:hidden}
+.supply-card:before{content:"";position:absolute;right:-28px;top:-34px;width:130px;height:130px;border:1px solid #d8f36a24;transform:rotate(35deg)}
+.supply-mark{font:800 13px 'Space Grotesk';letter-spacing:2px;color:var(--accent);padding:10px 12px;border:1px solid #566044;align-self:flex-start;background:#252d24}
+.supply-card h3{font:700 21px 'Space Grotesk';margin:24px 0 8px}
+.supply-card p{color:#aab4bf;font-size:12px;line-height:1.65;margin:0 0 22px;max-width:290px}
+.supply-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto}
+.supply-count{color:#a4b0ba;font:700 10px 'Space Grotesk'}
+.supply-buy{background:var(--accent);color:#171c12;border:1px solid var(--accent);padding:10px 14px;font-size:11px;font-weight:900}
+.supply-buy:disabled{background:#303943;border-color:#46515c;color:#aab4bf;cursor:not-allowed}
+.pager{position:fixed;z-index:30;right:24px;top:104px;width:min(290px,calc(100vw - 32px));padding:13px 15px 12px;background:#c4c9a8;color:#182018;border:5px solid #30372b;box-shadow:0 16px 55px #000b;font-family:'Space Grotesk',monospace;opacity:0;transform:translateY(-16px) rotate(1deg);pointer-events:none;transition:opacity .25s,transform .25s}
+.pager.show{opacity:1;transform:translateY(0) rotate(0)}
+.pager-top,.pager-bottom{display:flex;justify-content:space-between;font-size:8px;font-weight:900;letter-spacing:1.4px;border-bottom:1px solid #6c755b;padding-bottom:7px}
+.pager-top i{font-style:normal;color:#7a2c25}
+.pager-sender{font-size:10px;font-weight:900;letter-spacing:2px;margin-top:12px;color:#4b573e}
+.pager-message{font:700 25px/1.1 'Space Grotesk';min-height:42px;padding:8px 0 12px}
+.pager-bottom{border:0;border-top:1px solid #6c755b;padding:7px 0 0;color:#58644c;font-size:7px}
+@media(max-width:900px){.store-grid{grid-template-columns:1fr 1fr}.device-chip{display:none}}
+@media(max-width:600px){.store-grid{grid-template-columns:1fr}.fullscreen-btn span{display:none}.fullscreen-btn{padding:8px 10px}.top-stats{gap:8px}.pager{right:12px;top:82px}.store-balance{padding:14px}.supply-card{min-height:225px}}
