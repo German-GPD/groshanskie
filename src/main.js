@@ -31,7 +31,22 @@ const save=()=>{state.difficulty=selectedDifficulty;try{localStorage.setItem(STO
 const weapon=()=>weapons.find(x=>x.id===state.weapon)||weapons[0];
 const fighter=()=>fighters.find(x=>x.id===state.fighter)||fighters[0];
 function toast(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2300);}
-function showView(name){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+name));document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.view===name));if(name==='game'&&!game&&THREE){try{startGame();}catch(error){const root=$('#game-root');root.innerHTML='<div class="boot-error"><strong>ОШИБКА ЗАПУСКА 3D-СЦЕНЫ</strong><p></p><button type="button" id="retry-game">ПОВТОРИТЬ</button></div>';root.querySelector('p').textContent=String(error?.stack||error);root.querySelector('#retry-game').onclick=()=>location.reload();}}}
+let pendingGameStart=false;
+function showStartupError(error){
+ const root=$('#game-root');
+ root.innerHTML='<div class="boot-error"><span class="boot-mark">!</span><strong>НЕ УДАЛОСЬ ЗАПУСТИТЬ 3D-СЦЕНУ</strong><p>Движок загрузился, но браузер не смог создать игровой экран. Попробуй перезапустить игру.</p><small></small><button type="button" id="retry-game">ПОВТОРИТЬ ЗАПУСК</button></div>';
+ const detail=root.querySelector('small');if(detail)detail.textContent=String(error?.stack||error?.message||error||'Unknown error');
+ root.querySelector('#retry-game')?.addEventListener('click',()=>{if(game){try{game.cleanup();}catch{}game=null;}try{startGame();}catch(nextError){showStartupError(nextError);}});
+ console.error('[Groshanskie] 3D startup failed:',error);
+}
+function showView(name){
+ document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+name));
+ document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.view===name));
+ if(name!=='game')return;
+ if(!THREE){pendingGameStart=true;return;}
+ if(game)return;
+ try{startGame();}catch(error){showStartupError(error);}
+}
 function renderHeader(){$('#coins').textContent=state.coins.toLocaleString('ru-RU');$('#stars').textContent=state.stars;$('#player-name').textContent=state.nickname;$('#home-fighter').textContent=fighter().name+' · '+fighter().rarity;$('#home-weapon').textContent=weapon().name+' · '+weapon().rarity;$('#home-progress').textContent=state.stars%5+' / 5 звёзд до награды';$('#home-progress-bar').style.width=(state.stars%5*20)+'%';$('#record-wins').textContent=state.wins;$('#record-kills').textContent=state.kills;$('#record-stars').textContent=state.stars;$('#record-coins').textContent=state.coins.toLocaleString('ru-RU');$('#record-name').textContent=state.nickname;$('#nickname').value=state.nickname;}
 function renderDifficulty(){
  document.querySelectorAll('[data-difficulty]').forEach(button=>button.classList.toggle('selected',button.dataset.difficulty===selectedDifficulty));
@@ -273,7 +288,7 @@ function startGame(){
  dashButton.addEventListener('pointerdown',e=>{e.preventDefault();keys.ShiftLeft=true;setTimeout(()=>keys.ShiftLeft=false,220);});
  const raycaster=new THREE.Raycaster(),ground=new THREE.Plane(new THREE.Vector3(0,1,0),0);
  function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight),aspect=w/h,viewHeight=25;camera.left=-viewHeight*aspect/2;camera.right=viewHeight*aspect/2;camera.top=viewHeight/2;camera.bottom=-viewHeight/2;camera.position.set(player.position.x,32,player.position.z);camera.up.set(0,0,-1);camera.lookAt(player.position.x,0,player.position.z);camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
- resize();const ro=new ResizeObserver(resize);ro.observe(host);
+ resize();const ro=typeof ResizeObserver!=='undefined'?new ResizeObserver(resize):null;ro?.observe(host);window.addEventListener('resize',resize,{passive:true});window.visualViewport?.addEventListener('resize',resize,{passive:true});
  function spawnZombie(){
  if(zombies.length>=(mobileDevice?difficulty.cap:Math.round(difficulty.cap*1.85)))return;
  sounds.growl();
@@ -336,13 +351,13 @@ function darken(material){return material;}
  save();renderCatalog();
  }else{hp=Math.min(selected.hp+25,hp+28);toast('Аптечка: +28 HP');}scene.remove(p.mesh);pickups.splice(i,1);continue;}if(p.life<=0){scene.remove(p.mesh);pickups.splice(i,1);}}for(let i=effects.length-1;i>=0;i--){const e=effects[i];e.life-=dt;e.mesh.scale.setScalar(1+(1-e.life/e.max)*3);e.mesh.material.opacity=Math.max(0,e.life/e.max);if(e.life<=0){scene.remove(e.mesh);effects.splice(i,1);}}
  camera.position.x+=(player.position.x-camera.position.x)*Math.min(1,dt*7);camera.position.z+=(player.position.z-camera.position.z)*Math.min(1,dt*7);camera.lookAt(player.position.x,0,player.position.z);renderer.domElement.style.filter=damageFlash>0?'brightness(1.2) sepia(.35)':'none';updateHud();}
- let stepClock=0;function frame(now){raf=requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;update(dt);if(running&&!paused){stepClock-=dt;if(stepClock<=0&&Math.hypot((keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD?1:0)+stickVector.x,(keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD?1:0)+stickVector.y)>.2){sounds.step();stepClock=.34;}}renderer.render(scene,camera);}
+ let stepClock=0;function frame(now){raf=requestAnimationFrame(frame);try{const dt=Math.min((now-last)/1000,.04);last=now;update(dt);if(running&&!paused){stepClock-=dt;if(stepClock<=0&&Math.hypot((keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD?1:0)+stickVector.x,(keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD?1:0)+stickVector.y)>.2){sounds.step();stepClock=.34;}}renderer.render(scene,camera);}catch(error){cancelAnimationFrame(raf);running=false;paused=true;showStartupError(error);}}
  function onPointer(e){const rect=renderer.domElement.getBoundingClientRect();pointer.x=(e.clientX-rect.left)/rect.width*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const p=new THREE.Vector3();if(raycaster.ray.intersectPlane(ground,p))aimPoint.copy(p);}
  function keydown(e){keys[e.code]=true;if(e.code==='KeyE')activateAbility();if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='Escape'&&running){paused=!paused;overlay(paused?'Пауза':'Ночь продолжается',paused?'Передохни. Нажми продолжить, когда будешь готов.':'Не дай им подойти слишком близко.',paused?'PAUSED':'SURVIVE',paused?'Продолжить':'Пауза');}}
  function keyup(e){keys[e.code]=false;}
  const onDown=e=>{if(e.button===0){mouseDown=true;onPointer(e);}};const onUp=()=>mouseDown=false;
  renderer.domElement.addEventListener('pointermove',onPointer);renderer.domElement.addEventListener('pointerdown',onDown);window.addEventListener('pointerup',onUp);window.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup);
- const cleanup=()=>{sounds.stopAmbience();cancelAnimationFrame(raf);ro.disconnect();renderer.domElement.removeEventListener('pointermove',onPointer);renderer.domElement.removeEventListener('pointerdown',onDown);window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('pointerup',onUp);window.removeEventListener('pointerup',releaseFire);window.removeEventListener('pointercancel',releaseFire);touchUI.remove();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){for(const m of (Array.isArray(o.material)?o.material:[o.material])){if(m.map)m.map.dispose();m.dispose();}}});renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};
+ const cleanup=()=>{sounds.stopAmbience();cancelAnimationFrame(raf);ro?.disconnect();window.removeEventListener('resize',resize);window.visualViewport?.removeEventListener('resize',resize);renderer.domElement.removeEventListener('pointermove',onPointer);renderer.domElement.removeEventListener('pointerdown',onDown);window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('pointerup',onUp);window.removeEventListener('pointerup',releaseFire);window.removeEventListener('pointercancel',releaseFire);touchUI.remove();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){for(const m of (Array.isArray(o.material)?o.material:[o.material])){if(m.map)m.map.dispose();m.dispose();}}});renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};
  game={cleanup,scene,renderer,player};
  $('#overlay-action').onclick=()=>{sounds.unlock();if(finished){cleanup();game=null;startGame();return;}if(paused){paused=false;$('#game-overlay').classList.add('hidden');return;}$('#game-overlay').classList.add('hidden');running=true;last=performance.now();sounds.startAmbience();window.dispatchEvent(new CustomEvent('groshanskie:round-start'));};
  running=true;
@@ -355,14 +370,30 @@ function darken(material){return material;}
 async function bootGame(){
  const root=$('#game-root');
  root.innerHTML='<div class="boot-screen"><span class="boot-mark">G</span><strong>ЗАГРУЗКА ГРОШАНСКИХ</strong><span>Поднимаем 3D-сцену…</span></div>';
- const sources=['https://esm.sh/three@0.170.0?bundle','https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js','https://unpkg.com/three@0.170.0/build/three.module.js','https://esm.sh/three@0.170.0'];
+ const sources=[
+  'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js',
+  'https://unpkg.com/three@0.170.0/build/three.module.js',
+  'https://esm.sh/three@0.170.0?bundle'
+ ];
  let lastError=null;
  for(const source of sources){
-  try{THREE=await import(source);showView('home');return;}
-  catch(error){lastError=error;}
+  try{
+   const loaded=await Promise.race([
+    import(source),
+    new Promise((_,reject)=>setTimeout(()=>reject(new Error('Тайм-аут загрузки '+source)),12000))
+   ]);
+   if(!loaded?.WebGLRenderer||!loaded?.Scene)throw new Error('Загружен неполный модуль Three.js: '+source);
+   THREE=loaded;
+   const requested=pendingGameStart;
+   pendingGameStart=false;
+   showView(requested?'game':'home');
+   return;
+  }catch(error){lastError=error;console.warn('[Groshanskie] Three.js source failed:',source,error);}
  }
- root.innerHTML='<div class="boot-error"><strong>НЕ УДАЛОСЬ ЗАПУСТИТЬ 3D-ИГРУ</strong><p>Браузер не смог загрузить игровой движок. Проверь интернет и поддержку WebGL.</p><small></small><button type="button" id="retry-game">ПОВТОРИТЬ ЗАПУСК</button></div>';
- root.querySelector('small').textContent=String(lastError?.message||lastError||'Unknown loading error');
- root.querySelector('#retry-game').addEventListener('click',()=>location.reload());showView('game');
+ showView('game');
+ root.innerHTML='<div class="boot-error"><span class="boot-mark">!</span><strong>НЕ УДАЛОСЬ ЗАГРУЗИТЬ 3D-ДВИЖОК</strong><p>Не удалось получить Three.js с доступных источников. Проверь подключение к интернету или попробуй позже.</p><small></small><button type="button" id="retry-game">ПОВТОРИТЬ ЗАГРУЗКУ</button></div>';
+ root.querySelector('small').textContent=String(lastError?.stack||lastError?.message||lastError||'Unknown loading error');
+ root.querySelector('#retry-game').addEventListener('click',()=>location.reload());
+ console.error('[Groshanskie] Three.js loading failed:',lastError);
 }
 bootGame();
