@@ -44,13 +44,33 @@ let game=null;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function makeCharacter(color,scale=1){
  const root=new THREE.Group();
- const torso=new THREE.Mesh(new THREE.BoxGeometry(.72*scale,1.05*scale,.42*scale),new THREE.MeshStandardMaterial({color,roughness:.85}));
- torso.position.y=.95*scale;torso.castShadow=true;root.add(torso);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.27*scale,16,12),new THREE.MeshStandardMaterial({color:0xc99d79,roughness:.9}));head.position.y=1.68*scale;head.castShadow=true;root.add(head);
- const legsMat=new THREE.MeshStandardMaterial({color:0x202832,roughness:1});
- for(const x of [-.2,.2]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.22*scale,.65*scale,.25*scale),legsMat);leg.position.set(x,.34*scale,0);leg.castShadow=true;root.add(leg);}
- const gun=new THREE.Mesh(new THREE.BoxGeometry(.12*scale,.13*scale,.75*scale),new THREE.MeshStandardMaterial({color:0x343b42,metalness:.65,roughness:.4}));gun.position.set(.35*scale,1.05*scale,-.45*scale);gun.rotation.x=.12;gun.castShadow=true;root.add(gun);
- return root;
+ const mat=(c,rough=.82,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
+ const cloth=mat(color), dark=mat(0x18212a), leather=mat(0x49382d), skin=mat(0xb98568), metal=mat(0x303b43,.38,.72);
+ const part=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x*scale,y*scale,z*scale);o.rotation.set(rx,ry,rz);o.castShadow=true;root.add(o);return o;};
+ part(new THREE.BoxGeometry(.78, .83,.43),cloth,0,.98,0);
+ part(new THREE.BoxGeometry(.62,.23,.46),dark,0,1.48,0);
+ part(new THREE.SphereGeometry(.25,16,12),skin,0,1.72,-.015);
+ part(new THREE.BoxGeometry(.56,.13,.54),dark,0,1.91,0);
+ part(new THREE.BoxGeometry(.6,.12,.48),leather,0,1.82,.02);
+ for(const x of [-.43,.43]){
+   part(new THREE.CapsuleGeometry(.13,.43,4,8),cloth,x,1.05,0,0,0,x*.55);
+   part(new THREE.SphereGeometry(.14,10,8),skin,x*1.12,.78,-.04);
+   part(new THREE.BoxGeometry(.25,.57,.28),dark,x*.78,.34,0);
+   part(new THREE.BoxGeometry(.29,.16,.4),leather,x*.78,.09,-.055);
+ }
+ part(new THREE.BoxGeometry(.82,.13,.49),leather,0,.64,0);
+ part(new THREE.BoxGeometry(.18,.22,.12),metal,0,.66,-.28);
+ // Tactical chest rig, shoulder pads, radio and backpack.
+ for(const x of [-.27,.27])part(new THREE.BoxGeometry(.22,.2,.48),dark,x,1.35,0);
+ for(const x of [-.18,0,.18])part(new THREE.BoxGeometry(.13,.2,.08),leather,x,1.03,-.23);
+ part(new THREE.BoxGeometry(.48,.64,.2),dark,0,1.1,.29);
+ part(new THREE.BoxGeometry(.32,.23,.12),metal,.3,1.22,-.27);
+ // Rifle with stock, receiver, barrel and magazine.
+ part(new THREE.BoxGeometry(.13,.13,.46),leather,.36,1.13,-.25);
+ part(new THREE.BoxGeometry(.12,.12,.82),metal,.36,1.18,-.72);
+ part(new THREE.BoxGeometry(.1,.22,.19),dark,.36,1.0,-.52);
+ part(new THREE.BoxGeometry(.08,.07,.22),metal,.36,1.25,-1.13);
+ root.scale.setScalar(scale);return root;
 }
 function startGame(){
  const host=$('#game-root');host.innerHTML='';
@@ -60,37 +80,113 @@ function startGame(){
  scene.add(new THREE.HemisphereLight(0xb9d2dc,0x26301f,2));
  const sun=new THREE.DirectionalLight(0xffdfaa,2.1);sun.position.set(-7,13,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-16;sun.shadow.camera.right=16;sun.shadow.camera.top=16;sun.shadow.camera.bottom=-16;scene.add(sun);
  const floor=new THREE.Mesh(new THREE.PlaneGeometry(34,34),new THREE.MeshStandardMaterial({color:0x303a36,roughness:1}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+ 
  const grid=new THREE.GridHelper(34,34,0x63705e,0x48534c);grid.position.y=.012;scene.add(grid);
+ // Abandoned quarantine-zone dressing: wrecks, concrete barriers, fencing and warning lamps.
+ const propMat=(color,metalness=0,roughness=.9)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
+ const asphalt=propMat(0x202728), rust=propMat(0x554039), steel=propMat(0x59636a,.65,.48), glass=propMat(0x172b32,.35,.22), hazard=propMat(0xb8a34e);
+ function box(parent,w,h,d,material,x,y,z,rz=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.rotation.z=rz;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+ function wreck(x,z,rot=0){
+   const car=new THREE.Group();car.position.set(x,0,z);car.rotation.y=rot;scene.add(car);
+   box(car,2.7,.62,1.35,asphalt,0,.55,0);
+   box(car,1.48,.65,1.18,rust,-.12,1.08,0,.04);
+   box(car,1.12,.46,1.22,glass,-.12,1.12,0,.04);
+   for(const wx of [-.88,.88])for(const wz of [-.73,.73]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.18,12),propMat(0x101416));wheel.rotation.z=Math.PI/2;wheel.position.set(wx,.34,wz);wheel.castShadow=true;car.add(wheel);}
+   box(car,.18,.18,1.42,steel,-1.34,.54,0);
+   const lamp=new THREE.PointLight(0xff6a43,.55,4);lamp.position.set(.9,1.2,0);car.add(lamp);
+ }
+ wreck(-10,-5,.35);wreck(10,6,-.6);wreck(6,-11,2.2);
+ for(let i=0;i<13;i++){
+   const a=i/13*Math.PI*2,x=Math.cos(a)*13.4,z=Math.sin(a)*13.4;
+   const barrier=new THREE.Group();barrier.position.set(x,0,z);barrier.rotation.y=-a;scene.add(barrier);
+   box(barrier,2.2,.72,.42, i%3===0?hazard:steel,0,.36,0);
+   for(let k=-1;k<=1;k++)box(barrier,.22,.78,.46,rust,k*.68,.4,-.01);
+ }
+ for(const [x,z] of [[-13,1],[13,-2],[-3,13],[3,-13]]){
+   const pole=new THREE.Group();pole.position.set(x,0,z);scene.add(pole);
+   const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,4.8,8),steel);shaft.position.y=2.4;shaft.castShadow=true;pole.add(shaft);
+   box(pole,.7,.14,.24,hazard,.28,4.7,0);
+   const lamp=new THREE.PointLight(0xc9d9b3,1.3,10);lamp.position.set(.28,4.45,0);pole.add(lamp);
+ }
+ for(let i=0;i<24;i++){
+   const a=Math.random()*Math.PI*2,r=3+Math.random()*9,x=Math.cos(a)*r,z=Math.sin(a)*r;
+   const stain=new THREE.Mesh(new THREE.CircleGeometry(.18+Math.random()*.32,12),new THREE.MeshBasicMaterial({color:0x421f20,transparent:true,opacity:.58,depthWrite:false}));
+   stain.rotation.x=-Math.PI/2;stain.position.set(x,.025,z);stain.scale.set(1+Math.random()*1.8,.65+Math.random(),1);scene.add(stain);
+   if(i%3===0){const debris=new THREE.Mesh(new THREE.DodecahedronGeometry(.18+Math.random()*.2,0),propMat(0x414746));debris.position.set(x+.45,.13,z-.35);debris.rotation.set(Math.random(),Math.random(),Math.random());debris.castShadow=true;scene.add(debris);}
+ }
+
  const arena=new THREE.Mesh(new THREE.RingGeometry(13.9,14.12,64),new THREE.MeshBasicMaterial({color:0xc4e66a,side:THREE.DoubleSide}));arena.rotation.x=-Math.PI/2;arena.position.y=.025;scene.add(arena);
  for(let i=0;i<18;i++){const a=i/18*Math.PI*2,r=14.5;const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+Math.random()*.55,0),new THREE.MeshStandardMaterial({color:i%2?0x414941:0x53594a,roughness:1}));rock.position.set(Math.cos(a)*r,.25,Math.sin(a)*r);rock.scale.y=.7;rock.castShadow=true;scene.add(rock);}
  const flagPole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,4,8),new THREE.MeshStandardMaterial({color:0x8c938b,metalness:.5}));flagPole.position.set(-7,2, -7);scene.add(flagPole);
  const flag=new THREE.Mesh(new THREE.PlaneGeometry(2.1,1.1),new THREE.MeshStandardMaterial({color:0x101318,side:THREE.DoubleSide}));flag.position.set(-6.1,3.3,-7);scene.add(flag);
  const flagText=document.createElement('canvas');flagText.width=512;flagText.height=256;const ctx=flagText.getContext('2d');ctx.fillStyle='#101318';ctx.fillRect(0,0,512,256);ctx.fillStyle='#d8f36a';ctx.font='bold 54px Arial';ctx.textAlign='center';ctx.fillText('ГРОШАНСКИЕ',256,145);const tex=new THREE.CanvasTexture(flagText);flag.material=new THREE.MeshStandardMaterial({map:tex,side:THREE.DoubleSide});
  const selected=fighter();const player=makeCharacter(selected.id==='klimov'?0x245dba:selected.id==='smolyakov'?0xa94a27:0x267d91);scene.add(player);player.position.set(0,0,0);
- const zombies=[],bullets=[],effects=[];const keys={};let running=false,paused=false,finished=false,time=59,kills=0,hp=selected.hp,spawnClock=0,lastShot=0,lastDash=0,raf=0,last=performance.now(),pointer=new THREE.Vector2(),aimPoint=new THREE.Vector3(0,0,-1),mouseDown=false;
+ const zombies=[],bullets=[],effects=[],pickups=[];const keys={};let running=false,paused=false,finished=false,time=59,kills=0,hp=selected.hp,spawnClock=0,lastShot=0,lastDash=0,raf=0,last=performance.now(),pointer=new THREE.Vector2(),aimPoint=new THREE.Vector3(0,0,-1),mouseDown=false,touchFire=false,pickupClock=8,damageFlash=0,combo=0,comboTimer=0;
+ const touchUI=document.createElement('div');touchUI.className='touch-controls';touchUI.innerHTML='<button class="touch-pause" type="button" aria-label="Пауза">Ⅱ</button><div class="stick-zone"><div class="stick-base"><div class="stick-knob"></div></div></div><button class="touch-fire" type="button" aria-label="Стрелять">FIRE</button><button class="touch-dash" type="button" aria-label="Рывок">↯</button>';host.parentElement.appendChild(touchUI);
+ const pauseButton=touchUI.querySelector('.touch-pause'),stick=touchUI.querySelector('.stick-zone'),base=touchUI.querySelector('.stick-base'),knob=touchUI.querySelector('.stick-knob'),fireButton=touchUI.querySelector('.touch-fire'),dashButton=touchUI.querySelector('.touch-dash');
+ pauseButton.addEventListener('click',()=>{if(!running||finished)return;paused=!paused;overlay(paused?'Пауза':'Ночь продолжается',paused?'Передохни. Нажми продолжить, когда будешь готов.':'Не дай им подойти слишком близко.',paused?'PAUSED':'SURVIVE',paused?'Продолжить':'Пауза');});
+ let stickId=null,stickVector={x:0,y:0};
+ function moveStick(e){const rect=base.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=rect.width*.34,len=Math.hypot(dx,dy)||1,k=Math.min(1,max/len);stickVector={x:dx/len*k,y:dy/len*k};knob.style.transform='translate('+stickVector.x*max+'px,'+stickVector.y*max+'px)';}
+ stick.addEventListener('pointerdown',e=>{e.preventDefault();stickId=e.pointerId;stick.setPointerCapture(stickId);moveStick(e);});
+ stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId)moveStick(e);});
+ const releaseStick=e=>{if(e.pointerId!==stickId)return;stickId=null;stickVector={x:0,y:0};knob.style.transform='translate(0,0)';};
+ stick.addEventListener('pointerup',releaseStick);stick.addEventListener('pointercancel',releaseStick);
+ fireButton.addEventListener('pointerdown',e=>{e.preventDefault();touchFire=true;fireButton.classList.add('pressed');});
+ const releaseFire=()=>{touchFire=false;fireButton.classList.remove('pressed');};fireButton.addEventListener('pointerup',releaseFire);fireButton.addEventListener('pointercancel',releaseFire);fireButton.addEventListener('pointerleave',releaseFire);
+ dashButton.addEventListener('pointerdown',e=>{e.preventDefault();keys.ShiftLeft=true;setTimeout(()=>keys.ShiftLeft=false,220);});
  const raycaster=new THREE.Raycaster(),ground=new THREE.Plane(new THREE.Vector3(0,1,0),0);
  function resize(){const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/Math.max(h,1);camera.position.set(0,16,15);camera.lookAt(0,0,0);camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
  resize();const ro=new ResizeObserver(resize);ro.observe(host);
- function spawnZombie(){if(zombies.length>=22)return;const a=Math.random()*Math.PI*2,r=12+Math.random()*1.5;const z=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(.72,1.05,.48),new THREE.MeshStandardMaterial({color:0x70856b,roughness:1}));body.position.y=.85;body.castShadow=true;z.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),new THREE.MeshStandardMaterial({color:0x9aaa7b,roughness:1}));head.position.y=1.55;head.castShadow=true;z.add(head);for(const x of [-.2,.2]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.2,.55,.2),new THREE.MeshStandardMaterial({color:0x313a32}));leg.position.set(x,.28,0);z.add(leg);}z.position.set(Math.cos(a)*r,0,Math.sin(a)*r);z.userData={hp:40+Math.floor(time/12)*7,speed:1.15+Math.random()*.45+time*.008,hit:0};scene.add(z);zombies.push(z);}
+ function spawnZombie(){
+ if(zombies.length>=34)return;
+ const a=Math.random()*Math.PI*2,r=13+Math.random()*1.4,z=new THREE.Group();
+ const roll=Math.random();const kind=roll<.15?'brute':roll<.39?'runner':'walker';
+ const skin=kind==='brute'?0x53634b:kind==='runner'?0x8a9870:0x71866a;
+ const flesh=new THREE.MeshStandardMaterial({color:skin,roughness:1});
+ const rotten=new THREE.MeshStandardMaterial({color:0x3c5140,roughness:1});
+ const torn=new THREE.MeshStandardMaterial({color:0x4a3530,roughness:1});
+ const add=(geo,m,x,y,zz,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,zz);o.rotation.set(rx,ry,rz);o.castShadow=true;z.add(o);return o;};
+ const scale=kind==='brute'?1.3:kind==='runner'?.82:1;
+ add(new THREE.BoxGeometry(.72*scale,1.0*scale,.46*scale),rotten,0,.92*scale,0,.12,0,.08);
+ add(new THREE.SphereGeometry(.27*scale,12,10),flesh,0,1.63*scale,-.03);
+ // Distinct decomposed face, glowing eyes and jaw.
+ add(new THREE.BoxGeometry(.34*scale,.11*scale,.16*scale),torn,0,1.48*scale,-.22*scale);
+ for(const x of [-.105,.105]){const eye=add(new THREE.SphereGeometry(.045*scale,8,6),new THREE.MeshBasicMaterial({color:0xd9e8a0}),x,1.66*scale,-.26*scale);eye.userData.glow=true;}
+ add(new THREE.BoxGeometry(.25*scale,.07*scale,.08*scale),darken(torn),0,1.37*scale,-.2*scale);
+ for(const x of [-.43,.43]){
+   add(new THREE.CapsuleGeometry(.12*scale,.52*scale,3,7),flesh,x,.99*scale,0,0,0,x*.8);
+   add(new THREE.SphereGeometry(.12*scale,8,6),torn,x*1.15,.69*scale,-.03);
+   add(new THREE.BoxGeometry(.2*scale,.58*scale,.2*scale),rotten,x*.22,.31*scale,0);
+ }
+ // Ragged shirt panels and exposed ribs.
+ add(new THREE.BoxGeometry(.42*scale,.52*scale,.035),torn,.12*scale,1.0*scale,-.245*scale,.12,0,.12);
+ for(let k=0;k<3;k++)add(new THREE.BoxGeometry(.32*scale,.035*scale,.025),flesh,-.12*scale,(.91+k*.12)*scale,-.27*scale);
+ if(kind==='brute')add(new THREE.BoxGeometry(.9, .25,.55),torn,0,1.38,0);
+ z.scale.setScalar(1);z.position.set(Math.cos(a)*r,0,Math.sin(a)*r);
+ z.userData={kind,hp:(kind==='brute'?125:kind==='runner'?30:52)+Math.floor((59-time)/12)*8,speed:(kind==='brute'?.68:kind==='runner'?2.25:1.22)+Math.random()*.3+(59-time)*.009,hit:0,phase:Math.random()*6,parts:z.children};
+ scene.add(z);zombies.push(z);
+}
+function darken(material){return material;}
  function shoot(){const now=performance.now();if(now-lastShot<weapon().rate)return;lastShot=now;const dir=new THREE.Vector3().subVectors(aimPoint,player.position);dir.y=0;dir.normalize();player.rotation.y=Math.atan2(dir.x,dir.z);const count=weapon().pellets||1;for(let i=0;i<count;i++){const d=dir.clone();d.applyAxisAngle(new THREE.Vector3(0,1,0),(Math.random()-.5)*weapon().spread);const mesh=new THREE.Mesh(new THREE.SphereGeometry(.075,8,6),new THREE.MeshBasicMaterial({color:0xd8f36a}));mesh.position.set(player.position.x,1.12,player.position.z);scene.add(mesh);bullets.push({mesh,dir:d,life:1.1,damage:weapon().damage});}}
  function burst(pos){const ring=new THREE.Mesh(new THREE.RingGeometry(.2,.35,32),new THREE.MeshBasicMaterial({color:0xd8f36a,transparent:true,opacity:.8,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.copy(pos);ring.position.y=.08;scene.add(ring);effects.push({mesh:ring,life:.45,max:.45});}
- function updateHud(){$('#timer').textContent='00:'+String(Math.max(0,Math.ceil(time))).padStart(2,'0');$('#health-fill').style.width=clamp(hp/selected.hp*100,0,100)+'%';$('#health-label').textContent=Math.max(0,Math.ceil(hp))+' HP';$('#kill-count').textContent='УБИЙСТВА: '+kills;$('#wave-label').textContent='ВОЛНА '+String(1+Math.floor((59-time)/15)).padStart(2,'0');}
+ function updateHud(){$('#timer').textContent='00:'+String(Math.max(0,Math.ceil(time))).padStart(2,'0');$('#health-fill').style.width=clamp(hp/selected.hp*100,0,100)+'%';$('#health-label').textContent=Math.max(0,Math.ceil(hp))+' HP';$('#kill-count').textContent='УБИЙСТВА: '+kills+(combo>1?' · COMBO ×'+combo:'');$('#wave-label').textContent='ВОЛНА '+String(1+Math.floor((59-time)/15)).padStart(2,'0');}
  function overlay(title,desc,eyebrow,button){$('#overlay-title').textContent=title;$('#overlay-text').textContent=desc;$('#overlay-eyebrow').textContent=eyebrow;$('#overlay-action').textContent=button;$('#game-overlay').classList.remove('hidden');}
  function endGame(title,desc,win){if(finished)return;finished=true;running=false;mouseDown=false;if(win){state.wins++;state.stars+=5;const reward=10+kills*2;state.coins+=reward;toast('Победа! +5 звёзд и '+reward+' монет.');}else{toast('Бой окончен. Убийств: '+kills);}state.kills+=kills;save();renderHeader();overlay(title,desc,win?'MISSION COMPLETE':'MISSION FAILED','Ещё раз');}
- function update(dt){if(!running||paused||finished)return;time-=dt;if(time<=0){time=0;updateHud();endGame('Рассвет. Ты выжил.','Территория удержана. Награда: +5 звёзд и монеты за убийства.',true);return;}spawnClock-=dt;if(spawnClock<=0){spawnZombie();spawnClock=Math.max(.55,1.65-time*.012);}
- const move=new THREE.Vector3((keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),0,(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0));if(move.lengthSq()>0){move.normalize();const speed=selected.speed*(keys.ShiftLeft&&performance.now()-lastDash>1100?1.8:1);if(keys.ShiftLeft&&performance.now()-lastDash>1100)lastDash=performance.now();player.position.addScaledVector(move,speed*dt);player.rotation.y=Math.atan2(move.x,move.z);}player.position.x=clamp(player.position.x,-12.5,12.5);player.position.z=clamp(player.position.z,-12.5,12.5);
- if(mouseDown||keys.Space)shoot();
- for(let i=zombies.length-1;i>=0;i--){const z=zombies[i],v=new THREE.Vector3(player.position.x-z.position.x,0,player.position.z-z.position.z),dist=v.length();if(dist>1.15){v.normalize();z.position.addScaledVector(v,z.userData.speed*dt);z.rotation.y=Math.atan2(v.x,v.z);}else{z.userData.hit-=dt;if(z.userData.hit<=0){hp-=10;z.userData.hit=.75;if(hp<=0){hp=0;updateHud();endGame('Тебя окружили.','Орда оказалась сильнее. Попробуй другую тактику.');return;}}}}
- for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];b.life-=dt;b.mesh.position.addScaledVector(b.dir,17*dt);let hit=false;for(let j=zombies.length-1;j>=0;j--){const z=zombies[j];if(b.mesh.position.distanceTo(new THREE.Vector3(z.position.x,z.position.y+1,z.position.z))<.65){z.userData.hp-=b.damage;burst(z.position);if(z.userData.hp<=0){scene.remove(z);zombies.splice(j,1);kills++;}hit=true;break;}}if(hit||b.life<=0||Math.abs(b.mesh.position.x)>17||Math.abs(b.mesh.position.z)>17){scene.remove(b.mesh);bullets.splice(i,1);}}
- for(let i=effects.length-1;i>=0;i--){const e=effects[i];e.life-=dt;e.mesh.scale.setScalar(1+(1-e.life/e.max)*3);e.mesh.material.opacity=Math.max(0,e.life/e.max);if(e.life<=0){scene.remove(e.mesh);effects.splice(i,1);}}
- camera.position.x+=(player.position.x-camera.position.x)*Math.min(1,dt*2);camera.position.z+=(player.position.z+15-camera.position.z)*Math.min(1,dt*2);camera.lookAt(player.position.x,0,player.position.z);updateHud();}
+ function spawnMedkit(){const g=new THREE.Group();const box=new THREE.Mesh(new THREE.BoxGeometry(.62,.28,.62),new THREE.MeshStandardMaterial({color:0x315c3c,emissive:0x163b20,emissiveIntensity:.7}));box.position.y=.2;g.add(box);const crossMat=new THREE.MeshBasicMaterial({color:0xd8f36a});const a=new THREE.Mesh(new THREE.BoxGeometry(.12,.035,.42),crossMat),b=new THREE.Mesh(new THREE.BoxGeometry(.42,.035,.12),crossMat);a.position.y=.36;b.position.y=.36;g.add(a,b);g.position.set((Math.random()-.5)*18,0,(Math.random()-.5)*18);scene.add(g);pickups.push({mesh:g,life:12,phase:Math.random()*6});}
+ function update(dt){if(!running||paused||finished)return;time-=dt;damageFlash=Math.max(0,damageFlash-dt);comboTimer=Math.max(0,comboTimer-dt);if(comboTimer===0)combo=0;if(time<=0){time=0;updateHud();endGame('Рассвет. Ты выжил.','Территория удержана. Награда: +5 звёзд и монеты за убийства.',true);return;}spawnClock-=dt;if(spawnClock<=0){spawnZombie();spawnClock=Math.max(.48,1.55-time*.013);}pickupClock-=dt;if(pickupClock<=0){spawnMedkit();pickupClock=13+Math.random()*5;}
+ const move=new THREE.Vector3((keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+stickVector.x,0,(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+stickVector.y);if(move.lengthSq()>0){move.normalize();const speed=selected.speed*(keys.ShiftLeft&&performance.now()-lastDash>1100?1.8:1);if(keys.ShiftLeft&&performance.now()-lastDash>1100)lastDash=performance.now();player.position.addScaledVector(move,speed*dt);player.rotation.y=Math.atan2(move.x,move.z);}player.position.x=clamp(player.position.x,-12.5,12.5);player.position.z=clamp(player.position.z,-12.5,12.5);
+ if(mouseDown||keys.Space||touchFire){if(touchFire&&zombies.length){let nearest=zombies[0],best=Infinity;for(const z of zombies){const d=player.position.distanceToSquared(z.position);if(d<best){best=d;nearest=z;}}aimPoint.set(nearest.position.x,0,nearest.position.z);}shoot();}
+ for(let i=zombies.length-1;i>=0;i--){const z=zombies[i],v=new THREE.Vector3(player.position.x-z.position.x,0,player.position.z-z.position.z),dist=v.length();z.userData.phase+=dt*7;z.rotation.z=Math.sin(z.userData.phase)*.045;if(dist>1.15){v.normalize();z.position.addScaledVector(v,z.userData.speed*dt);z.rotation.y=Math.atan2(v.x,v.z);z.position.y=Math.abs(Math.sin(z.userData.phase))*.035;}else{z.userData.hit-=dt;if(z.userData.hit<=0){const damage=z.userData.kind==='brute'?19:z.userData.kind==='runner'?7:10;hp-=damage;damageFlash=.22;z.userData.hit=z.userData.kind==='brute'?1.05:.82;const push=new THREE.Vector3(player.position.x-z.position.x,0,player.position.z-z.position.z).normalize();player.position.addScaledVector(push,.32);if(hp<=0){hp=0;updateHud();endGame('Тебя окружили.','Орда оказалась сильнее. Попробуй другую тактику.');return;}}}}
+ for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];b.life-=dt;b.mesh.position.addScaledVector(b.dir,17*dt);let hit=false;for(let j=zombies.length-1;j>=0;j--){const z=zombies[j];if(b.mesh.position.distanceTo(new THREE.Vector3(z.position.x,z.position.y+1,z.position.z))<.65){z.userData.hp-=b.damage;burst(z.position);if(z.userData.hp<=0){scene.remove(z);zombies.splice(j,1);kills++;combo++;comboTimer=2.4;}hit=true;break;}}if(hit||b.life<=0||Math.abs(b.mesh.position.x)>17||Math.abs(b.mesh.position.z)>17){scene.remove(b.mesh);bullets.splice(i,1);}}
+ for(let i=pickups.length-1;i>=0;i--){const p=pickups[i];p.life-=dt;p.phase+=dt*3;p.mesh.position.y=.12+Math.sin(p.phase)*.12;p.mesh.rotation.y+=dt*.8;if(player.position.distanceTo(p.mesh.position)<1.15){hp=Math.min(selected.hp,hp+28);toast('Аптечка: +28 HP');scene.remove(p.mesh);pickups.splice(i,1);continue;}if(p.life<=0){scene.remove(p.mesh);pickups.splice(i,1);}}for(let i=effects.length-1;i>=0;i--){const e=effects[i];e.life-=dt;e.mesh.scale.setScalar(1+(1-e.life/e.max)*3);e.mesh.material.opacity=Math.max(0,e.life/e.max);if(e.life<=0){scene.remove(e.mesh);effects.splice(i,1);}}
+ camera.position.x+=(player.position.x-camera.position.x)*Math.min(1,dt*2);camera.position.z+=(player.position.z+15-camera.position.z)*Math.min(1,dt*2);camera.lookAt(player.position.x,0,player.position.z);renderer.domElement.style.filter=damageFlash>0?'brightness(1.2) sepia(.35)':'none';updateHud();}
  function frame(now){raf=requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;update(dt);renderer.render(scene,camera);}
  function onPointer(e){const rect=renderer.domElement.getBoundingClientRect();pointer.x=(e.clientX-rect.left)/rect.width*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const p=new THREE.Vector3();if(raycaster.ray.intersectPlane(ground,p))aimPoint.copy(p);}
  function keydown(e){keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='Escape'&&running){paused=!paused;overlay(paused?'Пауза':'Ночь продолжается',paused?'Передохни. Нажми продолжить, когда будешь готов.':'Не дай им подойти слишком близко.',paused?'PAUSED':'SURVIVE',paused?'Продолжить':'Пауза');}}
  function keyup(e){keys[e.code]=false;}
  const onDown=e=>{if(e.button===0){mouseDown=true;onPointer(e);}};const onUp=()=>mouseDown=false;
  renderer.domElement.addEventListener('pointermove',onPointer);renderer.domElement.addEventListener('pointerdown',onDown);window.addEventListener('pointerup',onUp);window.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup);
- const cleanup=()=>{cancelAnimationFrame(raf);ro.disconnect();renderer.dispose();window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('pointerup',onUp);};
+ const cleanup=()=>{cancelAnimationFrame(raf);ro.disconnect();renderer.domElement.removeEventListener('pointermove',onPointer);renderer.domElement.removeEventListener('pointerdown',onDown);window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('pointerup',onUp);touchUI.remove();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){for(const m of (Array.isArray(o.material)?o.material:[o.material])){if(m.map)m.map.dispose();m.dispose();}}});renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};
  game={cleanup,scene,renderer,player};
  $('#overlay-action').onclick=()=>{if(finished){cleanup();game=null;startGame();return;}if(paused){paused=false;$('#game-overlay').classList.add('hidden');return;}$('#game-overlay').classList.add('hidden');running=true;last=performance.now();};
  $('#game-overlay').classList.remove('hidden');overlay('Ночь начинается.','Продержись 59 секунд. Двигайся, держи дистанцию и стреляй по приближающейся орде.','MISSION READY','В бой');
