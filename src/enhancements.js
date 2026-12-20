@@ -28,7 +28,7 @@ let pagerTimer=0,pagerHide=0,activeRound=false;
 function showPager(){
  if(!activeRound||!pager)return;
  sender.textContent='ЛУКОВСКИЙ';message.textContent=pagerMessages[Math.floor(Math.random()*pagerMessages.length)];
- pager.classList.add('show');clearTimeout(pagerHide);pagerHide=setTimeout(()=>pager.classList.remove('show'),4200);
+ pager.classList.add('show');window.dispatchEvent(new CustomEvent('groshanskie:pager'));clearTimeout(pagerHide);pagerHide=setTimeout(()=>pager.classList.remove('show'),4200);
  pagerTimer=setTimeout(showPager,26000+Math.random()*24000);
 }
 window.addEventListener('groshanskie:round-start',()=>{activeRound=true;clearTimeout(pagerTimer);pagerTimer=setTimeout(showPager,18000+Math.random()*12000);});
