@@ -148,8 +148,7 @@ function startGame(){
   for(let k=0;k<3;k++)box(g,.2,.16,.18,roof,-w*.35+k*w*.35,h+.32,0);
   return g;
  }
- districtBuilding(-7.8,-16.1,9.2,3.8,3.4,'ГИМНАЗИЯ №1','ГРОШАНСКИЕ',0x777c70);
- districtBuilding(7.7,-16.2,7.2,4.0,2.7,'ГИМКА','СПОРТИВНЫЙ ЗАЛ',0x666d70);
+ districtBuilding(-4.5,-16.1,15.8,4.0,3.4,'ГИМНАЗИЯ №1','ГИМКА · СПОРТИВНЫЙ ЗАЛ',0x777c70);
  districtBuilding(-16.4,1.5,4.0,8.5,5.1,'ДОМ № 7','ЖИЛОЙ КВАРТАЛ',0x77706a);
  districtBuilding(16.4,2.2,4.2,8.0,4.5,'ГРОШАНСКИЕ','МИКРОРАЙОН',0x6a7774);
  // Cracked street, pedestrian crossing, bus stop and district entry sign.
