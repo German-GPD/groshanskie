@@ -30,13 +30,18 @@ const fighter=()=>fighters.find(x=>x.id===state.fighter)||fighters[0];
 function toast(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2300);}
 function showView(name){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+name));document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.view===name));if(name==='game'&&!game)startGame();}
 function renderHeader(){$('#coins').textContent=state.coins.toLocaleString('ru-RU');$('#stars').textContent=state.stars;$('#player-name').textContent=state.nickname;$('#home-fighter').textContent=fighter().name+' · '+fighter().rarity;$('#home-weapon').textContent=weapon().name+' · '+weapon().rarity;$('#home-progress').textContent=state.stars%5+' / 5 звёзд до награды';$('#home-progress-bar').style.width=(state.stars%5*20)+'%';$('#record-wins').textContent=state.wins;$('#record-kills').textContent=state.kills;$('#record-stars').textContent=state.stars;$('#record-coins').textContent=state.coins.toLocaleString('ru-RU');$('#record-name').textContent=state.nickname;$('#nickname').value=state.nickname;}
+function renderMissions(){
+ const host=$('#mission-list');if(!host)return;
+ host.innerHTML=missions.map((mission,i)=>{const unlocked=state.unlockedMissions?.includes(mission.id)||i===0,done=state.completedMissions?.includes(mission.id);return '<button type="button" class="mission-card '+(selectedMissionId===mission.id?'selected':'')+'" data-mission="'+mission.id+'" '+(!unlocked?'disabled':'')+'><span class="mission-index">ГЛАВА 0'+(i+1)+'</span><strong>'+mission.title+'</strong><span class="mission-place">'+mission.place+'</span><span class="mission-desc">'+mission.brief+'</span><span class="mission-foot">'+(done?'✓ ПРОЙДЕНО':unlocked?'ОТКРЫТА · '+Math.floor(mission.duration/60)+' МИН':'ЗАКРЫТО')+'</span></button>';}).join('');
+ const chosen=missions.find(x=>x.id===selectedMissionId)||missions[0];$('#mission-brief').textContent=chosen.brief;$('#mission-objective').textContent=chosen.objective;$('#start-game').textContent='НАЧАТЬ: '+chosen.title.toUpperCase()+' ↗';
+}
 function renderCatalog(){
   $('#weapon-list').innerHTML=weapons.map(w=>{const owned=state.ownedWeapons.includes(w.id),active=state.weapon===w.id;return '<article class="catalog-card"><div class="item-mark">'+w.mark+'</div><h3>'+w.name+'</h3><p>'+w.rarity+' · Урон '+w.damage+' · '+(w.pellets||1)+' снаряд(а)</p><div class="item-foot"><span class="price">'+(owned?'В СОБСТВЕННОСТИ':w.price.toLocaleString('ru-RU')+' ◈')+'</span><button class="small-btn '+(active?'equipped':'')+'" data-weapon="'+w.id+'">'+(active?'Выбрано':owned?'Экипировать':'Купить')+'</button></div></article>';}).join('');
   $('#fighter-list').innerHTML=fighters.map(f=>{const owned=state.ownedFighters.includes(f.id),active=state.fighter===f.id;return '<article class="catalog-card"><div class="item-mark">'+f.mark+'</div><h3>'+f.name+'</h3><p>'+f.rarity+' · '+f.hp+' HP · '+f.speed+' SPD<br>'+f.desc+'</p><div class="item-foot"><span class="price">'+(owned?'В СОБСТВЕННОСТИ':f.price.toLocaleString('ru-RU')+' ◈')+'</span><button class="small-btn '+(active?'equipped':'')+'" data-fighter="'+f.id+'">'+(active?'Выбран':owned?'Выбрать':'Купить')+'</button></div></article>';}).join('');
 }
 document.addEventListener('click',e=>{
  const nav=e.target.closest('[data-view]');if(nav)showView(nav.dataset.view);
- const jump=e.target.closest('[data-jump]');if(jump)showView(jump.dataset.jump);
+ const jump=e.target.closest('[data-jump]');if(jump)showView(jump.dataset.jump);const missionPick=e.target.closest('[data-mission]');if(missionPick&&!missionPick.disabled){selectedMissionId=missionPick.dataset.mission;renderMissions();}
  const w=e.target.closest('[data-weapon]');if(w){const item=weapons.find(x=>x.id===w.dataset.weapon);if(state.ownedWeapons.includes(item.id)){state.weapon=item.id;}else if(state.coins>=item.price){state.coins-=item.price;state.ownedWeapons.push(item.id);state.weapon=item.id;toast('Оружие приобретено.');}else toast('Не хватает монет.');save();renderCatalog();}
  const f=e.target.closest('[data-fighter]');if(f){const item=fighters.find(x=>x.id===f.dataset.fighter);if(state.ownedFighters.includes(item.id)){state.fighter=item.id;}else if(state.coins>=item.price){state.coins-=item.price;state.ownedFighters.push(item.id);state.fighter=item.id;toast('Боец присоединился.');}else toast('Не хватает монет.');save();renderCatalog();}
 });
@@ -45,7 +50,7 @@ $('#open-armory').addEventListener('click',()=>showView('armory'));
 $('#save-name').addEventListener('click',()=>{state.nickname=$('#nickname').value.trim().slice(0,20)||'Боец Грошанских';save();toast('Позывной обновлён.');});
 $('#reset-save').addEventListener('click',()=>{if(confirm('Удалить весь локальный прогресс?')){localStorage.removeItem(STORAGE);state={...defaults};save();renderCatalog();toast('Сохранение сброшено.');}});
 $('#leave-game').addEventListener('click',()=>{if(game){if(!finished)endGame('Вы покинули территорию.','Раунд завершён',false);game.cleanup();game=null;}showView('home');});
-renderHeader();renderCatalog();
+renderHeader();renderCatalog();renderMissions();
 
 const supplyItems=[
  {id:'armor',name:'Бронепластины',price:320,mark:'ARMOR',desc:'Следующие три попадания наносят на 28% меньше урона.',unit:'заряда'},
