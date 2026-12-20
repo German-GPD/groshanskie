@@ -37,7 +37,7 @@ $('#start-game').addEventListener('click',()=>showView('game'));
 $('#open-armory').addEventListener('click',()=>showView('armory'));
 $('#save-name').addEventListener('click',()=>{state.nickname=$('#nickname').value.trim().slice(0,20)||'Боец Грошанских';save();toast('Позывной обновлён.');});
 $('#reset-save').addEventListener('click',()=>{if(confirm('Удалить весь локальный прогресс?')){localStorage.removeItem(STORAGE);state={...defaults};save();renderCatalog();toast('Сохранение сброшено.');}});
-$('#leave-game').addEventListener('click',()=>{if(game)endGame('Вы покинули территорию.','Раунд завершён',false);showView('home');});
+$('#leave-game').addEventListener('click',()=>{if(game){if(!finished)endGame('Вы покинули территорию.','Раунд завершён',false);game.cleanup();game=null;}showView('home');});
 renderHeader();renderCatalog();
 
 let game=null;
