@@ -296,6 +296,10 @@ function darken(material){return material;}
  const cleanup=()=>{sounds.stopAmbience();cancelAnimationFrame(raf);ro.disconnect();renderer.domElement.removeEventListener('pointermove',onPointer);renderer.domElement.removeEventListener('pointerdown',onDown);window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('pointerup',onUp);touchUI.remove();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){for(const m of (Array.isArray(o.material)?o.material:[o.material])){if(m.map)m.map.dispose();m.dispose();}}});renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};
  game={cleanup,scene,renderer,player};
  $('#overlay-action').onclick=()=>{sounds.unlock();if(finished){cleanup();game=null;startGame();return;}if(paused){paused=false;$('#game-overlay').classList.add('hidden');return;}$('#game-overlay').classList.add('hidden');running=true;last=performance.now();sounds.startAmbience();window.dispatchEvent(new CustomEvent('groshanskie:round-start'));};
- $('#game-overlay').classList.remove('hidden');overlay('Ночь начинается.','Продержись 59 секунд. Двигайся, держи дистанцию и стреляй по приближающейся орде.','MISSION READY','В бой');
+ $('#game-overlay').classList.add('hidden');running=true;last=performance.now();sounds.startAmbience();window.dispatchEvent(new CustomEvent('groshanskie:round-start'));
  updateHud();frame(performance.now());
 }
+
+
+// Start directly in the embedded game viewport; no start screen or fullscreen mode.
+showView('game');
