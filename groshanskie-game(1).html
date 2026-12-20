@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Грошанские: Дожить до утра</title>
+<style>
+  :root {
+    --bg: #0f141e;
+    --panel: #182131;
+    --panel-2: #212d42;
+    --line: #30415e;
+    --text: #eef3ff;
+    --muted: #9eb0cf;
+    --accent: #3b82f6;
+    --gold: #f5b942;
+    --rare: #38bdf8;
+    --epic: #c084fc;
+    --legendary: #fb923c;
+    --secret: #f43f5e;
+    --ok: #22c55e;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    background: #0b1019;
+    border-bottom: 1px solid var(--line);
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand { font-weight: 800; letter-spacing: 0.4px; font-size: 16px; }
+  .stats-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 14px; }
+  .pill {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  nav {
+    display: flex;
+    gap: 6px;
+    padding: 8px 12px;
+    overflow-x: auto;
+    background: #121926;
+    border-bottom: 1px solid var(--line);
+  }
+  button {
+    font: inherit;
+    cursor: pointer;
+    border: 1px solid var(--line);
+    background: var(--panel-2);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 8px 13px;
+    font-weight: 700;
+    transition: transform 0.08s ease, background 0.15s ease;
+  }
+  button:active { transform: scale(0.97); }
+  button.primary { background: var(--accent); border-color: #60a5fa; color: #fff; }
+  button.gold { background: #a16207; border-color: var(--gold); color: #fff8dc; }
+  button.ok { background: #15803d; border-color: #4ade80; color: #fff; }
+  button.danger { background: #b91c1c; border-color: #f87171; color: #fff; }
+  button.tab.active { background: var(--accent); border-color: #93c5fd; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  main { flex: 1; padding: 14px; max-width: 1060px; width: 100%; margin: 0 auto; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+    gap: 12px;
+  }
+  .rarity-common { border-color: #64748b; }
+  .rarity-rare { border-color: var(--rare); }
+  .rarity-epic { border-color: var(--epic); }
+  .rarity-legendary { border-color: var(--legendary); }
+  .rarity-secret { border-color: var(--secret); box-shadow: 0 0 14px rgba(244, 63, 94, 0.25); }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .t-common { background: #334155; color: #e2e8f0; }
+  .t-rare { background: #0369a1; color: #e0f2fe; }
+  .t-epic { background: #6b21a8; color: #f3e8ff; }
+  .t-legendary { background: #c2410c; color: #ffedd5; }
+  .t-secret { background: #be123c; color: #ffe4e6; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .input {
+    background: #0e1522;
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font: inherit;
+  }
+  .avatar-btn {
+    width: 48px;
+    height: 48px;
+    font-size: 24px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+  }
+  .avatar-btn.selected { border: 2px solid var(--gold); background: #2c3b57; }
+  canvas {
+    width: 100%;
+    max-width: 960px;
+    height: 410px;
+    display: block;
+    margin: 0 auto;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: #141c2b;
+  }
+  .controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .ctrl-btn {
+    min-width: 96px;
+    min-height: 54px;
+    font-size: 16px;
+  }
+  .progress-wrap {
+    background: #0d1320;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    height: 14px;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), #fb923c);
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+  .toast {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    background: #0d1526;
+    border: 1px solid var(--gold);
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-weight: 700;
+    max-width: 340px;
+    z-index: 99;
+    display: none;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  }
+  .wheel-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .wheel-disc {
+    width: 210px;
+    height: 210px;
+    border-radius: 50%;
+    border: 5px solid var(--gold);
+    background: conic-gradient(
+      #1d4ed8 0deg 60deg,
+      #7e22ce 60deg 120deg,
+      #15803d 120deg 180deg,
+      #b45309 180deg 240deg,
+      #0369a1 240deg 300deg,
+      #be123c 300deg 360deg
+    );
+    display: grid;
+    place-items: center;
+    transition: transform 2.4s cubic-bezier(0.14, 0.85, 0.25, 1);
+    position: relative;
+  }
+  .wheel-center {
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    background: #0f172a;
+    border: 2px solid var(--gold);
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">🏴 Грошанские: Дожить до утра</div>
+  <div class="stats-bar">
+    <span class="pill" id="hudCoins">🪙 0</span>
+    <span class="pill" id="hudStars">⭐ 0</span>
+    <span class="pill" id="hudFighter">🧍 Климов</span>
+    <span class="pill" id="hudWeapon">🔫 Автомат</span>
+    <button class="ok" id="saveBtn">💾 Сохранить прогресс</button>
+  </div>
+</header>
+
+<nav id="mainNav">
+  <button class="tab active" data-screen="profile">Профиль</button>
+  <button class="tab" data-screen="play">Бой</button>
+  <button class="tab" data-screen="shop">Магазин</button>
+  <button class="tab" data-screen="crates">Ящики</button>
+  <button class="tab" data-screen="fighters">Бойцы</button>
+  <button class="tab" data-screen="glory">Путь славы</button>
+</nav>
+
+<main>
+  <!-- ПРОФИЛЬ (открывается всегда при входе) -->
+  <section id="screen-profile" class="screen active">
+    <div class="card">
+      <div class="row" style="justify-content: space-between;">
+        <div class="row">
+          <div id="profileAvatarBig" style="font-size: 46px;">🧥</div>
+          <div>
+            <h2 style="margin: 0;" id="profileNameTitle">Боец Грошанских</h2>
+            <div class="muted">При каждом входе открывается профиль игрока</div>
+          </div>
+        </div>
+        <button class="primary" id="goPlayFromProfile" style="font-size: 16px; padding: 12px 22px;">▶ Играть</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Никнейм и аватар</h3>
+        <div class="row" style="margin-bottom: 10px;">
+          <input class="input" id="nicknameInput" maxlength="20" placeholder="Введите никнейм" style="flex: 1;" />
+          <button class="primary" id="saveNickBtn">OK</button>
+        </div>
+        <div class="row" id="avatarPicker"></div>
+      </div>
+
+      <div class="card">
+        <h3>Статистика игрока</h3>
+        <div id="profileStats" style="line-height: 1.8;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- БОЙ -->
+  <section id="screen-play" class="screen">
+    <div class="card">
+      <div class="row" style="justify-content: space-between;">
+        <div class="row">
+          <button class="primary" data-mode="normal">Обычный (+1 🪙)</button>
+          <button class="gold" data-mode="hard">Сложный (+3 🪙)</button>
+          <button class="danger" data-mode="insane">Очень сложный (+5 🪙)</button>
+          <button id="openKlimovModeBtn">Режим «Климов» (1 000 000 🪙)</button>
+        </div>
+        <div class="pill" id="gameTimer">0:59</div>
+      </div>
+      <div class="muted" style="margin-top: 8px;">
+        Игрок появляется по центру у чёрного флага «Грошанские». Задача — продержаться 0:59 ночи, пока понемногу наступает закат/рассвет утра. За победу: +5 ⭐ в Путь славы.
+      </div>
+    </div>
+
+    <div id="klimovQuizCard" class="card" style="display: none;">
+      <h3>Режим «Климов» — задача для 2–3 класса</h3>
+      <p id="klimovQuestion" style="font-size: 18px; font-weight: 700;"></p>
+      <div class="row">
+        <input class="input" id="klimovAnswer" type="number" placeholder="Ответ" />
+        <button class="ok" id="klimovSubmitBtn">Проверить</button>
+        <button id="klimovCloseBtn">Закрыть</button>
+      </div>
+      <div class="muted" id="klimovFeedback" style="margin-top: 8px;"></div>
+    </div>
+
+    <canvas id="arena" width="960" height="410"></canvas>
+
+    <div class="controls">
+      <div class="row">
+        <button class="ctrl-btn" id="btnLeft">⬅ Влево</button>
+        <button class="ctrl-btn" id="btnRight">Вправо ➡</button>
+      </div>
+      <div class="row">
+        <button class="ctrl-btn gold" id="btnAbility">⚡ Способность</button>
+        <button class="ctrl-btn danger" id="btnFire">🔥 Огонь</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- МАГАЗИН -->
+  <section id="screen-shop" class="screen">
+    <div class="card">
+      <h2 style="margin-top: 0;">Магазин оружия</h2>
+      <div class="muted">Повышенные цены и редкости оружия. Купленное оружие можно сразу экипировать.</div>
+    </div>
+    <div class="grid" id="weaponsGrid"></div>
+  </section>
+
+  <!-- ЯЩИКИ И КОЛЕСО ФОРТУНЫ -->
+  <section id="screen-crates" class="screen">
+    <div class="grid">
+      <div class="card">
+        <span class="tag t-rare">Ящик оружия</span>
+        <h3>Оружейный ящик</h3>
+        <p class="muted">Чем выше редкость оружия, тем ниже шанс выпадения.</p>
+        <p><strong>Цена: 650 🪙</strong></p>
+        <button class="primary" id="openWeaponCrateBtn">Открыть ящик оружия</button>
+      </div>
+
+      <div class="card">
+        <span class="tag t-epic">Обычный кейс бойцов</span>
+        <h3>Ящик бойцов</h3>
+        <p class="muted">Монеты и бойцы (Климов из ящика не падает; шансы на Смолякова и Феликса снижены).</p>
+        <p><strong>Цена: 900 🪙</strong></p>
+        <button class="primary" id="openFighterCrateBtn">Открыть ящик бойцов</button>
+      </div>
+
+      <div class="card rarity-secret">
+        <span class="tag t-secret">Секретный кейс</span>
+        <h3>Секретный</h3>
+        <p class="muted">Монеты и бойцы. Эпик-шанс сохранён, а шансы на Смолякова и Феликса дополнительно снижены.</p>
+        <p><strong>Цена: 1 500 🪙</strong></p>
+        <button class="danger" id="openSecretCrateBtn">Открыть «Секретный»</button>
+      </div>
+
+      <div class="card">
+        <span class="tag t-legendary">Бонус</span>
+        <h3>Колесо фортуны</h3>
+        <div class="wheel-box">
+          <div style="font-size: 20px;">▼</div>
+          <div class="wheel-disc" id="wheelDisc"><div class="wheel-center">🍀</div></div>
+          <button class="gold" id="spinWheelBtn">Крутить (250 🪙)</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <strong>Последняя награда:</strong> <span id="crateResult">Пока ничего не открыто.</span>
+    </div>
+  </section>
+
+  <!-- БОЙЦЫ -->
+  <section id="screen-fighters" class="screen">
+    <div class="card">
+      <h2 style="margin-top: 0;">Бойцы</h2>
+      <div class="muted">Стартовый боец — Климов (не падает из ящиков). У Смолякова, Феликса и Метлицкого есть собственные уникальные способности.</div>
+    </div>
+    <div class="grid" id="fightersGrid"></div>
+  </section>
+
+  <!-- ПУТЬ СЛАВЫ -->
+  <section id="screen-glory" class="screen">
+    <div class="card">
+      <h2 style="margin-top: 0;">Путь славы</h2>
+      <div class="muted">Каждая победа в бою приносит <strong>+5 ⭐</strong>. В наградах нет Смолякова, Феликса и бонусов к урону.</div>
+      <div class="progress-wrap"><div class="progress-bar" id="gloryBar"></div></div>
+      <div id="glorySummary" class="muted"></div>
+    </div>
+    <div class="grid" id="gloryGrid"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "groshanskie_survival_save_v1";
+
+const RARITY_LABELS = {
+  common: "Обычный",
+  rare: "Редкий",
+  epic: "Эпик",
+  legendary: "Легендарный",
+  secret: "Секретный"
+};
+
+const AVATARS = ["🧥", "🧢", "🪖", "🕶️", "⚡", "🏴"];
+
+const WEAPONS = [
+  { id: "ak", name: "Автомат", rarity: "common", price: 0, damage: 22, cooldown: 190, speed: 9.5, spread: 0.03, pellets: 1, weight: 46 },
+  { id: "smg", name: "Пистолет-пулемёт", rarity: "rare", price: 1400, damage: 17, cooldown: 115, speed: 10.5, spread: 0.08, pellets: 1, weight: 28 },
+  { id: "shotgun", name: "Дробовик «Заря»", rarity: "epic", price: 3800, damage: 18, cooldown: 390, speed: 9.2, spread: 0.22, pellets: 4, weight: 16 },
+  { id: "rifle", name: "Снайперский карабин", rarity: "legendary", price: 8500, damage: 64, cooldown: 340, speed: 14, spread: 0.008, pellets: 1, weight: 8 },
+  { id: "pulse", name: "Импульсный ствол", rarity: "secret", price: 18000, damage: 48, cooldown: 135, speed: 13.5, spread: 0.03, pellets: 2, weight: 2 }
+];
+
+const FIGHTERS = [
+  {
+    id: "klimov",
+    name: "Климов",
+    rarity: "common",
+    price: 0,
+    canDrop: false,
+    abilityName: null,
+    abilityDesc: "Стартовый боец в синей куртке и чёрных джинсах. Не выпадает из ящиков.",
+    jacket: "#1d4ed8",
+    pants: "#0f172a"
+  },
+  {
+    id: "tretyak_jr",
+    name: "Третьяк младший",
+    rarity: "rare",
+    price: 2200,
+    canDrop: true,
+    abilityName: null,
+    abilityDesc: "Быстрый редкий боец с повышенной скоростью передвижения.",
+    jacket: "#0284c7",
+    pants: "#111827"
+  },
+  {
+    id: "shitikov",
+    name: "Шитиков",
+    rarity: "epic",
+    price: 4800,
+    canDrop: true,
+    abilityName: null,
+    abilityDesc: "Стойкий эпический боец обороны.",
+    jacket: "#7e22ce",
+    pants: "#111827"
+  },
+  {
+    id: "matyuk",
+    name: "Матюк",
+    rarity: "epic",
+    price: 4800,
+    canDrop: true,
+    abilityName: null,
+    abilityDesc: "Эпический стрелок с уверенной перезарядкой.",
+    jacket: "#9333ea",
+    pants: "#0f172a"
+  },
+  {
+    id: "tretyak_sr",
+    name: "Третьяк старший",
+    rarity: "epic",
+    price: 5400,
+    canDrop: true,
+    abilityName: null,
+    abilityDesc: "Опытный эпический боец передней линии.",
+    jacket: "#6d28d9",
+    pants: "#111827"
+  },
+  {
+    id: "smolyakov",
+    name: "Смоляков",
+    rarity: "legendary",
+    price: 11500,
+    canDrop: true,
+    abilityName: "Ударная волна",
+    abilityDesc: "Отбрасывает всех зомби к краям поля и оглушает их на 2,5 сек (отличается от способности Феликса).",
+    jacket: "#ea580c",
+    pants: "#0f172a"
+  },
+  {
+    id: "metlitsky",
+    name: "Метлицкий",
+    rarity: "legendary",
+    price: 12000,
+    canDrop: true,
+    abilityName: "Золотой барьер",
+    abilityDesc: "Восстанавливает прочность позиции и на 4 сек ускоряет стрельбу вдвое.",
+    jacket: "#d97706",
+    pants: "#0f172a"
+  },
+  {
+    id: "felix",
+    name: "Феликс",
+    rarity: "secret",
+    price: 25000,
+    canDrop: true,
+    abilityName: "Теневой залп + рывок",
+    abilityDesc: "Выпускает веер из 12 пуль в обе стороны и даёт щит с ускорением бега на 4 сек.",
+    jacket: "#e11d48",
+    pants: "#090d16"
+  }
+];
+
+const GLORY_TRACK = [
+  { stars: 5, label: "+300 монет", reward: { type: "coins", amount: 300 } },
+  { stars: 15, label: "+750 монет", reward: { type: "coins", amount: 750 } },
+  { stars: 30, label: "Боец: Третьяк младший", reward: { type: "fighter", id: "tretyak_jr" } },
+  { stars: 50, label: "+2 000 монет", reward: { type: "coins", amount: 2000 } },
+  { stars: 75, label: "Оружие: Дробовик «Заря»", reward: { type: "weapon", id: "shotgun" } },
+  { stars: 100, label: "+5 000 монет", reward: { type: "coins", amount: 5000 } }
+];
+
+const defaultState = () => ({
+  nickname: "Боец Грошанских",
+  avatar: "🧥",
+  coins: 200,
+  stars: 0,
+  wins: 0,
+  kills: 0,
+  ownedWeapons: ["ak"],
+  equippedWeapon: "ak",
+  ownedFighters: ["klimov"],
+  equippedFighter: "klimov",
+  claimedGlory: [],
+  klimovSolved: false
+});
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    return Object.assign(defaultState(), JSON.parse(raw));
+  } catch {
+    return defaultState();
+  }
+}
+
+let state = loadState();
+
+function saveState(showMsg = true) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  if (showMsg) toast("Прогресс сохранён!");
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
+}
+
+function getWeapon() {
+  return WEAPONS.find(w => w.id === state.equippedWeapon) || WEAPONS[0];
+}
+
+function getFighter() {
+  return FIGHTERS.find(f => f.id === state.equippedFighter) || FIGHTERS[0];
+}
+
+function switchScreen(name) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById("screen-" + name).classList.add("active");
+  document.querySelectorAll("#mainNav .tab").forEach(t => {
+    t.classList.toggle("active", t.dataset.screen === name);
+  });
+  renderAll();
+}
+
+document.querySelectorAll("#mainNav .tab").forEach(btn => {
+  btn.addEventListener("click", () => switchScreen(btn.dataset.screen));
+});
+
+document.getElementById("goPlayFromProfile").addEventListener("click", () => switchScreen("play"));
+document.getElementById("saveBtn").addEventListener("click", () => saveState(true));
+
+document.getElementById("saveNickBtn").addEventListener("click", () => {
+  const val = document.getElementById("nicknameInput").value.trim();
+  if (val) {
+    state.nickname = val;
+    saveState(false);
+    renderAll();
+    toast("Никнейм обновлён");
+  }
+});
+
+function pickWeighted(items) {
+  const total = items.reduce((acc, it) => acc + it.weight, 0);
+  let r = Math.random() * total;
+  for (const it of items) {
+    r -= it.weight;
+    if (r <= 0) return it;
+  }
+  return items[items.length - 1];
+}
+
+function grantFighterOrCoins(id, dupCoins) {
+  const f = FIGHTERS.find(x => x.id === id);
+  if (!state.ownedFighters.includes(id)) {
+    state.ownedFighters.push(id);
+    return `Новый боец: ${f.name} (${RARITY_LABELS[f.rarity]})!`;
+  }
+  state.coins += dupCoins;
+  return `Повтор бойца ${f.name} — компенсация +${dupCoins} 🪙`;
+}
+
+document.getElementById("openWeaponCrateBtn").addEventListener("click", () => {
+  const cost = 650;
+  if (state.coins < cost) return toast("Недостаточно монет (нужно 650 🪙)");
+  state.coins -= cost;
+  const drop = pickWeighted(WEAPONS);
+  let msg;
+  if (!state.ownedWeapons.includes(drop.id)) {
+    state.ownedWeapons.push(drop.id);
+    msg = `Выпало оружие: ${drop.name} (${RARITY_LABELS[drop.rarity]})!`;
+  } else {
+    const bonus = Math.max(120, Math.round(drop.price * 0.12));
+    state.coins += bonus;
+    msg = `Повтор оружия ${drop.name} — +${bonus} 🪙`;
+  }
+  document.getElementById("crateResult").textContent = msg;
+  saveState(false);
+  renderAll();
+});
+
+// Обычный кейс бойцов: монеты + бойцы (Климов не падает; Смоляков и Феликс снижены)
+const NORMAL_FIGHTER_POOL = [
+  { kind: "coins", amount: 300, weight: 32 },
+  { kind: "coins", amount: 550, weight: 16 },
+  { kind: "fighter", id: "tretyak_jr", weight: 24 },
+  { kind: "fighter", id: "shitikov", weight: 8 },
+  { kind: "fighter", id: "matyuk", weight: 8 },
+  { kind: "fighter", id: "tretyak_sr", weight: 8 },
+  { kind: "fighter", id: "metlitsky", weight: 2.5 },
+  { kind: "fighter", id: "smolyakov", weight: 1.1 },
+  { kind: "fighter", id: "felix", weight: 0.4 }
+];
+
+// Секретный кейс (1500 монет): монеты + бойцы; эпик не тронут (24 суммарно), Смоляков и Феликс дополнительно снижены
+const SECRET_FIGHTER_POOL = [
+  { kind: "coins", amount: 500, weight: 34 },
+  { kind: "coins", amount: 900, weight: 18 },
+  { kind: "fighter", id: "tretyak_jr", weight: 19.3 },
+  { kind: "fighter", id: "shitikov", weight: 8 },
+  { kind: "fighter", id: "matyuk", weight: 8 },
+  { kind: "fighter", id: "tretyak_sr", weight: 8 },
+  { kind: "fighter", id: "metlitsky", weight: 3.7 },
+  { kind: "fighter", id: "smolyakov", weight: 0.75 },
+  { kind: "fighter", id: "felix", weight: 0.25 }
+];
+
+function openFighterPool(cost, pool) {
+  if (state.coins < cost) return toast(`Недостаточно монет (нужно ${cost} 🪙)`);
+  state.coins -= cost;
+  const pick = pickWeighted(pool);
+  const msg = pick.kind === "coins"
+    ? (state.coins += pick.amount, `Выпало: +${pick.amount} 🪙`)
+    : grantFighterOrCoins(pick.id, 400);
+  document.getElementById("crateResult").textContent = msg;
+  saveState(false);
+  renderAll();
+}
+
+document.getElementById("openFighterCrateBtn").addEventListener("click", () => openFighterPool(900, NORMAL_FIGHTER_POOL));
+document.getElementById("openSecretCrateBtn").addEventListener("click", () => openFighterPool(1500, SECRET_FIGHTER_POOL));
+
+let wheelAngle = 0;
+let wheelBusy = false;
+document.getElementById("spinWheelBtn").addEventListener("click", () => {
+  if (wheelBusy) return;
+  if (state.coins < 250) return toast("Нужно 250 🪙 для вращения");
+  state.coins -= 250;
+  wheelBusy = true;
+  const sectors = [
+    { label: "+150 🪙", fn: () => { state.coins += 150; } },
+    { label: "+400 🪙", fn: () => { state.coins += 400; } },
+    { label: "+5 ⭐ Пути славы", fn: () => { state.stars += 5; } },
+    { label: "+900 🪙", fn: () => { state.coins += 900; } },
+    { label: "Боец Третьяк младший (или +450 🪙)", fn: () => { grantFighterOrCoins("tretyak_jr", 450); } },
+    { label: "Джекпот +1 800 🪙", fn: () => { state.coins += 1800; } }
+  ];
+  const idx = Math.floor(Math.random() * sectors.length);
+  wheelAngle += 1440 + idx * 60 + 25;
+  document.getElementById("wheelDisc").style.transform = `rotate(${wheelAngle}deg)`;
+  renderAll();
+  setTimeout(() => {
+    sectors[idx].fn();
+    document.getElementById("crateResult").textContent = `Колесо фортуны: ${sectors[idx].label}`;
+    toast(`Колесо: ${sectors[idx].label}`);
+    wheelBusy = false;
+    saveState(false);
+    renderAll();
+  }, 2450);
+});
+
+// Режим «Климов» (задача 2–3 класса на 1 000 000 монет)
+let currentKlimovAnswer = 0;
+document.getElementById("openKlimovModeBtn").addEventListener("click", () => {
+  const a = 12 + Math.floor(Math.random() * 25);
+  const b = 4 + Math.floor(Math.random() * 6);
+  const c = 7 + Math.floor(Math.random() * 14);
+  currentKlimovAnswer = a + b * c;
+  document.getElementById("klimovQuestion").textContent = `Реши пример: ${a} + ${b} × ${c} = ?`;
+  document.getElementById("klimovFeedback").textContent = "";
+  document.getElementById("klimovAnswer").value = "";
+  document.getElementById("klimovQuizCard").style.display = "block";
+});
+document.getElementById("klimovCloseBtn").addEventListener("click", () => {
+  document.getElementById("klimovQuizCard").style.display = "none";
+});
+document.getElementById("klimovSubmitBtn").addEventListener("click", () => {
+  const val = Number(document.getElementById("klimovAnswer").value);
+  if (val === currentKlimovAnswer) {
+    state.coins += 1000000;
+    state.klimovSolved = true;
+    document.getElementById("klimovFeedback").textContent = "Верно! Начислено +1 000 000 монет!";
+    toast("Режим «Климов» пройден: +1 000 000 🪙");
+    saveState(false);
+    renderAll();
+  } else {
+    document.getElementById("klimovFeedback").textContent = "Неверно, попробуй ещё раз.";
+  }
+});
+
+// Игровой цикл (0:59 ночи, закат/рассвет утра, флаг «Грошанские» по центру)
+const canvas = document.getElementById("arena");
+const ctx = canvas.getContext("2d");
+
+const MODES = {
+  normal: { name: "Обычный", coinPerKill: 1, spawnMs: 1150, zombieHp: 40, zombieSpeed: 1.15 },
+  hard: { name: "Сложный", coinPerKill: 3, spawnMs: 830, zombieHp: 65, zombieSpeed: 1.55 },
+  insane: { name: "Очень сложный", coinPerKill: 5, spawnMs: 560, zombieHp: 95, zombieSpeed: 1.95 }
+};
+
+let game = {
+  running: false,
+  mode: "normal",
+  timeLeft: 59,
+  playerX: canvas.width / 2,
+  facing: 1,
+  moveLeft: false,
+  moveRight: false,
+  firing: false,
+  lastShot: 0,
+  lastSpawn: 0,
+  bullets: [],
+  zombies: [],
+  abilityCooldown: 0,
+  rapidFireUntil: 0,
+  shieldUntil: 0,
+  hp: 100,
+  killsRun: 0,
+  coinsRun: 0
+};
+
+function startGame(modeKey) {
+  game = {
+    running: true,
+    mode: modeKey,
+    timeLeft: 59,
+    playerX: canvas.width / 2,
+    facing: 1,
+    moveLeft: false,
+    moveRight: false,
+    firing: false,
+    lastShot: 0,
+    lastSpawn: performance.now(),
+    bullets: [],
+    zombies: [],
+    abilityCooldown: 0,
+    rapidFireUntil: 0,
+    shieldUntil: 0,
+    hp: 100,
+    killsRun: 0,
+    coinsRun: 0
+  };
+  toast(`Режим «${MODES[modeKey].name}»: доживи до утра (0:59)!`);
+}
+
+document.querySelectorAll("[data-mode]").forEach(btn => {
+  btn.addEventListener("click", () => startGame(btn.dataset.mode));
+});
+
+function triggerAbility() {
+  if (!game.running) return;
+  const now = performance.now();
+  if (now < game.abilityCooldown) {
+    return toast(`Перезарядка способности: ${Math.ceil((game.abilityCooldown - now) / 1000)} сек`);
+  }
+  const f = getFighter();
+  if (!f.abilityName) return toast(`У бойца ${f.name} нет активной способности`);
+
+  if (f.id === "smolyakov") {
+    // Уникальная способность Смолякова: отбрасывает и оглушает всех зомби
+    game.zombies.forEach(z => {
+      z.x = z.x < game.playerX ? Math.max(24, z.x - 190) : Math.min(canvas.width - 24, z.x + 190);
+      z.stunUntil = now + 2500;
+    });
+    game.abilityCooldown = now + 9000;
+    toast("Смоляков: Ударная волна!");
+  } else if (f.id === "felix") {
+    // Способность Феликса + дополнительный эффект (залп в обе стороны + щит и скорость)
+    for (let i = -5; i <= 5; i++) {
+      const ang = i * 0.08;
+      game.bullets.push({ x: game.playerX, y: 315, vx: Math.cos(ang) * 12, vy: Math.sin(ang) * 4, dmg: 38 });
+      game.bullets.push({ x: game.playerX, y: 315, vx: -Math.cos(ang) * 12, vy: Math.sin(ang) * 4, dmg: 38 });
+    }
+    game.shieldUntil = now + 4000;
+    game.abilityCooldown = now + 8000;
+    toast("Феликс: Теневой залп + щит и рывок!");
+  } else if (f.id === "metlitsky") {
+    // Способность Метлицкого: восстановление прочности и ускоренная стрельба
+    game.hp = Math.min(100, game.hp + 30);
+    game.rapidFireUntil = now + 4000;
+    game.abilityCooldown = now + 9500;
+    toast("Метлицкий: Золотой барьер!");
+  }
+}
+
+document.getElementById("btnAbility").addEventListener("click", triggerAbility);
+
+function bindHold(id, prop) {
+  const el = document.getElementById(id);
+  const on = (e) => { e.preventDefault(); game[prop] = true; };
+  const off = () => { game[prop] = false; };
+  el.addEventListener("mousedown", on);
+  el.addEventListener("touchstart", on, { passive: false });
+  window.addEventListener("mouseup", off);
+  window.addEventListener("touchend", off);
+}
+bindHold("btnLeft", "moveLeft");
+bindHold("btnRight", "moveRight");
+bindHold("btnFire", "firing");
+
+window.addEventListener("keydown", (e) => {
+  if (e.code === "ArrowLeft" || e.code === "KeyA") game.moveLeft = true;
+  if (e.code === "ArrowRight" || e.code === "KeyD") game.moveRight = true;
+  if (e.code === "Space") game.firing = true;
+  if (e.code === "KeyE") triggerAbility();
+});
+window.addEventListener("keyup", (e) => {
+  if (e.code === "ArrowLeft" || e.code === "KeyA") game.moveLeft = false;
+  if (e.code === "ArrowRight" || e.code === "KeyD") game.moveRight = false;
+  if (e.code === "Space") game.firing = false;
+});
+
+function formatTimer(sec) {
+  const s = Math.max(0, Math.ceil(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${m}:${String(r).padStart(2, "0")}`;
+}
+
+let lastFrame = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastFrame) / 1000);
+  lastFrame = now;
+
+  const progress = game.running ? 1 - game.timeLeft / 59 : 0.15;
+  const sky = ctx.createLinearGradient(0, 0, 0, 345);
+  sky.addColorStop(0, `rgb(${Math.round(16 + progress * 145)}, ${Math.round(24 + progress * 76)}, ${Math.round(54 + progress * 72)})`);
+  sky.addColorStop(1, `rgb(${Math.round(26 + progress * 204)}, ${Math.round(35 + progress * 108)}, ${Math.round(68 + progress * 34)})`);
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Земля
+  ctx.fillStyle = "#1b2330";
+  ctx.fillRect(0, 345, canvas.width, 65);
+
+  // Чёрный флаг по центру с надписью «Грошанские»
+  const cx = canvas.width / 2;
+  ctx.strokeStyle = "#cbd5e1";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(cx, 345);
+  ctx.lineTo(cx, 185);
+  ctx.stroke();
+
+  ctx.fillStyle = "#090b10";
+  ctx.fillRect(cx + 2, 188, 146, 50);
+  ctx.strokeStyle = "#e2e8f0";
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(cx + 2, 188, 146, 50);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 16px system-ui, sans-serif";
+  ctx.fillText("Грошанские", cx + 24, 219);
+
+  if (game.running) {
+    const mode = MODES[game.mode];
+    const fighter = getFighter();
+    const weapon = getWeapon();
+
+    game.timeLeft -= dt;
+    document.getElementById("gameTimer").textContent = formatTimer(game.timeLeft);
+
+    const speed = (fighter.id === "tretyak_jr" ? 310 : 255) * (now < game.shieldUntil ? 1.3 : 1);
+    if (game.moveLeft) { game.playerX -= speed * dt; game.facing = -1; }
+    if (game.moveRight) { game.playerX += speed * dt; game.facing = 1; }
+    game.playerX = Math.max(30, Math.min(canvas.width - 30, game.playerX));
+
+    const cd = now < game.rapidFireUntil ? weapon.cooldown * 0.5 : weapon.cooldown;
+    if (game.firing && now - game.lastShot >= cd) {
+      game.lastShot = now;
+      for (let i = 0; i < weapon.pellets; i++) {
+        const sp = (Math.random() - 0.5) * weapon.spread;
+        game.bullets.push({
+          x: game.playerX + game.facing * 20,
+          y: 312,
+          vx: game.facing * weapon.speed,
+          vy: sp * 10,
+          dmg: weapon.damage
+        });
+      }
+    }
+
+    if (now - game.lastSpawn >= mode.spawnMs) {
+      game.lastSpawn = now;
+      const fromLeft = Math.random() < 0.5;
+      game.zombies.push({
+        x: fromLeft ? -20 : canvas.width + 20,
+        hp: mode.zombieHp,
+        maxHp: mode.zombieHp,
+        speed: mode.zombieSpeed * (0.9 + Math.random() * 0.25),
+        stunUntil: 0
+      });
+    }
+
+    for (let i = game.bullets.length - 1; i >= 0; i--) {
+      const b = game.bullets[i];
+      b.x += b.vx;
+      b.y += b.vy;
+      if (b.x < -30 || b.x > canvas.width + 30) {
+        game.bullets.splice(i, 1);
+        continue;
+      }
+      for (let j = game.zombies.length - 1; j >= 0; j--) {
+        const z = game.zombies[j];
+        if (Math.abs(b.x - z.x) < 18 && b.y > 282 && b.y < 346) {
+          z.hp -= b.dmg;
+          game.bullets.splice(i, 1);
+          if (z.hp <= 0) {
+            game.zombies.splice(j, 1);
+            game.killsRun++;
+            game.coinsRun += mode.coinPerKill;
+            state.kills++;
+            state.coins += mode.coinPerKill;
+          }
+          break;
+        }
+      }
+    }
+
+    for (let j = game.zombies.length - 1; j >= 0; j--) {
+      const z = game.zombies[j];
+      if (now >= z.stunUntil) {
+        const dir = z.x < game.playerX ? 1 : -1;
+        z.x += dir * z.speed * 60 * dt;
+      }
+      if (Math.abs(z.x - game.playerX) < 22) {
+        if (now >= game.shieldUntil) game.hp -= 24 * dt;
+        if (game.hp <= 0) {
+          game.running = false;
+          toast(`Поражение! Собрано +${game.coinsRun} 🪙`);
+          saveState(false);
+          renderAll();
+          break;
+        }
+      }
+    }
+
+    if (game.running && game.timeLeft <= 0) {
+      game.running = false;
+      state.wins++;
+      state.stars += 5;
+      toast(`Рассвет наступил! Победа: +5 ⭐ и +${game.coinsRun} 🪙`);
+      saveState(false);
+      renderAll();
+    }
+  }
+
+  // Игрок (синяя куртка, чёрные джинсы, автомат)
+  const f = getFighter();
+  const px = game.playerX;
+  ctx.fillStyle = f.pants;
+  ctx.fillRect(px - 9, 323, 7, 22);
+  ctx.fillRect(px + 2, 323, 7, 22);
+  ctx.fillStyle = f.jacket;
+  ctx.fillRect(px - 11, 297, 22, 27);
+  ctx.fillStyle = "#fde68a";
+  ctx.beginPath();
+  ctx.arc(px, 287, 9, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(game.facing > 0 ? px + 4 : px - 26, 308, 22, 5);
+
+  if (now < game.shieldUntil) {
+    ctx.strokeStyle = "#f43f5e";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(px, 314, 30, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Пули
+  ctx.fillStyle = "#fde047";
+  game.bullets.forEach(b => ctx.fillRect(b.x - 4, b.y - 2, 8, 4));
+
+  // Зомби
+  game.zombies.forEach(z => {
+    ctx.fillStyle = "#166534";
+    ctx.fillRect(z.x - 10, 298, 20, 47);
+    ctx.fillStyle = "#4ade80";
+    ctx.beginPath();
+    ctx.arc(z.x, 288, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(z.x - 14, 272, 28, 4);
+    ctx.fillStyle = "#ef4444";
+    ctx.fillRect(z.x - 14, 272, 28 * Math.max(0, z.hp / z.maxHp), 4);
+  });
+
+  // Полоса HP
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(14, 14, 180, 14);
+  ctx.fillStyle = "#22c55e";
+  ctx.fillRect(14, 14, 180 * Math.max(0, game.hp / 100), 14);
+
+  requestAnimationFrame(loop);
+}
+
+function renderAll() {
+  const f = getFighter();
+  const w = getWeapon();
+  document.getElementById("hudCoins").textContent = `🪙 ${state.coins.toLocaleString("ru-RU")}`;
+  document.getElementById("hudStars").textContent = `⭐ ${state.stars}`;
+  document.getElementById("hudFighter").textContent = `🧍 ${f.name}`;
+  document.getElementById("hudWeapon").textContent = `🔫 ${w.name}`;
+
+  document.getElementById("profileAvatarBig").textContent = state.avatar;
+  document.getElementById("profileNameTitle").textContent = state.nickname;
+  document.getElementById("nicknameInput").value = state.nickname;
+
+  const picker = document.getElementById("avatarPicker");
+  picker.innerHTML = "";
+  AVATARS.forEach(av => {
+    const b = document.createElement("button");
+    b.className = "avatar-btn" + (state.avatar === av ? " selected" : "");
+    b.textContent = av;
+    b.onclick = () => {
+      state.avatar = av;
+      saveState(false);
+      renderAll();
+    };
+    picker.appendChild(b);
+  });
+
+  document.getElementById("profileStats").innerHTML = `
+    Побед до рассвета: <strong>${state.wins}</strong><br/>
+    Убито зомби: <strong>${state.kills}</strong><br/>
+    Звёзд в Пути славы: <strong>${state.stars}</strong><br/>
+    Открыто бойцов: <strong>${state.ownedFighters.length} / ${FIGHTERS.length}</strong><br/>
+    Открыто оружия: <strong>${state.ownedWeapons.length} / ${WEAPONS.length}</strong>
+  `;
+
+  const wGrid = document.getElementById("weaponsGrid");
+  wGrid.innerHTML = "";
+  WEAPONS.forEach(item => {
+    const owned = state.ownedWeapons.includes(item.id);
+    const active = state.equippedWeapon === item.id;
+    const card = document.createElement("div");
+    card.className = `card rarity-${item.rarity}`;
+    card.innerHTML = `
+      <span class="tag t-${item.rarity}">${RARITY_LABELS[item.rarity]}</span>
+      <h3 style="margin: 4px 0;">${item.name}</h3>
+      <div class="muted">Урон: ${item.damage} × ${item.pellets}</div>
+      <p><strong>${owned ? "В наличии" : item.price.toLocaleString("ru-RU") + " 🪙"}</strong></p>
+    `;
+    const btn = document.createElement("button");
+    if (active) {
+      btn.textContent = "Экипировано";
+      btn.disabled = true;
+    } else if (owned) {
+      btn.className = "ok";
+      btn.textContent = "Выбрать";
+      btn.onclick = () => { state.equippedWeapon = item.id; saveState(false); renderAll(); };
+    } else {
+      btn.className = "primary";
+      btn.textContent = "Купить";
+      btn.onclick = () => {
+        if (state.coins < item.price) return toast("Недостаточно монет");
+        state.coins -= item.price;
+        state.ownedWeapons.push(item.id);
+        state.equippedWeapon = item.id;
+        saveState(false);
+        renderAll();
+      };
+    }
+    card.appendChild(btn);
+    wGrid.appendChild(card);
+  });
+
+  const fGrid = document.getElementById("fightersGrid");
+  fGrid.innerHTML = "";
+  FIGHTERS.forEach(item => {
+    const owned = state.ownedFighters.includes(item.id);
+    const active = state.equippedFighter === item.id;
+    const card = document.createElement("div");
+    card.className = `card rarity-${item.rarity}`;
+    card.innerHTML = `
+      <span class="tag t-${item.rarity}">${RARITY_LABELS[item.rarity]}</span>
+      <h3 style="margin: 4px 0;">${item.name}</h3>
+      <div class="muted">${item.abilityName ? "Способность: <strong>" + item.abilityName + "</strong>. " : ""}${item.abilityDesc}</div>
+      <p><strong>${owned ? "Открыт" : item.price.toLocaleString("ru-RU") + " 🪙"}</strong></p>
+    `;
+    const btn = document.createElement("button");
+    if (active) {
+      btn.textContent = "Выбран";
+      btn.disabled = true;
+    } else if (owned) {
+      btn.className = "ok";
+      btn.textContent = "Выбрать";
+      btn.onclick = () => { state.equippedFighter = item.id; saveState(false); renderAll(); };
+    } else {
+      btn.className = "primary";
+      btn.textContent = "Купить";
+      btn.onclick = () => {
+        if (state.coins < item.price) return toast("Недостаточно монет");
+        state.coins -= item.price;
+        state.ownedFighters.push(item.id);
+        state.equippedFighter = item.id;
+        saveState(false);
+        renderAll();
+      };
+    }
+    card.appendChild(btn);
+    fGrid.appendChild(card);
+  });
+
+  const maxStars = GLORY_TRACK[GLORY_TRACK.length - 1].stars;
+  document.getElementById("gloryBar").style.width = `${Math.min(100, (state.stars / maxStars) * 100)}%`;
+  document.getElementById("glorySummary").textContent = `Прогресс: ${state.stars} / ${maxStars} ⭐`;
+
+  const gGrid = document.getElementById("gloryGrid");
+  gGrid.innerHTML = "";
+  GLORY_TRACK.forEach(step => {
+    const claimed = state.claimedGlory.includes(step.stars);
+    const ready = state.stars >= step.stars && !claimed;
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <span class="tag t-legendary">${step.stars} ⭐</span>
+      <h3 style="margin: 4px 0;">${step.label}</h3>
+    `;
+    const btn = document.createElement("button");
+    if (claimed) {
+      btn.textContent = "Получено";
+      btn.disabled = true;
+    } else if (ready) {
+      btn.className = "gold";
+      btn.textContent = "Забрать награду";
+      btn.onclick = () => {
+        state.claimedGlory.push(step.stars);
+        if (step.reward.type === "coins") state.coins += step.reward.amount;
+        if (step.reward.type === "fighter" && !state.ownedFighters.includes(step.reward.id)) {
+          state.ownedFighters.push(step.reward.id);
+        }
+        if (step.reward.type === "weapon" && !state.ownedWeapons.includes(step.reward.id)) {
+          state.ownedWeapons.push(step.reward.id);
+        }
+        saveState(false);
+        renderAll();
+      };
+    } else {
+      btn.textContent = `Нужно ${step.stars} ⭐`;
+      btn.disabled = true;
+    }
+    card.appendChild(btn);
+    gGrid.appendChild(card);
+  });
+}
+
+// При входе всегда открывается экран «Профиль», а вход в бой — через кнопку «Играть»
+switchScreen("profile");
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
