@@ -74,3 +74,9 @@
 @media(max-width:600px){.store-grid{grid-template-columns:1fr}.fullscreen-btn span{display:none}.fullscreen-btn{padding:8px 10px}.top-stats{gap:8px}.pager{right:12px;top:82px}.store-balance{padding:14px}.supply-card{min-height:225px}}
 
 @media(max-width:480px){.device-chip{font-size:7px;letter-spacing:0;padding:5px 5px}.top-stats{gap:6px}.fullscreen-btn{padding:7px 8px}}
+
+/* District landmark signage and sound toggle */
+.sound-toggle{border:1px solid #59634b;background:#202820;color:#d8f36a;padding:7px 10px;font:800 9px 'Space Grotesk';letter-spacing:.7px;white-space:nowrap}
+.sound-toggle[aria-pressed="true"]{background:#34402b;border-color:#d8f36a}
+.sound-toggle:focus-visible{outline:2px solid #d8f36a;outline-offset:3px}
+@media(max-width:600px){.sound-toggle{font-size:8px;padding:6px 7px}}
