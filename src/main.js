@@ -239,7 +239,7 @@ function makeCharacter(color,scale=1,variant='klimov'){
  return root;
 }
 function startGame(){
- const oldResults=$('#result-actions');if(oldResults)oldResults.remove();$('#overlay-action').hidden=false;
+ const oldResults=$('#result-actions');if(oldResults){oldResults.replaceChildren();oldResults.hidden=true;}$('#overlay-action').hidden=false;
  const host=$('#game-root');host.innerHTML='';
  const scene=new THREE.Scene();scene.background=new THREE.Color(0x10090a);scene.fog=new THREE.FogExp2(0x16090a,.027);
  const camera=new THREE.PerspectiveCamera(45,1,.1,100);camera.position.set(0,18,16.5);
@@ -539,9 +539,9 @@ function darken(material){return material;}
   }else toast('Бой окончен. Убийств: '+kills);
   state.kills+=kills;save();renderHeader();renderMissions();renderCampaign();
   overlay(title,desc,win?'MISSION COMPLETE':'MISSION FAILED','Ещё раз');
-  const card=$('#game-overlay .overlay-card');const previous=$('#result-actions');if(previous)previous.remove();
+  const card=$('#game-overlay .overlay-card');
   $('#overlay-action').hidden=true;
-  const actions=document.createElement('div');actions.id='result-actions';actions.className='result-actions';
+  const actions=$('#result-actions');actions.replaceChildren();actions.hidden=false;
   const addAction=(label,kind,disabled=false)=>{const button=document.createElement('button');button.type='button';button.className='btn '+(kind==='primary'?'btn-primary':'btn-quiet');button.textContent=label;button.disabled=disabled;actions.appendChild(button);return button;};
   const retry=addAction('Ещё раз','primary');
   retry.addEventListener('click',()=>{if(game){game.cleanup();game=null;}startGame();$('#overlay-action').click();});
