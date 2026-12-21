@@ -548,3 +548,14 @@ button:focus-visible,input:focus-visible{outline:2px solid #f06a62;outline-offse
 .boss-health-track{height:9px;background:#451316;border:1px solid #8b302f;overflow:hidden}
 .boss-health-track i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#7d1018,#e33c43,#ff7664);box-shadow:0 0 12px #f33a45;transition:width .12s linear}
 @media(max-width:600px){.boss-hud{top:48px;width:calc(100% - 20px);padding:7px 9px}.boss-hud-head{font-size:9px}}
+
+/* Native fullscreen gameplay */
+#view-game:fullscreen{box-sizing:border-box;width:100%;height:100%;padding:12px 18px 8px;background:#090606;display:flex;flex-direction:column;overflow:hidden}
+#view-game:fullscreen .game-toolbar{flex:0 0 auto;padding:5px 0 10px}
+#view-game:fullscreen .game-frame{height:auto;min-height:0;flex:1 1 auto;width:100%;border-width:1px}
+#view-game:fullscreen .game-bottom{flex:0 0 auto;padding:7px 0}
+#view-game:fullscreen #game-root{position:absolute}
+#view-game:fullscreen .fullscreen-toggle{white-space:nowrap}
+.fullscreen-toggle{align-self:center;white-space:nowrap;padding:9px 12px}
+@media(max-width:900px){#view-game:fullscreen{padding:8px}#view-game:fullscreen .game-toolbar{gap:7px}#view-game:fullscreen .game-frame{min-height:0}}
+@media(max-width:600px){#view-game:fullscreen{padding:5px}#view-game:fullscreen .game-toolbar{padding:3px 0 6px}#view-game:fullscreen .game-hud{grid-template-columns:repeat(2,minmax(0,1fr))}#view-game:fullscreen .hud-stat{padding:5px 7px}#view-game:fullscreen .hud-timer{top:7px;right:8px}#view-game:fullscreen .game-bottom{font-size:10px}}
