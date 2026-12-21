@@ -63,6 +63,7 @@ document.addEventListener('click',e=>{
  const crate=e.target.closest('[data-open-crate]');if(crate)openSupplyCrate();
  const combatWeapon=e.target.closest('[data-combat-weapon]');if(combatWeapon&&game&&game.selectWeapon)game.selectWeapon(combatWeapon.dataset.combatWeapon);
  const map=e.target.closest('[data-map]');if(map&&mapDefinitions.some(m=>m.id===map.dataset.map)){state.map=map.dataset.map;if(game){game.cleanup();game=null;}save();renderMaps();toast('Локация: '+mapDefinitions.find(m=>m.id===state.map).name+' — готова к бою');}
+ const campaign=e.target.closest('[data-campaign-level]');if(campaign){const level=campaignLevels[Number(campaign.dataset.campaignLevel)-1];if(level&&level.level<=state.campaignCompleted+1){state.campaignLevel=level.level;state.gameMode='campaign';save();showView('game');if($('#game-overlay'))$('#overlay-action').click();}}
  const mode=e.target.closest('[data-difficulty]');if(mode&&difficultyModes[mode.dataset.difficulty]){state.difficulty=mode.dataset.difficulty;save();renderDifficulty();toast('Сложность: '+difficultySettings().label);}
  const claim=e.target.closest('[data-claim-mission]');if(claim){const m=missions.find(x=>x.id===claim.dataset.claimMission);if(m&&!state.claimedMissions.includes(m.id)&&m.progress()>=m.target){state.claimedMissions.push(m.id);state.coins+=m.reward;save();renderMissions();toast('Задание выполнено: +'+m.reward+' монет.');}}
 });
@@ -87,7 +88,7 @@ $('#cheat-input').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const
  else if(code){toast('НЕИЗВЕСТНЫЙ ЧИТ-КОД');}});
 $('#reset-save').addEventListener('click',()=>{if(confirm('Удалить весь локальный прогресс?')){localStorage.removeItem(STORAGE);state={...defaults};save();renderCatalog();toast('Сохранение сброшено.');}});
 $('#leave-game').addEventListener('click',()=>{if(game){if(!finished)endGame('Вы покинули территорию.','Раунд завершён',false);game.cleanup();game=null;}showView('home');});
-renderHeader();renderCatalog();renderMissions();renderDifficulty();renderMaps();
+renderHeader();renderCatalog();renderMissions();renderDifficulty();renderMaps();renderCampaign();
 
 function normalizeAccountState(source){
  const next={...defaults,...(source&&typeof source==='object'?source:{})};
@@ -97,7 +98,7 @@ function normalizeAccountState(source){
  if(!next.ownedWeapons.includes(next.weapon))next.weapon=next.ownedWeapons[0]||'ak';if(!next.ownedFighters.includes(next.fighter))next.fighter=next.ownedFighters[0]||'klimov';return next;
 }
 function ensureAccountSwitch(){let badge=document.getElementById('account-switch');if(!badge){badge=document.createElement('button');badge.id='account-switch';badge.className='account-switch';badge.type='button';document.querySelector('.top-stats').appendChild(badge);}badge.textContent=activeAccount?'СМЕНИТЬ АККАУНТ':'ВЫБРАТЬ АККАУНТ';badge.onclick=()=>{save();activeAccount=null;showAccountGate();};}
-function activateSession(username,profile,accountId=null){activeAccount=accountId;state=normalizeAccountState(profile);save();renderCatalog();renderMissions();renderDifficulty();renderMaps();const gate=document.getElementById('account-gate');if(gate)gate.style.display='none';const name=$('#active-account-name');if(name)name.textContent=username;ensureAccountSwitch();toast(accountId?'Добро пожаловать, '+username+'!':'Ты играешь без аккаунта.');}
+function activateSession(username,profile,accountId=null){activeAccount=accountId;state=normalizeAccountState(profile);save();renderCatalog();renderMissions();renderDifficulty();renderMaps();renderCampaign();const gate=document.getElementById('account-gate');if(gate)gate.style.display='none';const name=$('#active-account-name');if(name)name.textContent=username;ensureAccountSwitch();toast(accountId?'Добро пожаловать, '+username+'!':'Ты играешь без аккаунта.');}
 function showGuestWarning(){
  let notice=document.getElementById('guest-warning');if(!notice){notice=document.createElement('div');notice.id='guest-warning';notice.className='guest-warning';notice.innerHTML=`
  <section class="guest-warning-card"><div class="guest-warning-tag">ГОСТЕВОЙ РЕЖИМ</div><h2>Ты играешь без аккаунта</h2>
