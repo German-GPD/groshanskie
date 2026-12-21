@@ -16,7 +16,7 @@ for (const id of ['start-game', 'start-boss', 'game-mode', 'game-root', 'overlay
   assert.ok(idSet.has(id), 'Missing required game control: #' + id);
 }
 
-assert.match(source, /state\.gameMode=state\.gameMode==='boss'\?'boss':'survival'/, 'Game mode must be validated on load');
+assert.match(source, /state\.gameMode=\['boss','campaign'\]\.includes\(state\.gameMode\)\?state\.gameMode:'survival'/, 'Game mode must be validated on load, including campaign');
 assert.match(source, /time=isBossMode\?120:59/, 'Boss and campaign boss modes must use their own timed round');
 assert.match(source, /kind=forcedKind\|\|\(isBossMode&&!bossSpawned\?'boss'/, 'Boss mode must spawn a boss unless admin forces another zombie type');
 assert.match(source, /if\(isBoss\)\{endGame\('Главарь повержен!'/, 'Defeating the boss must finish the round');
