@@ -44,3 +44,149 @@
 .difficulty-chip{display:inline-block;margin-left:10px;padding:5px 8px;border:1px solid #59634a;color:var(--accent);font:700 9px 'Space Grotesk';letter-spacing:1px;vertical-align:middle}
 .crate-layout{max-width:900px}.crate-feature{display:grid;grid-template-columns:minmax(180px,.8fr) 1.2fr;background:var(--panel);border:1px solid var(--line);min-height:290px}.crate-visual{margin:22px;background:#202a2d;border:1px solid #4b5a50;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}.crate-visual:before,.crate-visual:after{content:'';position:absolute;width:150%;height:1px;background:#84936d;transform:rotate(-35deg)}.crate-visual:after{transform:rotate(35deg)}.crate-visual span{font:800 88px 'Space Grotesk';color:var(--accent);z-index:1}.crate-visual i{font:700 9px 'Space Grotesk';letter-spacing:3px;color:#aab6a0;z-index:1;font-style:normal}.crate-copy{padding:28px 30px}.crate-copy h2{font:700 27px 'Space Grotesk';margin:0 0 10px}.crate-copy p,.crate-note{color:var(--muted);font-size:12px;line-height:1.7}.crate-odds{display:flex;gap:22px;margin:22px 0;color:var(--accent);font:700 17px 'Space Grotesk'}.crate-odds span{display:flex;flex-direction:column;gap:4px}.crate-odds b{font:600 10px Manrope;color:var(--muted)}.crate-note{margin-top:14px}.mission-grid,.difficulty-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.mission-card,.difficulty-card{background:var(--panel);border:1px solid var(--line);padding:22px;min-height:200px;display:flex;flex-direction:column}.mission-top{display:flex;justify-content:space-between;align-items:center}.mission-kicker,.difficulty-tag{font:700 9px 'Space Grotesk';letter-spacing:1.5px;color:var(--muted)}.mission-reward{color:var(--accent);font:700 12px 'Space Grotesk'}.mission-card h3,.difficulty-card h3{font:700 21px 'Space Grotesk';margin:22px 0 6px}.mission-card p,.difficulty-card p{color:var(--muted);font-size:12px;line-height:1.6;margin:0 0 18px}.mission-progress{height:5px;background:#303944;margin-top:auto}.mission-progress i{display:block;height:100%;background:var(--accent)}.mission-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:12px;color:var(--muted);font:700 10px 'Space Grotesk'}.small-btn:disabled{opacity:.42;cursor:not-allowed}.difficulty-card.selected{border-color:#879b52;background:#1b231d}.difficulty-card .difficulty-tag{color:var(--accent)}.difficulty-stats{display:grid;gap:7px;margin:0 0 18px;color:var(--muted);font-size:11px}.difficulty-stats span{display:flex;justify-content:space-between}.difficulty-stats b{color:var(--text);font-family:'Space Grotesk'}.difficulty-card .small-btn{margin-top:auto;align-self:flex-start}
 @media(max-width:650px){.crate-feature{grid-template-columns:1fr}.crate-visual{min-height:160px}.crate-copy{padding:22px}.crate-odds{gap:16px}.difficulty-chip{margin:8px 0 0;}}
+
+
+
+/* GROSHANSKIE / infected-world visual overhaul */
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Roboto+Condensed:wght@400;500;600;700;800&display=swap');
+:root{
+  color-scheme:dark;
+  --bg:#100f0e;--panel:#1b1916;--panel2:#26221d;--line:#514438;
+  --text:#e9e1d4;--muted:#a09584;--accent:#d45a3d;--red:#e15b45;
+  --rust:#8b3c2b;--warning:#d6a24b;--blood:#6f211d;
+}
+html,body{background:#100f0e}
+body{
+  font-family:'Roboto Condensed',Arial,sans-serif;
+  background:
+    radial-gradient(ellipse at 50% -18%,#59332655 0,transparent 48%),
+    radial-gradient(ellipse at 5% 45%,#3a302322 0,transparent 36%),
+    repeating-linear-gradient(0deg,#ffffff03 0 1px,transparent 1px 4px),
+    #100f0e;
+  color:var(--text);position:relative;
+}
+body:before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:20;opacity:.13;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E");
+  mix-blend-mode:screen
+}
+.app-shell{max-width:1500px;padding:0 38px;position:relative}
+.topbar{height:88px;border-bottom:1px solid #634536;background:linear-gradient(90deg,#211b17,#151311 55%,#211914);padding:0 18px;position:relative}
+.topbar:after{content:"";position:absolute;bottom:-2px;left:0;width:100%;height:3px;background:linear-gradient(90deg,#9a422e 0 17%,transparent 17% 83%,#9a422e 83%)}
+.brand{font:700 16px Oswald,sans-serif;letter-spacing:2.5px}
+.brand-mark{width:43px;height:43px;background:#a74430;color:#f0d7bd;border:2px solid #d27b50;box-shadow:inset 0 0 0 3px #57291f;font:700 26px Oswald}
+.brand small{font:700 10px 'Roboto Condensed';letter-spacing:2.5px;color:#c08a68}
+.top-stats{font:700 14px Oswald;letter-spacing:1px}
+.top-stats span{color:#d6a24b}
+.player-chip{background:#30251e;border:1px solid #604333;padding:7px 11px}
+.main-nav{gap:5px;padding:16px 0 22px;border-bottom:1px solid #392e25;margin-bottom:24px}
+.nav-btn{
+  position:relative;background:#211c18;border:1px solid #49382c;color:#b8a895;
+  padding:11px 17px;font:700 13px Oswald;letter-spacing:1.1px;text-transform:uppercase;
+  clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%);
+}
+.nav-btn.active,.nav-btn:hover{color:#f3e5d1;border-color:#a34b35;background:linear-gradient(180deg,#633325,#3b211b);box-shadow:inset 0 -3px #c45a3d}
+.eyebrow{font:700 11px Oswald;letter-spacing:3px;color:#d4774c;text-shadow:0 1px #000}
+.hero-panel{
+  min-height:470px;border:1px solid #6c4735;
+  background:linear-gradient(110deg,#211a16 0%,#2c201a 48%,#171411 100%);
+  box-shadow:0 16px 40px #0008,inset 0 0 50px #0005;position:relative
+}
+.hero-panel:before{content:"";position:absolute;inset:8px;border:1px solid #b17a4a33;pointer-events:none;z-index:2}
+.hero-copy{padding:55px 58px}
+.hero-copy h1,.page-heading h1{
+  font:700 clamp(46px,6vw,82px)/.93 Oswald,sans-serif;letter-spacing:-1.5px;
+  text-transform:uppercase;text-shadow:3px 4px 0 #000,0 0 24px #a7432a33
+}
+.hero-copy h1 span{color:#d16a48;text-shadow:3px 4px #351812}
+.hero-desc{color:#c0b09d;font-size:16px;line-height:1.65;max-width:450px}
+.hero-art{
+  background:
+    linear-gradient(90deg,#1d1714aa,transparent 30%),
+    radial-gradient(ellipse at 55% 70%,#81432e 0,#45291f 25%,#201a17 65%,#131210 100%);
+  border-left:1px solid #654331;
+}
+.hero-art:before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(0deg,#0b0908a8,transparent 55%),repeating-linear-gradient(90deg,transparent 0 47px,#d8b48a0b 48px 49px);
+}
+.art-grid{opacity:.42;background-image:linear-gradient(#c5a17b20 1px,transparent 1px),linear-gradient(90deg,#c5a17b20 1px,transparent 1px);background-size:27px 27px}
+.art-sun{width:260px;height:260px;border-radius:4px;background:radial-gradient(circle,#d67a45 0,#8e3927 44%,#4c211b 68%,transparent 70%);opacity:.72;filter:blur(2px);box-shadow:0 0 90px #c64b2c55;transform:translate(-50%,-50%) rotate(45deg)}
+.art-label{font:700 12px/1.8 Oswald;color:#d6b38d;letter-spacing:3px;background:#17110ec9;padding:9px 13px;border:1px solid #78503a}
+.art-cross{font:700 190px Oswald;color:#1b100d;text-shadow:5px 7px 0 #080706,0 0 25px #d66b3c44}
+.btn{font:700 14px Oswald;letter-spacing:1.3px;text-transform:uppercase;border:1px solid #77503a;padding:14px 21px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.btn-primary{background:linear-gradient(180deg,#d36b48,#963d2b);border-color:#e08a5d;color:#fff0df;box-shadow:inset 0 1px #f4b28a,0 4px 0 #4d2119}
+.btn-primary:hover{background:linear-gradient(180deg,#e17b54,#a64831)}
+.btn-quiet{background:#29211b;color:#e4d3bf;border-color:#6a4b36}
+.section-head{margin:43px 0 18px;border-left:4px solid #a34a34;padding-left:14px}
+.section-head h2,.game-toolbar h2{font:600 29px Oswald;text-transform:uppercase;letter-spacing:.5px}
+.feature-grid{gap:14px}
+.feature-card,.catalog-card,.record-card,.profile-panel,.mission-card,.difficulty-card{
+  background:linear-gradient(145deg,#28221c,#191613 70%);border:1px solid #554131;
+  box-shadow:inset 0 1px #ffffff08,0 7px 18px #0004;position:relative
+}
+.feature-card:after,.catalog-card:after,.mission-card:after,.difficulty-card:after{
+  content:"";position:absolute;top:0;right:0;width:24px;height:3px;background:#a94a32
+}
+.feature-card{min-height:125px;padding:21px}
+.feature-icon{background:#392820;color:#d57b4e;border:1px solid #76503a}
+.feature-card h3{font:600 17px Oswald;text-transform:uppercase;letter-spacing:.5px}
+.feature-card p{font-size:13px;color:#b5a48f}
+.text-btn{color:#e18a5e;font:700 13px Oswald;letter-spacing:.8px;text-transform:uppercase}
+.page-heading{padding:42px 0 30px;border-bottom:1px solid #49362a;margin-bottom:23px;position:relative}
+.page-heading:after{content:"";display:block;width:120px;height:4px;background:#a94a32;margin-top:22px}
+.page-heading h1{font-size:62px}
+.page-heading>p:last-child{color:#b6a48e;font-size:15px}
+.catalog-grid{gap:16px}
+.catalog-card{padding:24px;min-height:220px}
+.catalog-card .item-mark{color:#d46b48;font:700 34px Oswald}
+.catalog-card h3{font:600 23px Oswald;text-transform:uppercase}
+.catalog-card p{font-size:13px;color:#b4a28d}
+.price,.difficulty-tag,.mission-reward{color:#e3a65b}
+.small-btn{background:linear-gradient(#493126,#2c201a);border:1px solid #805039;color:#f0dfc9;font:700 12px Oswald;letter-spacing:.8px;text-transform:uppercase}
+.small-btn.equipped{background:#4b3023;color:#f1b56c;border-color:#b26a42}
+.game-toolbar{padding:13px 0 19px}
+.game-toolbar h2{font-size:30px}
+.game-frame{border:2px solid #76503a;box-shadow:0 0 0 5px #1c1713,0 15px 40px #0009;background:#0d0b09}
+.game-overlay{background:linear-gradient(#0c0909bb,#100b09dd);backdrop-filter:blur(2px)}
+.overlay-card{background:linear-gradient(145deg,#30221b,#171310);border:1px solid #986044;box-shadow:0 14px 45px #000b,inset 0 0 0 5px #ffffff08;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}
+.overlay-card h2{font:700 36px Oswald;text-transform:uppercase}
+.overlay-card p:not(.eyebrow){color:#c4b29e;font-size:14px}
+.game-hint{background:#100c0ad9;padding:8px 11px;border:1px solid #5b3b2b}
+.game-hint span{color:#e8a05d;border-color:#8b5638}
+.game-bottom{color:#c0a88d;font:700 12px Oswald;letter-spacing:1.3px}
+.record-card{padding:25px}
+.record-card span{color:#b99b7d;font:700 12px Oswald}
+.record-card strong{font:700 48px Oswald;color:#e5a05c;text-shadow:2px 3px #000}
+.profile-panel h2{font:600 27px Oswald;text-transform:uppercase}
+.name-field{font:600 13px Oswald;text-transform:uppercase}
+.name-field input{background:#120f0d;border:1px solid #6a4934;color:#f0e1ce}
+footer{border-color:#513a2b;color:#947e68;font:700 11px Oswald;letter-spacing:1.5px}
+.toast{background:#35231b;border:1px solid #b65b3b;color:#ffd2a2;font:700 14px Oswald;box-shadow:0 8px 25px #0009}
+.difficulty-chip{border-color:#99543a;color:#e4a15f;font:700 11px Oswald}
+.crate-feature{background:linear-gradient(120deg,#292019,#171310);border-color:#76503a;box-shadow:0 12px 30px #0007}
+.crate-visual{background:linear-gradient(145deg,#453125,#211914);border:2px solid #8a5a3b;box-shadow:inset 0 0 35px #0008}
+.crate-visual span{font:800 100px Oswald;color:#d06b45;text-shadow:4px 5px #381b15}
+.crate-visual i{font:700 11px Oswald;letter-spacing:4px;color:#d8b38a}
+.crate-copy h2{font:700 34px Oswald;text-transform:uppercase}
+.crate-copy p,.crate-note{font-size:14px;color:#b9a58f}
+.crate-odds{font:700 21px Oswald;color:#e4a25d}
+.crate-odds b{font:700 12px 'Roboto Condensed';color:#bba58c;text-transform:uppercase}
+.mission-card h3,.difficulty-card h3{font:700 25px Oswald;text-transform:uppercase}
+.mission-card p,.difficulty-card p{font-size:14px;color:#b8a48e}
+.mission-progress{background:#45352a;height:7px}
+.mission-progress i{background:linear-gradient(90deg,#873a2b,#e08a53)}
+.difficulty-card.selected{border-color:#d17a4b;background:linear-gradient(145deg,#3b281d,#211712);box-shadow:inset 0 0 0 1px #b15a38,0 10px 24px #0006}
+.difficulty-card .difficulty-tag{color:#e5a35f}
+.hud-timer{color:#e5a15e;font:700 27px Oswald}
+.hud-health{background:#4b2824;border:1px solid #774137}
+.hud-health i{background:linear-gradient(90deg,#8c2e28,#e66b4c)}
+@media(max-width:800px){
+ .app-shell{padding:0 18px}.hero-copy{padding:39px 28px}.hero-art{border-left:0;border-top:1px solid #654331}
+ .hero-copy h1{font-size:clamp(43px,8vw,65px)}.page-heading h1{font-size:52px}
+}
+@media(max-width:480px){
+ .app-shell{padding:0 12px}.topbar{padding:0 4px}.brand{font-size:13px;letter-spacing:1px}.brand-mark{width:36px;height:36px}
+ .nav-btn{font-size:12px;padding:10px 13px}.hero-copy h1{font-size:42px}.hero-copy{padding:30px 19px}
+ .page-heading h1{font-size:45px}.section-head h2{font-size:25px}.crate-odds{gap:12px;font-size:18px}
+}
