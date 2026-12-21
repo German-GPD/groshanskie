@@ -23,7 +23,7 @@ assert.match(source, /if\(isBoss\)\{endGame\('Главарь повержен!'/
 assert.match(source, /if\(isBossMode\)endGame\('Время вышло\.'/, 'Boss mode timeout must be a loss');
 assert.match(source, /boss-health-fill/, 'Boss mode must update its health bar');
 assert.ok(idSet.has('boss-hud'), 'Boss mode must expose a dedicated health HUD');
-assert.match(source, /function hasSpecialAbility\(\)\{return selected\.id==='smolyakov'\|\|selected\.id==='timofey';\}/, 'Only legendary and secret fighters may use special abilities');
+assert.match(source, /function hasSpecialAbility\(\)\{return selected\.id==='smolyakov'\|\|selected\.id==='timofey'\|\|selected\.id==='german';\}/, 'Only legendary and secret fighters may use special abilities');
 assert.match(source, /if\(selected\.id==='timofey'\)\{if\(now-lastShot<850\)/, 'Timofey must have a melee attack instead of firearm shooting');
 assert.match(source, /state\.pathProgress\+\+;/, 'Each victory must advance Path of Glory');
 assert.match(source, /pathReward=750/, 'Path of Glory milestone must grant its reward');
@@ -49,3 +49,6 @@ assert.match(source, /code==='56Ю'/, '56Ю cheat must unlock German');
 assert.match(source, /style:'german'/, 'German must have a unique eagle character model');
 assert.match(source, /selected.id==='german'/, 'German must have a dedicated eagle ability');
 assert.match(source, /function hasSpecialAbility\(\)\{return selected\.id==='smolyakov'\|\|selected\.id==='timofey'\|\|selected\.id==='german';\}/, 'German must be eligible for a special ability');
+
+assert.ok(source.indexOf('const weaponParts=[],minigunParts=[];') < source.indexOf('weaponParts.push(part(root,new THREE.BoxGeometry(.13,.13,.46)'), 'Weapon model arrays must be initialized before use');
+assert.match(source, /const arms=\[\],legs=\[\],wings=\[\]/, 'Character rig must initialize the eagle wing collection');
