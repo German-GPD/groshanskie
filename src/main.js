@@ -177,10 +177,15 @@ function startGame(){
  add(new THREE.BoxGeometry(.34*scale,.11*scale,.16*scale),torn,0,1.48*scale,-.22*scale);
  for(const x of [-.105,.105]){const eye=add(new THREE.SphereGeometry(.045*scale,8,6),new THREE.MeshBasicMaterial({color:0xd9e8a0}),x,1.66*scale,-.26*scale);eye.userData.glow=true;}
  add(new THREE.BoxGeometry(.25*scale,.07*scale,.08*scale),darken(torn),0,1.37*scale,-.2*scale);
+ const legs=[],arms=[];
  for(const x of [-.43,.43]){
-   add(new THREE.CapsuleGeometry(.12*scale,.52*scale,3,7),flesh,x,.99*scale,0,0,0,x*.8);
-   add(new THREE.SphereGeometry(.12*scale,8,6),torn,x*1.15,.69*scale,-.03);
-   add(new THREE.BoxGeometry(.2*scale,.58*scale,.2*scale),rotten,x*.22,.31*scale,0);
+   const arm=new THREE.Group();arm.position.set(x*scale,1.34*scale,0);z.add(arm);
+   const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.12*scale,.52*scale,4,8),flesh);upper.position.y=-.25*scale;upper.rotation.z=x*.35;upper.castShadow=true;arm.add(upper);
+   const hand=new THREE.Mesh(new THREE.SphereGeometry(.12*scale,10,8),torn);hand.position.set(x*.12*scale,-.55*scale,-.04*scale);hand.castShadow=true;arm.add(hand);arms.push(arm);
+   const leg=new THREE.Group();leg.position.set(x*.22*scale,.48*scale,0);z.add(leg);
+   const thigh=new THREE.Mesh(new THREE.BoxGeometry(.2*scale,.38*scale,.2*scale),rotten);thigh.position.y=-.12*scale;thigh.castShadow=true;leg.add(thigh);
+   const shin=new THREE.Mesh(new THREE.BoxGeometry(.18*scale,.28*scale,.19*scale),flesh);shin.position.set(0,-.39*scale,-.015*scale);shin.castShadow=true;leg.add(shin);
+   const foot=new THREE.Mesh(new THREE.BoxGeometry(.22*scale,.12*scale,.32*scale),torn);foot.position.set(0,-.55*scale,-.08*scale);foot.castShadow=true;leg.add(foot);legs.push(leg);
  }
  // Ragged shirt panels and exposed ribs.
  add(new THREE.BoxGeometry(.42*scale,.52*scale,.035),torn,.12*scale,1.0*scale,-.245*scale,.12,0,.12);
