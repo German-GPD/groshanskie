@@ -39,7 +39,7 @@ state.ownedFighters=Array.isArray(state.ownedFighters)?state.ownedFighters:['kli
 if(!difficultyModes[state.difficulty])state.difficulty='normal';
 state.freeCrates=Math.max(0,Math.floor(Number(state.freeCrates)||0));
 state.pathProgress=Math.max(0,Math.min(4,Math.floor(Number(state.pathProgress)||0)));
-const save=()=>{try{const snapshot=JSON.stringify(state);localStorage.setItem(activeAccount?'groshanskie_account_save_'+activeAccount:STORAGE,snapshot);localStorage.setItem(STORAGE,snapshot);}catch(error){console.warn('Не удалось сохранить прогресс:',error);}renderHeader();};
+const save=()=>{try{const snapshot=JSON.stringify(state);localStorage.setItem(activeAccount?'groshanskie_account_save_'+activeAccount:STORAGE,snapshot);}catch(error){console.warn('Не удалось сохранить прогресс:',error);}renderHeader();};
 const weapon=()=>weapons.find(x=>x.id===state.weapon)||weapons[0];
 const fighter=()=>fighters.find(x=>x.id===state.fighter)||fighters[0];
 function toast(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2300);}
