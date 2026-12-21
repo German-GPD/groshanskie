@@ -239,6 +239,7 @@ function makeCharacter(color,scale=1,variant='klimov'){
  return root;
 }
 function startGame(){
+ const oldResults=$('#result-actions');if(oldResults)oldResults.remove();$('#overlay-action').hidden=false;
  const host=$('#game-root');host.innerHTML='';
  const scene=new THREE.Scene();scene.background=new THREE.Color(0x10090a);scene.fog=new THREE.FogExp2(0x16090a,.027);
  const camera=new THREE.PerspectiveCamera(45,1,.1,100);camera.position.set(0,18,16.5);
@@ -519,7 +520,40 @@ function darken(material){return material;}
  function disposeObject(root){root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){for(const m of(Array.isArray(o.material)?o.material:[o.material])){if(m.map)m.map.dispose();m.dispose();}}});}
  function overlay(title,desc,eyebrow,button){$('#overlay-title').textContent=title;$('#overlay-text').textContent=desc;$('#overlay-eyebrow').textContent=eyebrow;$('#overlay-action').textContent=button;$('#game-overlay').classList.remove('hidden');}
  function setPaused(next){if(!running||finished)return;paused=Boolean(next);if(paused){mouseDown=false;touchFire=false;stickVector={x:0,y:0};overlay('Пауза','Передохни. Нажми продолжить, когда будешь готов.','PAUSED','Продолжить');}else{$('#game-overlay').classList.add('hidden');last=performance.now();}}
- function endGame(title,desc,win){if(finished)return;finished=true;running=false;mouseDown=false;if(win){state.wins++;state.stars+=5;const reward=Math.round((10+kills*2)*mode.reward);state.coins+=reward;state.pathProgress++;let pathReward=0;if(state.pathProgress>=5){state.pathProgress=0;pathReward=750;state.coins+=pathReward;}let campaignReward=0;if(campaignStage){campaignReward=campaignStage.reward;state.coins+=campaignReward;state.campaignCompleted=Math.max(state.campaignCompleted,campaignStage.level);if(campaignStage.miniBoss)state.freeCrates++;if(campaignStage.boss){campaignReward+=1500;state.coins+=1500;}if(campaignStage.boss?.id==='kohova')showSummerTransition();}toast('Победа! +5 звёзд, '+reward+' монет'+(campaignReward?' · Кампания +'+campaignReward:'')+(pathReward?' · Путь славы +'+pathReward:'')+'.');}else{toast('Бой окончен. Убийств: '+kills);}state.kills+=kills;save();renderHeader();renderMissions();renderCampaign();overlay(title,desc,win?'MISSION COMPLETE':'MISSION FAILED','Ещё раз');}
+ function endGame(title,desc,win){
+  if(finished)return;
+  finished=true;running=false;mouseDown=false;touchFire=false;releaseInputs();
+  if(win){
+    state.wins++;state.stars+=5;
+    const reward=Math.round((10+kills*2)*mode.reward);state.coins+=reward;state.pathProgress++;
+    let pathReward=0;if(state.pathProgress>=5){state.pathProgress=0;pathReward=750;state.coins+=pathReward;}
+    let campaignReward=0;
+    if(campaignStage){
+      campaignReward=campaignStage.reward;state.coins+=campaignReward;
+      state.campaignCompleted=Math.max(state.campaignCompleted,campaignStage.level);
+      if(campaignStage.miniBoss)state.freeCrates++;
+      if(campaignStage.boss){campaignReward+=1500;state.coins+=1500;}
+      if(campaignStage.boss?.id==='kohova')showSummerTransition();
+    }
+    toast('Победа! +5 звёзд, '+reward+' монет'+(campaignReward?' · Кампания +'+campaignReward:'')+(pathReward?' · Путь славы +'+pathReward:'')+'.');
+  }else toast('Бой окончен. Убийств: '+kills);
+  state.kills+=kills;save();renderHeader();renderMissions();renderCampaign();
+  overlay(title,desc,win?'MISSION COMPLETE':'MISSION FAILED','Ещё раз');
+  const card=$('#game-overlay .overlay-card');const previous=$('#result-actions');if(previous)previous.remove();
+  $('#overlay-action').hidden=true;
+  const actions=document.createElement('div');actions.id='result-actions';actions.className='result-actions';
+  const addAction=(label,kind,disabled=false)=>{const button=document.createElement('button');button.type='button';button.className='btn '+(kind==='primary'?'btn-primary':'btn-quiet');button.textContent=label;button.disabled=disabled;actions.appendChild(button);return button;};
+  const retry=addAction('Ещё раз','primary');
+  retry.addEventListener('click',()=>{if(game){game.cleanup();game=null;}startGame();$('#overlay-action').click();});
+  const menu=addAction('В меню','quiet');
+  menu.addEventListener('click',()=>{if(game){game.cleanup();game=null;}showView(campaignStage?'campaign':'home');});
+  if(win&&campaignStage){
+    const hasNext=campaignStage.level<campaignLevels.length;
+    const next=addAction(hasNext?'К следующему уровню →':'Учебный год завершён','primary',!hasNext);
+    next.addEventListener('click',()=>{if(!hasNext)return;if(game){game.cleanup();game=null;}state.campaignLevel=campaignStage.level+1;state.gameMode='campaign';save();showView('game');$('#overlay-action').click();});
+  }
+  card.appendChild(actions);
+}
  function removeZombieAt(index){const target=zombies[index];if(!target)return false;const isBoss=target.userData.kind==='boss';scene.remove(target);disposeObject(target);zombies.splice(index,1);kills++;combo++;comboTimer=2.4;if(isBoss){endGame('Главарь повержен!','Ты уничтожил главаря и зачистил территорию.',true);return true;}return false;}
  function spawnMedkit(){const g=new THREE.Group();const box=new THREE.Mesh(new THREE.BoxGeometry(.62,.28,.62),new THREE.MeshStandardMaterial({color:0x315c3c,emissive:0x163b20,emissiveIntensity:.7}));box.position.y=.2;g.add(box);const crossMat=new THREE.MeshBasicMaterial({color:0xf0d6ca});const a=new THREE.Mesh(new THREE.BoxGeometry(.12,.035,.42),crossMat),b=new THREE.Mesh(new THREE.BoxGeometry(.42,.035,.12),crossMat);a.position.y=.36;b.position.y=.36;g.add(a,b);g.position.set((Math.random()-.5)*18,0,(Math.random()-.5)*18);scene.add(g);pickups.push({mesh:g,life:12,phase:Math.random()*6});}
  function update(dt){if(!running||paused||finished)return;playerSlowTimer=Math.max(0,playerSlowTimer-dt);time-=dt;abilityCooldown=Math.max(0,abilityCooldown-dt);abilityActive=Math.max(0,abilityActive-dt);if(reloadTimer>0){reloadTimer-=dt;if(reloadTimer<=0){const w=weapon(),a=currentAmmo(),take=Math.min(w.mag-a.mag,a.reserve);a.mag+=take;a.reserve-=take;toast('Перезарядка завершена.');}}damageFlash=Math.max(0,damageFlash-dt);comboTimer=Math.max(0,comboTimer-dt);if(comboTimer===0)combo=0;if(time<=0){time=0;updateHud();if(isBossMode)endGame('Время вышло.','Главарь орды не был уничтожен.',false);else endGame('Рассвет. Ты выжил.','Территория удержана. Награда: +5 звёзд и монеты за убийства.',true);return;}spawnClock-=dt;if(spawnClock<=0){spawnZombie();spawnClock=Math.max(.42,(1.55-time*.013)/mode.spawn);}pickupClock-=dt;if(pickupClock<=0){spawnMedkit();pickupClock=13+Math.random()*5;}
