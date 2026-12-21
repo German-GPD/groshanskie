@@ -17,7 +17,7 @@ for (const id of ['start-game', 'start-boss', 'game-mode', 'game-root', 'overlay
 }
 
 assert.match(source, /state\.gameMode=state\.gameMode==='boss'\?'boss':'survival'/, 'Game mode must be validated on load');
-assert.match(source, /time=isBossMode\?90:59/, 'Boss mode must use its own timed round');
+assert.match(source, /time=isBossMode\?120:59/, 'Boss and campaign boss modes must use their own timed round');
 assert.match(source, /kind=forcedKind\|\|\(isBossMode&&!bossSpawned\?'boss'/, 'Boss mode must spawn a boss unless admin forces another zombie type');
 assert.match(source, /if\(isBoss\)\{endGame\('Главарь повержен!'/, 'Defeating the boss must finish the round');
 assert.match(source, /if\(isBossMode\)endGame\('Время вышло\.'/, 'Boss mode timeout must be a loss');
