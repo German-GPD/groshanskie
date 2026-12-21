@@ -588,3 +588,12 @@ button:focus-visible,input:focus-visible{outline:2px solid #f06a62;outline-offse
 .admin-panel{overscroll-behavior:contain}
 @media(max-width:800px){.weapon-dock{display:flex;flex-wrap:nowrap;gap:6px;padding:5px 2px}.weapon-slot{min-width:66px}.game-toolbar{gap:8px}.game-hud{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.touch-fire.pressed,.touch-pause:active{transform:none}}
+
+/* Account login gate */
+.account-gate{position:fixed;z-index:10000;inset:0;display:grid;place-items:center;padding:18px;background:#070505f5}
+.account-card{width:min(440px,100%);padding:30px;background:linear-gradient(145deg,#2b1514,#100909);border:1px solid #9a3c35;box-shadow:0 24px 90px #000e}
+.account-brand{font:800 25px Oswald,sans-serif;letter-spacing:2px;color:#f2e3d8}.account-brand small{display:block;margin-top:5px;color:#df685d;font:700 10px Oswald;letter-spacing:3px}
+.account-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:26px 0 18px}.account-tabs button{padding:11px;background:#180d0c;border:1px solid #60302a;color:#c9aaa0;font:700 12px Oswald}.account-tabs button.active{background:#5a1b1d;border-color:#dc5149;color:white}
+.account-card form{display:grid;gap:14px}.account-card label{display:grid;gap:7px;color:#d9c2b5;font:700 12px Oswald;letter-spacing:1px}.account-card input{width:100%;padding:13px;background:#0a0707;border:1px solid #71352f;color:#fff;font:15px 'Space Grotesk',sans-serif;outline:none}.account-card input:focus{border-color:#ed665a}.account-card #account-hint{min-height:32px;margin:0;color:#d69b8c;font:12px 'Space Grotesk',sans-serif;line-height:1.5}.account-card .btn{width:100%;padding:14px}.account-foot{margin-top:20px;padding-top:14px;border-top:1px solid #55231f;color:#967d73;font:11px 'Space Grotesk',sans-serif;line-height:1.5}
+.account-switch{padding:7px 10px;background:#24100f;border:1px solid #79332d;color:#e8c8bb;font:700 10px Oswald;letter-spacing:.6px}.account-switch b{color:#ff8878}
+@media(max-width:600px){.account-card{padding:23px 18px}.account-switch{font-size:9px;padding:6px}}
