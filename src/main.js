@@ -3,6 +3,7 @@ import * as THREE from 'three';
 const $ = (s) => document.querySelector(s);
 const STORAGE = 'groshanskie_survival_save_v2';
 const mapDefinitions=[{id:'quarantine',name:'Зона карантина',subtitle:'Текущая территория'},{id:'school',name:'Гимназия №1',subtitle:'Школьный двор'},{id:'city',name:'Городской квартал',subtitle:'Улицы и дворы'},{id:'factory',name:'Заброшенный завод',subtitle:'Промзона'},{id:'forest',name:'Лесная окраина',subtitle:'Дорога и дачи'}];
+
 const weapons = [
   {id:'ak',name:'Автомат',rarity:'Обычный',price:0,damage:26,rate:190,spread:.035,mark:'AK'},
   {id:'smg',name:'Пистолет-пулемёт',rarity:'Редкий',price:1400,damage:15,rate:90,spread:.09,mark:'SMG'},
@@ -44,7 +45,7 @@ document.addEventListener('click',e=>{
  const w=e.target.closest('[data-weapon]');if(w){const item=weapons.find(x=>x.id===w.dataset.weapon);if(state.ownedWeapons.includes(item.id)){state.weapon=item.id;}else if(state.coins>=item.price){state.coins-=item.price;state.ownedWeapons.push(item.id);state.weapon=item.id;toast('Оружие приобретено.');}else toast('Не хватает монет.');save();renderCatalog();}
  const f=e.target.closest('[data-fighter]');if(f){const item=fighters.find(x=>x.id===f.dataset.fighter);if(state.ownedFighters.includes(item.id)){state.fighter=item.id;}else if(state.coins>=item.price){state.coins-=item.price;state.ownedFighters.push(item.id);state.fighter=item.id;toast('Боец присоединился.');}else toast('Не хватает монет.');save();renderCatalog();}
  const crate=e.target.closest('[data-open-crate]');if(crate)openSupplyCrate();
- const map=e.target.closest('[data-map]');if(map&&mapDefinitions.some(m=>m.id===map.dataset.map)){state.map=map.dataset.map;save();renderMaps();toast('Локация: '+mapDefinitions.find(m=>m.id===state.map).name);}
+ const map=e.target.closest('[data-map]');if(map&&mapDefinitions.some(m=>m.id===map.dataset.map)){state.map=map.dataset.map;if(game){game.cleanup();game=null;}save();renderMaps();toast('Локация: '+mapDefinitions.find(m=>m.id===state.map).name+' — готова к бою');}
  const mode=e.target.closest('[data-difficulty]');if(mode&&difficultyModes[mode.dataset.difficulty]){state.difficulty=mode.dataset.difficulty;save();renderDifficulty();toast('Сложность: '+difficultySettings().label);}
  const claim=e.target.closest('[data-claim-mission]');if(claim){const m=missions.find(x=>x.id===claim.dataset.claimMission);if(m&&!state.claimedMissions.includes(m.id)&&m.progress()>=m.target){state.claimedMissions.push(m.id);state.coins+=m.reward;save();renderMissions();toast('Задание выполнено: +'+m.reward+' монет.');}}
 });
@@ -114,8 +115,36 @@ function startGame(){
  // Abandoned quarantine-zone dressing: wrecks, concrete barriers, fencing and warning lamps.
  const propMat=(color,metalness=0,roughness=.9)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
  const asphalt=propMat(0x20191a,.12,.76), rust=propMat(0x49302b,.08,.88), steel=propMat(0x494044,.72,.42), glass=propMat(0x21171b,.45,.2), hazard=propMat(0x8c2828);
+ const solids=[];
+ const addRectSolid=(x,z,w,d,rotation=0)=>solids.push({type:'rect',x,z,w,d,rotation});
+ const addCircleSolid=(x,z,r)=>solids.push({type:'circle',x,z,r});
+ function isBlocked(x,z,r=.42){
+   if(Math.abs(x)>14.45-r||Math.abs(z)>14.45-r)return true;
+   for(const s of solids){
+     if(s.type==='circle'){if(Math.hypot(x-s.x,z-s.z)<s.r+r)return true;}
+     else{const dx=x-s.x,dz=z-s.z,c=Math.cos(s.rotation),sn=Math.sin(s.rotation),lx=dx*c-dz*sn,lz=dx*sn+dz*c;if(Math.abs(lx)<s.w/2+r&&Math.abs(lz)<s.d/2+r)return true;}
+   }
+   return false;
+ }
+ function movePlayerOnMap(obj,dx,dz,r=.43){
+   const nx=obj.position.x+dx,nz=obj.position.z+dz;
+   if(!isBlocked(nx,obj.position.z,r))obj.position.x=nx;
+   if(!isBlocked(obj.position.x,nz,r))obj.position.z=nz;
+ }
+ function moveZombieOnMap(obj,dir,step){
+   const angles=[0,.58,-.58,1.12,-1.12,1.72,-1.72,2.35,-2.35,Math.PI];
+   let best=null,bestDistance=Infinity;
+   for(const a of angles){const c=Math.cos(a),sn=Math.sin(a),dx=(dir.x*c-dir.z*sn)*step,dz=(dir.x*sn+dir.z*c)*step,nx=obj.position.x+dx,nz=obj.position.z+dz;if(isBlocked(nx,nz,.36))continue;const score=(nx-player.position.x)**2+(nz-player.position.z)**2;if(score<bestDistance){bestDistance=score;best={x:nx,z:nz};}}
+   if(best){obj.position.x=best.x;obj.position.z=best.z;}
+ }
+ function findZombieSpawn(){
+   for(let i=0;i<60;i++){const a=Math.random()*Math.PI*2,r=10.8+Math.random()*2.9,x=Math.cos(a)*r,z=Math.sin(a)*r;if(!isBlocked(x,z,.5)&&Math.hypot(x-player.position.x,z-player.position.z)>7)return{x,z};}
+   for(let x=-13;x<=13;x+=2)for(let z=-13;z<=13;z+=2)if(!isBlocked(x,z,.5)&&Math.hypot(x-player.position.x,z-player.position.z)>7)return{x,z};
+   return{x:13,z:13};
+ }
  function box(parent,w,h,d,material,x,y,z,rz=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.rotation.z=rz;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
  function wreck(x,z,rot=0){
+   addRectSolid(x,z,2.7,1.35,rot);
    const car=new THREE.Group();car.position.set(x,0,z);car.rotation.y=rot;scene.add(car);
    box(car,2.7,.62,1.35,asphalt,0,.55,0);
    box(car,1.48,.65,1.18,rust,-.12,1.08,0,.04);
@@ -154,8 +183,8 @@ function startGame(){
 
  } else {
    const concrete=propMat(0x45413c,.05,.95),brick=propMat(0x49332f,.02,.95),roof=propMat(0x24282b,.18,.85),windowMat=new THREE.MeshStandardMaterial({color:0x17232a,emissive:0x17232a,emissiveIntensity:.22,roughness:.3}),wood=propMat(0x493b2d),foliage=propMat(0x263b2b),foliage2=propMat(0x405039),road=propMat(0x191b1d,.04,.98);
-   const building=(x,z,w,d,h,wall=brick)=>{box(scene,w,h,d,wall,x,h/2,z);box(scene,w+.35,.35,d+.35,roof,x,h+.15,z);};
-   const tree=(x,z,size=1)=>{const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16*size,.24*size,1.8*size,7),wood);trunk.position.set(x,.9*size,z);trunk.castShadow=true;scene.add(trunk);for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.ConeGeometry((1.05-i*.13)*size,1.8*size,7),i%2?foliage:foliage2);crown.position.set(x,(2+i*.55)*size,z);crown.castShadow=true;scene.add(crown);}};
+   const building=(x,z,w,d,h,wall=brick)=>{addRectSolid(x,z,w,d);box(scene,w,h,d,wall,x,h/2,z);box(scene,w+.35,.35,d+.35,roof,x,h+.15,z);};
+   const tree=(x,z,size=1)=>{addCircleSolid(x,z,.42*size);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16*size,.24*size,1.8*size,7),wood);trunk.position.set(x,.9*size,z);trunk.castShadow=true;scene.add(trunk);for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.ConeGeometry((1.05-i*.13)*size,1.8*size,7),i%2?foliage:foliage2);crown.position.set(x,(2+i*.55)*size,z);crown.castShadow=true;scene.add(crown);}};
    if(selectedMap.id==='school'){
      box(scene,34,.08,34,road,0,-.08,0);
      building(0,-11,19,6,5.2,concrete);building(-8,-6,5,7,4.2,brick);building(8,-6,5,7,4.2,brick);
@@ -176,17 +205,17 @@ function startGame(){
      box(scene,7,.035,34,road,0,.02,0);
      building(-11,-10,8,10,7,brick);building(11,-11,8,9,8,concrete);building(-11,7,8,9,6,concrete);building(11,8,8,10,7,brick);
      for(const [x,z] of [[-6,-10],[6,-11],[-6,7],[6,8]])for(let i=0;i<3;i++)box(scene,.9,.72,.07,windowMat,x-2.5+i*2.5,2.1,z-5);
-     box(scene,.4,2.4,12,concrete,-6,1.2,-1);box(scene,.4,2.4,9,brick,6,1.2,1);
-     box(scene,2.8,1.5,1.2,roof,-5,.75,5);box(scene,2.8,1.5,1.2,roof,5,.75,-5);
+     box(scene,.4,2.4,12,concrete,-6,1.2,-1);addRectSolid(-6,-1,.4,12);box(scene,.4,2.4,9,brick,6,1.2,1);addRectSolid(6,1,.4,9);
+     box(scene,2.8,1.5,1.2,roof,-5,.75,5);addRectSolid(-5,5,2.8,1.2);box(scene,2.8,1.5,1.2,roof,5,.75,-5);addRectSolid(5,-5,2.8,1.2);
      car(-2,-9,.1);car(2,8,Math.PI);car(-2,1,-.15);
      box(scene,1.1,1.8,1.1,wood,4,.9,2);box(scene,.9,1.2,.9,hazard,-4,.6,-3);
      for(const [x,z] of [[-14,0],[14,1],[-9,14],[9,-14]]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,4,8),steel);pole.position.set(x,2,z);scene.add(pole);const lamp=new THREE.PointLight(0xffa36c,.8,7);lamp.position.set(x,3.8,z);scene.add(lamp);}
    } else if(selectedMap.id==='factory'){
      building(-10,-9,10,12,6,steel);building(10,-10,10,10,7,concrete);building(-10,9,9,8,5,brick);
      for(let x=-13;x<=-7;x+=3){box(scene,1.7,2.4,.15,windowMat,x,2.5,-2.85);box(scene,1.9,.12,.2,steel,x,1.2,-2.75);}
-     for(const [x,z] of [[-3,-12],[2,-12],[7,10],[11,10],[-3,11]]){box(scene,2.8,2.2,2.1,hazard,x,1.1,z);box(scene,2.9,.16,2.2,rust,x,2.25,z);}
-     for(const [x,z] of [[-12,5],[-8,5],[8,-2],[12,-2]]){const tank=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.15,3.8,16),steel);tank.position.set(x,1.9,z);tank.castShadow=true;scene.add(tank);const cap=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,.2,16),rust);cap.position.set(x,3.85,z);scene.add(cap);}
-     for(let i=0;i<6;i++){box(scene,.25,2.8,.25,steel,-4+i*1.6,1.4,-5);box(scene,1.1,.18,.25,hazard,-4+i*1.6,2.7,-5);}
+     for(const [x,z] of [[-3,-12],[2,-12],[7,10],[11,10],[-3,11]]){addRectSolid(x,z,2.8,2.1);box(scene,2.8,2.2,2.1,hazard,x,1.1,z);box(scene,2.9,.16,2.2,rust,x,2.25,z);}
+     for(const [x,z] of [[-12,5],[-8,5],[8,-2],[12,-2]]){addCircleSolid(x,z,1.15);const tank=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.15,3.8,16),steel);tank.position.set(x,1.9,z);tank.castShadow=true;scene.add(tank);const cap=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,.2,16),rust);cap.position.set(x,3.85,z);scene.add(cap);}
+     for(let i=0;i<6;i++){addRectSolid(-4+i*1.6,-5,.25,.25);box(scene,.25,2.8,.25,steel,-4+i*1.6,1.4,-5);box(scene,1.1,.18,.25,hazard,-4+i*1.6,2.7,-5);}
      car(1,5,.6);car(-2,-1,-.5);
    } else if(selectedMap.id==='forest'){
      box(scene,6,.04,34,road,0,.02,0);
@@ -218,7 +247,7 @@ function startGame(){
  resize();const ro=new ResizeObserver(resize);ro.observe(host);
  function spawnZombie(){
  if(zombies.length>=34)return;
- const a=Math.random()*Math.PI*2,r=13+Math.random()*1.4,z=new THREE.Group();
+ const spawn=findZombieSpawn(),z=new THREE.Group();
  const roll=Math.random();const kind=roll<.15?'brute':roll<.39?'runner':'walker';
  const skin=kind==='brute'?0x53634b:kind==='runner'?0x8a9870:0x71866a;
  const flesh=new THREE.MeshStandardMaterial({color:skin,roughness:.88});
@@ -246,7 +275,7 @@ function startGame(){
  add(new THREE.BoxGeometry(.42*scale,.52*scale,.035),torn,.12*scale,1.0*scale,-.245*scale,.12,0,.12);
  for(let k=0;k<3;k++)add(new THREE.BoxGeometry(.32*scale,.035*scale,.025),flesh,-.12*scale,(.91+k*.12)*scale,-.27*scale);
  if(kind==='brute')add(new THREE.BoxGeometry(.9, .25,.55),torn,0,1.38,0);
- z.scale.setScalar(1);z.position.set(Math.cos(a)*r,0,Math.sin(a)*r);
+ z.scale.setScalar(1);z.position.set(spawn.x,0,spawn.z);
  z.userData={kind,legs,arms,hp:((kind==='brute'?125:kind==='runner'?30:52)+Math.floor((59-time)/12)*8)*mode.hp,speed:((kind==='brute'?.68:kind==='runner'?2.25:1.22)+Math.random()*.3+(59-time)*.009)*mode.speed,hit:0,phase:Math.random()*6,parts:z.children};
  scene.add(z);zombies.push(z);
 }
@@ -258,10 +287,10 @@ function darken(material){return material;}
  function endGame(title,desc,win){if(finished)return;finished=true;running=false;mouseDown=false;if(win){state.wins++;state.stars+=5;const reward=Math.round((10+kills*2)*mode.reward);state.coins+=reward;toast('Победа! +5 звёзд и '+reward+' монет.');}else{toast('Бой окончен. Убийств: '+kills);}state.kills+=kills;save();renderHeader();renderMissions();overlay(title,desc,win?'MISSION COMPLETE':'MISSION FAILED','Ещё раз');}
  function spawnMedkit(){const g=new THREE.Group();const box=new THREE.Mesh(new THREE.BoxGeometry(.62,.28,.62),new THREE.MeshStandardMaterial({color:0x315c3c,emissive:0x163b20,emissiveIntensity:.7}));box.position.y=.2;g.add(box);const crossMat=new THREE.MeshBasicMaterial({color:0xf0d6ca});const a=new THREE.Mesh(new THREE.BoxGeometry(.12,.035,.42),crossMat),b=new THREE.Mesh(new THREE.BoxGeometry(.42,.035,.12),crossMat);a.position.y=.36;b.position.y=.36;g.add(a,b);g.position.set((Math.random()-.5)*18,0,(Math.random()-.5)*18);scene.add(g);pickups.push({mesh:g,life:12,phase:Math.random()*6});}
  function update(dt){if(!running||paused||finished)return;time-=dt;damageFlash=Math.max(0,damageFlash-dt);comboTimer=Math.max(0,comboTimer-dt);if(comboTimer===0)combo=0;if(time<=0){time=0;updateHud();endGame('Рассвет. Ты выжил.','Территория удержана. Награда: +5 звёзд и монеты за убийства.',true);return;}spawnClock-=dt;if(spawnClock<=0){spawnZombie();spawnClock=Math.max(.42,(1.55-time*.013)/mode.spawn);}pickupClock-=dt;if(pickupClock<=0){spawnMedkit();pickupClock=13+Math.random()*5;}
- const move=new THREE.Vector3((keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+stickVector.x,0,(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+stickVector.y);if(move.lengthSq()>0){move.normalize();const speed=selected.speed*(keys.ShiftLeft&&performance.now()-lastDash>1100?1.8:1);if(keys.ShiftLeft&&performance.now()-lastDash>1100)lastDash=performance.now();player.position.addScaledVector(move,speed*dt);player.rotation.y=Math.atan2(-move.x,-move.z);player.userData.walkPhase+=dt*(speed>selected.speed?17:11);const stride=Math.sin(player.userData.walkPhase);player.userData.legs.forEach((leg,k)=>leg.rotation.x=stride*(k===0?1:-1)*.58);player.userData.arms.forEach((arm,k)=>arm.rotation.x=stride*(k===0?-1:1)*.12);player.position.y=Math.abs(stride)*.035;}else{player.userData.legs.forEach(leg=>leg.rotation.x=0);player.userData.arms.forEach(arm=>arm.rotation.x=0);player.position.y=0;}player.position.x=clamp(player.position.x,-12.5,12.5);player.position.z=clamp(player.position.z,-12.5,12.5);
+ const move=new THREE.Vector3((keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+stickVector.x,0,(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+stickVector.y);if(move.lengthSq()>0){move.normalize();const speed=selected.speed*(keys.ShiftLeft&&performance.now()-lastDash>1100?1.8:1);if(keys.ShiftLeft&&performance.now()-lastDash>1100)lastDash=performance.now();movePlayerOnMap(player,move.x*speed*dt,move.z*speed*dt,.43);player.rotation.y=Math.atan2(-move.x,-move.z);player.userData.walkPhase+=dt*(speed>selected.speed?17:11);const stride=Math.sin(player.userData.walkPhase);player.userData.legs.forEach((leg,k)=>leg.rotation.x=stride*(k===0?1:-1)*.58);player.userData.arms.forEach((arm,k)=>arm.rotation.x=stride*(k===0?-1:1)*.12);player.position.y=Math.abs(stride)*.035;}else{player.userData.legs.forEach(leg=>leg.rotation.x=0);player.userData.arms.forEach(arm=>arm.rotation.x=0);player.position.y=0;}player.position.x=clamp(player.position.x,-14,14);player.position.z=clamp(player.position.z,-14,14);
  if(mouseDown||keys.Space||touchFire){if(touchFire&&zombies.length){let nearest=zombies[0],best=Infinity;for(const z of zombies){const d=player.position.distanceToSquared(z.position);if(d<best){best=d;nearest=z;}}aimPoint.set(nearest.position.x,0,nearest.position.z);}shoot();}
  for(let i=zombies.length-1;i>=0;i--){const z=zombies[i],v=new THREE.Vector3(player.position.x-z.position.x,0,player.position.z-z.position.z),dist=v.length();z.userData.phase+=dt*7;z.rotation.z=Math.sin(z.userData.phase)*.045;
- if(dist>1.15){const stride=Math.sin(z.userData.phase*1.35);for(let k=0;k<z.userData.legs.length;k++)z.userData.legs[k].rotation.x=stride*(k===0?1:-1)*.52;for(let k=0;k<z.userData.arms.length;k++)z.userData.arms[k].rotation.x=-stride*(k===0?1:-1)*.28;}else{z.userData.legs.forEach(l=>l.rotation.x=0);z.userData.arms.forEach(a=>a.rotation.x=0);}if(dist>1.15){v.normalize();z.position.addScaledVector(v,z.userData.speed*dt);z.rotation.y=Math.atan2(-v.x,-v.z);z.position.y=Math.abs(Math.sin(z.userData.phase))*.035;}else{z.userData.hit-=dt;if(z.userData.hit<=0){const damage=(z.userData.kind==='brute'?19:z.userData.kind==='runner'?7:10)*mode.damage;hp-=damage;damageFlash=.22;z.userData.hit=z.userData.kind==='brute'?1.05:.82;const push=new THREE.Vector3(player.position.x-z.position.x,0,player.position.z-z.position.z).normalize();player.position.addScaledVector(push,.32);if(hp<=0){hp=0;updateHud();endGame('Тебя окружили.','Орда оказалась сильнее. Попробуй другую тактику.');return;}}}}
+ if(dist>1.15){const stride=Math.sin(z.userData.phase*1.35);for(let k=0;k<z.userData.legs.length;k++)z.userData.legs[k].rotation.x=stride*(k===0?1:-1)*.52;for(let k=0;k<z.userData.arms.length;k++)z.userData.arms[k].rotation.x=-stride*(k===0?1:-1)*.28;}else{z.userData.legs.forEach(l=>l.rotation.x=0);z.userData.arms.forEach(a=>a.rotation.x=0);}if(dist>1.15){v.normalize();moveZombieOnMap(z,v,z.userData.speed*dt);z.rotation.y=Math.atan2(-v.x,-v.z);z.position.y=Math.abs(Math.sin(z.userData.phase))*.035;}else{z.userData.hit-=dt;if(z.userData.hit<=0){const damage=(z.userData.kind==='brute'?19:z.userData.kind==='runner'?7:10)*mode.damage;hp-=damage;damageFlash=.22;z.userData.hit=z.userData.kind==='brute'?1.05:.82;const push=new THREE.Vector3(player.position.x-z.position.x,0,player.position.z-z.position.z).normalize();player.position.addScaledVector(push,.32);if(hp<=0){hp=0;updateHud();endGame('Тебя окружили.','Орда оказалась сильнее. Попробуй другую тактику.');return;}}}}
  for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];b.life-=dt;b.mesh.position.addScaledVector(b.dir,17*dt);let hit=false;for(let j=zombies.length-1;j>=0;j--){const z=zombies[j];if(b.mesh.position.distanceTo(new THREE.Vector3(z.position.x,z.position.y+1,z.position.z))<.65){z.userData.hp-=b.damage;burst(z.position);if(z.userData.hp<=0){scene.remove(z);zombies.splice(j,1);kills++;combo++;comboTimer=2.4;}hit=true;break;}}if(hit||b.life<=0||Math.abs(b.mesh.position.x)>17||Math.abs(b.mesh.position.z)>17){scene.remove(b.mesh);bullets.splice(i,1);}}
  for(let i=pickups.length-1;i>=0;i--){const p=pickups[i];p.life-=dt;p.phase+=dt*3;p.mesh.position.y=.12+Math.sin(p.phase)*.12;p.mesh.rotation.y+=dt*.8;if(player.position.distanceTo(p.mesh.position)<1.15){hp=Math.min(maxHp,hp+28);toast('Аптечка: +28 HP');scene.remove(p.mesh);pickups.splice(i,1);continue;}if(p.life<=0){scene.remove(p.mesh);pickups.splice(i,1);}}for(let i=effects.length-1;i>=0;i--){const e=effects[i];e.life-=dt;e.mesh.scale.setScalar(1+(1-e.life/e.max)*3);e.mesh.material.opacity=Math.max(0,e.life/e.max);if(e.life<=0){scene.remove(e.mesh);effects.splice(i,1);}}
  camera.position.x+=(player.position.x-camera.position.x)*Math.min(1,dt*2);camera.position.z+=(player.position.z+15-camera.position.z)*Math.min(1,dt*2);camera.lookAt(player.position.x,0,player.position.z);renderer.domElement.style.filter=damageFlash>0?'brightness(1.2) sepia(.35)':'none';updateHud();}
