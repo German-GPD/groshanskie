@@ -628,3 +628,40 @@ button:focus-visible,input:focus-visible{outline:2px solid #f06a62;outline-offse
 @keyframes release-pulse{50%{opacity:.45;box-shadow:0 0 2px #ef554e}}
 @media(max-width:650px){.release-banner{align-items:stretch;flex-direction:column;gap:14px;padding:16px}.release-contact{min-width:0;width:100%}}
 @media(prefers-reduced-motion:reduce){.release-kicker i{animation:none}}
+
+
+/* School-year campaign */
+.campaign-next{display:inline-flex;margin-top:12px;padding:9px 12px;background:#211615;border-left:3px solid #d45a4e;color:#f0b5a5;font:700 12px 'Space Grotesk',sans-serif}
+.campaign-map{display:grid;gap:24px}
+.campaign-progress{position:sticky;top:8px;z-index:5;padding:16px 18px;background:#171719;border:1px solid #49302e;box-shadow:0 8px 22px #0007}
+.campaign-progress>div{display:flex;justify-content:space-between;gap:12px;color:#e8ddd7;font:700 12px Oswald,sans-serif;letter-spacing:1px}
+.campaign-progress>div span{color:#c18c7e;font-size:10px}
+.campaign-progress>i{display:block;height:7px;margin-top:12px;background:#302526;overflow:hidden}
+.campaign-progress>i em{display:block;height:100%;background:#c64c43;transition:width .25s}
+.campaign-month{padding:16px;background:#151517;border:1px solid #302b2b}
+.campaign-month h3{margin:0 0 12px;color:#d9a18e;font:700 14px Oswald,sans-serif;letter-spacing:1.6px}
+.campaign-level-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.campaign-level{display:grid;gap:5px;min-height:76px;padding:9px 8px;text-align:left;background:#202023;border:1px solid #393438;color:#e8e0db;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.campaign-level:hover:not(:disabled){transform:translateY(-2px);border-color:#b35b50;background:#2b2223}
+.campaign-level small{color:#9e8d88;font:700 9px Oswald,sans-serif;letter-spacing:.7px}
+.campaign-level b{font:700 12px 'Space Grotesk',sans-serif;text-transform:capitalize}
+.campaign-level span{color:#b4a39c;font:9px 'Space Grotesk',sans-serif;line-height:1.25}
+.campaign-level.done{border-color:#526b52;background:#1c2820}
+.campaign-level.done small{color:#9fc39a}
+.campaign-level.mini{border-color:#92733e}
+.campaign-level.mini span{color:#e2bf76}
+.campaign-level.boss{border-color:#a94b43;background:#2a1718}
+.campaign-level.boss span{color:#ff9487}
+.campaign-level.locked{opacity:.34;cursor:not-allowed;filter:grayscale(.7)}
+.campaign-level:disabled{pointer-events:none}
+.summer-transition{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;background:linear-gradient(#152b34,#83a76b);animation:summer-arrive 5s ease forwards;color:#fff;text-align:center}
+.summer-transition strong{z-index:2;font:800 clamp(28px,6vw,58px) Oswald,sans-serif;letter-spacing:3px;text-shadow:0 4px 18px #17251b}
+.summer-transition span{z-index:2;font:700 11px 'Space Grotesk',sans-serif;letter-spacing:2px}
+.summer-sun{position:absolute;top:12%;right:16%;width:100px;height:100px;border-radius:50%;background:#ffe9a1;box-shadow:0 0 70px 25px #ffe49a88;animation:sun-rise 4s ease-out}
+.summer-horizon{position:absolute;inset:65% -10% -15%;background:linear-gradient(#6f9c4d,#315d38);border-radius:50% 50% 0 0;transform:scaleX(1.3);animation:grass-grow 3.2s ease-out}
+@keyframes summer-arrive{0%{opacity:0;filter:brightness(.2)}25%{opacity:1;filter:brightness(.7)}100%{opacity:1;filter:brightness(1)}}
+@keyframes sun-rise{from{transform:translateY(100px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes grass-grow{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@media(max-width:850px){.campaign-level-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:560px){.campaign-level-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.campaign-month{padding:10px}.campaign-level{min-height:70px;padding:7px 6px}.campaign-level b{font-size:11px}.campaign-progress>div{flex-direction:column;gap:5px}}
+@media(prefers-reduced-motion:reduce){.summer-transition,.summer-sun,.summer-horizon{animation:none}}
