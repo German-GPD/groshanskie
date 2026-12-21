@@ -92,7 +92,15 @@ function normalizeAccountState(source){
 }
 function ensureAccountSwitch(){let badge=document.getElementById('account-switch');if(!badge){badge=document.createElement('button');badge.id='account-switch';badge.className='account-switch';badge.type='button';document.querySelector('.top-stats').appendChild(badge);}badge.textContent=activeAccount?'СМЕНИТЬ АККАУНТ':'ВЫБРАТЬ АККАУНТ';badge.onclick=()=>{save();activeAccount=null;showAccountGate();};}
 function activateSession(username,profile,accountId=null){activeAccount=accountId;state=normalizeAccountState(profile);save();renderCatalog();renderMissions();renderDifficulty();renderMaps();const gate=document.getElementById('account-gate');if(gate)gate.style.display='none';const name=$('#active-account-name');if(name)name.textContent=username;ensureAccountSwitch();toast(accountId?'Добро пожаловать, '+username+'!':'Ты играешь без аккаунта.');}
-function startGuestSession(){let guest=null;try{guest=localStorage.getItem(STORAGE);}catch{}let profile=defaults;try{if(guest)profile=JSON.parse(guest);}catch{}activateSession('Гость',profile,null);}
+function showGuestWarning(){
+ let notice=document.getElementById('guest-warning');if(!notice){notice=document.createElement('div');notice.id='guest-warning';notice.className='guest-warning';notice.innerHTML=`
+ <section class="guest-warning-card"><div class="guest-warning-tag">ГОСТЕВОЙ РЕЖИМ</div><h2>Ты играешь без аккаунта</h2>
+ <p>У игры пока нет сервера для хранения и синхронизации сохранений. Твой прогресс остаётся только в браузере на этом устройстве и не отправляется в аккаунт или облако.</p>
+ <p class="guest-warning-important">При очистке данных браузера, смене устройства или сбросе браузера сохранение может пропасть без возможности восстановления.</p>
+ <button type="button" class="btn btn-primary" id="guest-warning-ok">ПОНЯТНО, ИГРАТЬ</button></section>`;document.body.appendChild(notice);}
+ notice.classList.add('visible');notice.querySelector('#guest-warning-ok').onclick=()=>notice.classList.remove('visible');
+}
+function startGuestSession(){let guest=null;try{guest=localStorage.getItem(STORAGE);}catch{}let profile=defaults;try{if(guest)profile=JSON.parse(guest);}catch{}activateSession('Гость',profile,null);showGuestWarning();}
 function showAccountGate(){
  let gate=document.getElementById('account-gate');if(!gate){gate=document.createElement('div');gate.id='account-gate';gate.className='account-gate';gate.innerHTML=`
  <section class="account-card"><div class="account-brand">ГРОШАНСКИЕ <small>СИСТЕМА ДОСТУПА</small></div>
