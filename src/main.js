@@ -46,7 +46,7 @@ document.addEventListener('click',e=>{
  const claim=e.target.closest('[data-claim-mission]');if(claim){const m=missions.find(x=>x.id===claim.dataset.claimMission);if(m&&!state.claimedMissions.includes(m.id)&&m.progress()>=m.target){state.claimedMissions.push(m.id);state.coins+=m.reward;save();renderMissions();toast('Задание выполнено: +'+m.reward+' монет.');}}
 });
 function renderDifficulty(){const root=$('#difficulty-list');if(!root)return;root.innerHTML=Object.entries(difficultyModes).map(([id,d])=>'<article class="difficulty-card '+(state.difficulty===id?'selected':'')+'"><span class="difficulty-tag">'+(state.difficulty===id?'ВЫБРАНО':'РЕЖИМ')+'</span><h3>'+d.label+'</h3><p>'+d.desc+'</p><div class="difficulty-stats"><span>Орда <b>×'+d.spawn.toFixed(2)+'</b></span><span>Здоровье зомби <b>×'+d.hp.toFixed(2)+'</b></span><span>Награда <b>×'+d.reward.toFixed(2)+'</b></span></div><button class="small-btn" data-difficulty="'+id+'">'+(state.difficulty===id?'Текущий режим':'Выбрать')+'</button></article>').join('');}
-$('#start-game').addEventListener('click',()=>showView('game'));
+$('#start-game').addEventListener('click',()=>{showView('game');$('#overlay-action').click();});
 $('#open-armory').addEventListener('click',()=>showView('armory'));
 $('#save-name').addEventListener('click',()=>{state.nickname=$('#nickname').value.trim().slice(0,20)||'Боец Грошанских';save();toast('Позывной обновлён.');});
 $('#reset-save').addEventListener('click',()=>{if(confirm('Удалить весь локальный прогресс?')){localStorage.removeItem(STORAGE);state={...defaults};save();renderCatalog();toast('Сохранение сброшено.');}});
