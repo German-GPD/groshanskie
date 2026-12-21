@@ -665,3 +665,13 @@ button:focus-visible,input:focus-visible{outline:2px solid #f06a62;outline-offse
 @media(max-width:850px){.campaign-level-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:560px){.campaign-level-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.campaign-month{padding:10px}.campaign-level{min-height:70px;padding:7px 6px}.campaign-level b{font-size:11px}.campaign-progress>div{flex-direction:column;gap:5px}}
 @media(prefers-reduced-motion:reduce){.summer-transition,.summer-sun,.summer-horizon{animation:none}}
+
+
+/* Mission result actions */
+.result-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}
+.result-actions .btn{width:100%;min-height:44px;justify-content:center;white-space:normal}
+.result-actions .btn-primary{grid-column:1/-1}
+.result-actions .btn:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(1)}
+.overlay-card{width:min(440px,calc(100% - 28px));max-height:calc(100% - 28px);overflow-y:auto}
+#overlay-action[hidden]{display:none!important}
+@media(max-width:520px){.result-actions{grid-template-columns:1fr}.result-actions .btn-primary{grid-column:auto}.overlay-card{padding:24px 18px}.overlay-card h2{font-size:25px}}
