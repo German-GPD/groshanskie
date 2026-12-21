@@ -578,3 +578,13 @@ button:focus-visible,input:focus-visible{outline:2px solid #f06a62;outline-offse
 .admin-row input,.admin-row select{min-width:0;flex:1;background:#0d0909;border:1px solid #754039;color:#fff;padding:8px;font:700 12px Oswald}
 .admin-panel footer{padding-top:10px;border-top:1px solid #60302a;color:#e67a6c;font:700 10px Oswald;letter-spacing:1px}
 @media(max-width:650px){.admin-panel{inset:5px;padding:10px}.admin-grid{grid-template-columns:1fr;gap:7px}.admin-grid section{padding:9px}.admin-toggle{top:7px;right:7px;padding:8px;font-size:10px}}
+
+/* Input safety and adaptive gameplay ergonomics */
+.game-frame,.game-frame *{overscroll-behavior:contain}
+.touch-controls,.touch-controls button,.stick-zone,.stick-base{touch-action:none;-webkit-user-select:none;user-select:none}
+.game-frame canvas{touch-action:none}
+.weapon-dock{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+.weapon-slot{flex:0 0 auto}
+.admin-panel{overscroll-behavior:contain}
+@media(max-width:800px){.weapon-dock{display:flex;flex-wrap:nowrap;gap:6px;padding:5px 2px}.weapon-slot{min-width:66px}.game-toolbar{gap:8px}.game-hud{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.touch-fire.pressed,.touch-pause:active{transform:none}}
