@@ -382,3 +382,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #f06a62;outline-offse
  .weapon-slot span{white-space:normal;text-align:center;line-height:1.05}
  .weapon-dock{width:calc(100% - 12px)}
 }
+
+.touch-ability{position:absolute;right:104px;bottom:104px;width:54px;height:54px;border-radius:50%;pointer-events:auto;background:#51201e;border:2px solid #d34b42;color:#ffe0cc;font:800 16px Oswald;box-shadow:0 4px 16px #0009}
+.touch-ability:active{background:#a52c2c;transform:scale(.96)}
+@media(max-width:480px){.touch-ability{right:100px;bottom:112px;width:48px;height:48px}}
