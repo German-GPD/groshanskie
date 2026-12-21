@@ -37,3 +37,9 @@ assert.match(source, /code==='100% FULL CONTROL'/, 'FULL CONTROL cheat must unlo
 assert.match(source, /function spawnZombie\(force=false,forcedKind=null\)/, 'Admin must be able to force-spawn zombie types');
 assert.match(source, /data-admin="clear-zombies"/, 'Admin console must clear the horde');
 assert.match(source, /data-admin="coins-set"/, 'Admin console must change currency');
+
+assert.match(source, /function setPaused\(next\)/, 'Pause and resume must share one reliable state transition');
+assert.match(source, /function releaseInputs\(\)/, 'Inputs must be released when focus is lost');
+assert.match(source, /dashUntil=nowMs\+220/, 'Dash must have a readable active duration');
+assert.match(source, /Digit\[1-6\]/, 'All six weapons must have keyboard shortcuts');
+assert.match(source, /adminWasPaused=paused/, 'Closing FULL CONTROL must restore the previous pause state');
