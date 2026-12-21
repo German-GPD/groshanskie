@@ -153,6 +153,7 @@ function startGame(){
    box(car,.18,.18,1.42,steel,-1.34,.54,0);
    const lamp=new THREE.PointLight(0xd93432,.8,5);lamp.position.set(.9,1.2,0);car.add(lamp);
  }
+ function car(x,z,rot=0){wreck(x,z,rot);}
 
  if(selectedMap.id==='quarantine'){
  wreck(-10,-5,.35);wreck(10,6,-.6);wreck(6,-11,2.2);
