@@ -52,3 +52,5 @@ assert.match(source, /function hasSpecialAbility\(\)\{return selected\.id==='smo
 
 assert.ok(source.indexOf('const weaponParts=[],minigunParts=[];') < source.indexOf('weaponParts.push(part(root,new THREE.BoxGeometry(.13,.13,.46)'), 'Weapon model arrays must be initialized before use');
 assert.match(source, /const arms=\[\],legs=\[\],wings=\[\]/, 'Character rig must initialize the eagle wing collection');
+
+assert.match(source,/function startGuestSession\(\)/,'Guest mode must be available');assert.match(source,/id="play-as-guest"/,'Account gate must include a play-as-guest button');assert.match(source,/groshanskie_account_save_\x27\+id/,'Each account must have its own browser save');assert.match(source,/state=normalizeAccountState\(profile\)/,'Account login must restore normalized progress');
