@@ -601,3 +601,12 @@ button:focus-visible,input:focus-visible{outline:2px solid #f06a62;outline-offse
 .account-request{display:grid;gap:15px;margin-top:18px}.account-request p{margin:0;color:#d9b8ad;font:13px/1.6 'Space Grotesk',sans-serif}.account-request a{display:block;text-align:center;text-decoration:none}
 
 .account-card #account-form[hidden],.account-request[hidden]{display:none!important}.guest-play{width:100%;margin-top:12px;padding:12px;border:1px solid #6b4943;color:#e5cfc7}.account-card .account-foot{color:#c09a8d}
+
+.guest-warning{position:fixed;inset:0;z-index:10020;display:none;place-items:center;padding:20px;background:rgba(8,9,12,.88)}
+.guest-warning.visible{display:grid}
+.guest-warning-card{width:min(100%,480px);padding:28px;background:#17191e;border:1px solid #70433e;box-shadow:0 24px 80px #000b;color:#f2eee9}
+.guest-warning-tag{font:700 11px/1.4 monospace;letter-spacing:.16em;color:#e18a72}
+.guest-warning-card h2{margin:12px 0 16px;font-size:clamp(23px,5vw,32px);line-height:1.1}
+.guest-warning-card p{color:#c7c2bd;line-height:1.6;font-size:14px}
+.guest-warning-card .guest-warning-important{padding:12px;border-left:3px solid #d27b62;background:#241b1b;color:#f0c4b8}
+.guest-warning-card button{width:100%;margin-top:12px}
