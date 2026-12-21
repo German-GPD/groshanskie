@@ -13,7 +13,7 @@ const missing = selectors.filter((id) => !idSet.has(id) && id !== 'home-difficul
 assert.deepEqual(missing, [], 'Every required JavaScript UI selector must exist in index.html');
 
 for (const id of ['start-game', 'start-boss', 'game-mode', 'game-root', 'overlay-action']) {
-  assert.ok(idSet.has(id), \`Missing required game control: #\${id}\`);
+  assert.ok(idSet.has(id), 'Missing required game control: #' + id);
 }
 
 assert.match(source, /state\.gameMode=state\.gameMode==='boss'\?'boss':'survival'/, 'Game mode must be validated on load');
@@ -24,4 +24,4 @@ assert.match(source, /if\(isBossMode\)endGame\('Время вышло\.'/, 'Boss
 assert.match(source, /function hasSpecialAbility\(\)\{return selected\.id==='smolyakov'\|\|selected\.id==='timofey';\}/, 'Only legendary and secret fighters may use special abilities');
 assert.match(source, /if\(selected\.id==='timofey'\)\{if\(now-lastShot<850\)/, 'Timofey must have a melee attack instead of firearm shooting');
 
-console.log(\`Smoke checks passed: \${selectors.length} UI selectors, unique HTML IDs, boss mode, abilities and Timofey melee.\`);
+console.log('Smoke checks passed: ' + selectors.length + ' UI selectors, unique HTML IDs, boss mode, abilities and Timofey melee.');
