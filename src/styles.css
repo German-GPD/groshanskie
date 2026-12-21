@@ -599,3 +599,5 @@ button:focus-visible,input:focus-visible{outline:2px solid #f06a62;outline-offse
 @media(max-width:600px){.account-card{padding:23px 18px}.account-switch{font-size:9px;padding:6px}}
 
 .account-request{display:grid;gap:15px;margin-top:18px}.account-request p{margin:0;color:#d9b8ad;font:13px/1.6 'Space Grotesk',sans-serif}.account-request a{display:block;text-align:center;text-decoration:none}
+
+.account-card #account-form[hidden],.account-request[hidden]{display:none!important}.guest-play{width:100%;margin-top:12px;padding:12px;border:1px solid #6b4943;color:#e5cfc7}.account-card .account-foot{color:#c09a8d}
