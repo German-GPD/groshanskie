@@ -43,3 +43,9 @@ assert.match(source, /function releaseInputs\(\)/, 'Inputs must be released when
 assert.match(source, /dashUntil=nowMs\+220/, 'Dash must have a readable active duration');
 assert.match(source, /Digit\[1-6\]/, 'All six weapons must have keyboard shortcuts');
 assert.match(source, /adminWasPaused=paused/, 'Closing FULL CONTROL must restore the previous pause state');
+
+assert.match(source, /id:'german',name:'Герман'/, 'German eagle fighter must be in the roster');
+assert.match(source, /code==='56Ю'/, '56Ю cheat must unlock German');
+assert.match(source, /style:'german'/, 'German must have a unique eagle character model');
+assert.match(source, /selected.id==='german'/, 'German must have a dedicated eagle ability');
+assert.match(source, /function hasSpecialAbility\(\)\{return selected\.id==='smolyakov'\|\|selected\.id==='timofey'\|\|selected\.id==='german';\}/, 'German must be eligible for a special ability');
