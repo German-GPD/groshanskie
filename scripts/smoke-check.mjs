@@ -29,3 +29,11 @@ assert.match(source, /state\.pathProgress\+\+;/, 'Each victory must advance Path
 assert.match(source, /pathReward=750/, 'Path of Glory milestone must grant its reward');
 
 console.log('Smoke checks passed: ' + selectors.length + ' UI selectors, unique HTML IDs, boss mode, abilities and Timofey melee.');
+
+assert.match(source, /id:'felix',name:'Феликс'/, 'Felix fighter must be in the roster');
+assert.match(source, /id:'boris',name:'Борис'/, 'Boris fighter must be in the roster');
+assert.match(source, /id:'minigun',name:'Миниган'/, 'Minigun must be available');
+assert.match(source, /code==='100% FULL CONTROL'/, 'FULL CONTROL cheat must unlock the admin console');
+assert.match(source, /function spawnZombie\(force=false,forcedKind=null\)/, 'Admin must be able to force-spawn zombie types');
+assert.match(source, /data-admin="clear-zombies"/, 'Admin console must clear the horde');
+assert.match(source, /data-admin="coins-set"/, 'Admin console must change currency');
