@@ -23,5 +23,7 @@ assert.match(source, /if\(isBoss\)\{endGame\('Главарь повержен!'/
 assert.match(source, /if\(isBossMode\)endGame\('Время вышло\.'/, 'Boss mode timeout must be a loss');
 assert.match(source, /function hasSpecialAbility\(\)\{return selected\.id==='smolyakov'\|\|selected\.id==='timofey';\}/, 'Only legendary and secret fighters may use special abilities');
 assert.match(source, /if\(selected\.id==='timofey'\)\{if\(now-lastShot<850\)/, 'Timofey must have a melee attack instead of firearm shooting');
+assert.match(source, /state\.pathProgress\+\+;/, 'Each victory must advance Path of Glory');
+assert.match(source, /pathReward=750/, 'Path of Glory milestone must grant its reward');
 
 console.log('Smoke checks passed: ' + selectors.length + ' UI selectors, unique HTML IDs, boss mode, abilities and Timofey melee.');
