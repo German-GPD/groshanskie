@@ -19,7 +19,8 @@ const fighters = [
   {id:'smolyakov',name:'Смоляков',rarity:'Легендарный',price:11500,desc:'Штурмовик: усиленный урон и ударная волна против орды.',mark:'С',hp:118,speed:5.85,color:0x8c342b,damage:1.28,armor:10,ability:'Ударная волна',style:'veteran'},
   {id:'felix',name:'Феликс',rarity:'Редкий',price:6200,desc:'Мобильный полевой медик. Лёгкая экипировка, быстрый шаг и уверенная стрельба.',mark:'Ф',hp:112,speed:6.65,color:0x526b5c,damage:1.02,armor:12,ability:'Нет',style:'felix'},
   {id:'boris',name:'Борис',rarity:'Эпик',price:7900,desc:'Тяжёлый инженер в усиленной броне. Медленнее, зато выдерживает много ударов.',mark:'Б',hp:188,speed:4.35,color:0x625747,damage:1.16,armor:32,ability:'Нет',style:'boris'},
-  {id:'timofey',name:'Тимофей Лу́ковский',rarity:'Секретный',price:0,desc:'Гигантский толстяк. Очень крепкий, но оружие в руки не берёт и стрелять не умеет.',mark:'ТЛ',hp:245,speed:3.25,color:0x76513f,damage:.82,armor:34,ability:'Тяжёлый удар',style:'timofey',secret:true}
+  {id:'timofey',name:'Тимофей Лу́ковский',rarity:'Секретный',price:0,desc:'Гигантский толстяк. Очень крепкий, но оружие в руки не берёт и стрелять не умеет.',mark:'ТЛ',hp:245,speed:3.25,color:0x76513f,damage:.82,armor:34,ability:'Тяжёлый удар',style:'timofey',secret:true},
+  {id:'german',name:'Герман',rarity:'Секретный',price:0,desc:'Легендарный орёл Грошанских. Самый мощный боец: орлиная броня, невероятная скорость и сокрушительный воздушный удар.',mark:'ОРЁЛ',hp:320,speed:7.4,color:0x51412e,damage:1.65,armor:55,ability:'Орлиный натиск',style:'german',secret:true}
 ];
 const defaults = {gameMode:'survival',pathProgress:0,map:'quarantine',nickname:'Боец Грошанских',coins:200,stars:0,wins:0,kills:0,cratesOpened:0,claimedMissions:[],difficulty:'normal',ownedWeapons:['ak'],weapon:'ak',ownedFighters:['klimov'],fighter:'klimov',freeCrates:0,fullControlUnlocked:false};
 const difficultyModes={easy:{label:'Лёгкая',spawn:.78,hp:.82,speed:.84,damage:.78,reward:.8,playerHp:1.15,desc:'Меньше заражённых, медленнее орда и больше здоровья.'},normal:{label:'Нормальная',spawn:1,hp:1,speed:1,damage:1,reward:1,playerHp:1,desc:'Сбалансированная сложность для обычного прохождения.'},hard:{label:'Тяжёлая',spawn:1.28,hp:1.22,speed:1.16,damage:1.2,reward:1.5,playerHp:.9,desc:'Орда быстрее и опаснее, зато награда выше.'}};
@@ -71,6 +72,7 @@ $('#save-name').addEventListener('click',()=>{state.nickname=$('#nickname').valu
 $('#cheat-input').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const code=e.currentTarget.value.trim().toUpperCase();e.currentTarget.value='';
  if(code==='GERMAN'){state.coins+=999999;save();toast('ЧИТ АКТИВИРОВАН: +999 999 МОНЕТ');}
  else if(code==='LUKOVSKI'){if(!state.ownedFighters.includes('timofey')){state.ownedFighters.push('timofey');state.fighter='timofey';save();renderCatalog();toast('СЕКРЕТНЫЙ БОЕЦ РАЗБЛОКИРОВАН: ТИМОФЕЙ ЛУКОВСКИЙ');}else toast('ТИМОФЕЙ УЖЕ В ТВОЕЙ КОМАНДЕ');}
+ else if(code==='56Ю'){if(!state.ownedFighters.includes('german')){state.ownedFighters.push('german');}state.fighter='german';save();renderCatalog();toast('СЕКРЕТНЫЙ БОЕЦ РАЗБЛОКИРОВАН: ГЕРМАН — ОРЁЛ ГРОШАНСКИХ!');}
  else if(code==='MIKRUHA'){state.freeCrates+=2;save();toast('МИКРУХА: +2 БЕСПЛАТНЫХ ЯЩИКА');}
  else if(code==='100% FULL CONTROL'){state.fullControlUnlocked=true;save();if(game&&game.openControlPanel)game.openControlPanel();toast('FULL CONTROL АКТИВИРОВАН · ДОСТУП К ПАНЕЛИ УПРАВЛЕНИЯ');}
  else if(code){toast('НЕИЗВЕСТНЫЙ ЧИТ-КОД');}});
@@ -149,6 +151,33 @@ function makeCharacter(color,scale=1,variant='klimov'){
    for(let i=0;i<4;i++)part(root,new THREE.BoxGeometry(.11,.18,.08),sand,-.28+i*.19,1.04,-.34);
    part(root,new THREE.BoxGeometry(.5,.58,.24),mat(0x343936),0,1.08,.34);
  }
+ else if(variant==='german'){
+   const eagleHead=mat(0x443326),feather=mat(0x292522),featherLight=mat(0x766044),gold=mat(0xd0a34f,.38,.58),beak=mat(0xc58a32,.42,.18),eye=mat(0xe7bd62,.3,.3);
+   part(root,new THREE.SphereGeometry(.29,20,16),eagleHead,0,1.75,-.065);
+   part(root,new THREE.ConeGeometry(.115,.3,5),beak,0,1.7,-.36,-Math.PI/2,0);
+   for(const x of [-.13,.13]){part(root,new THREE.SphereGeometry(.045,12,10),eye,x,1.8,-.29);part(root,new THREE.SphereGeometry(.021,10,8),dark,x,1.8,-.326);}
+   part(root,new THREE.ConeGeometry(.12,.34,5),featherLight,0,2.02,.02,.22,0,Math.PI);
+   part(root,new THREE.BoxGeometry(.78,.38,.59),mat(0x292b2d),0,1.38,.015);
+   part(root,new THREE.BoxGeometry(.68,.24,.1),gold,0,1.39,-.32);
+   part(root,new THREE.BoxGeometry(.16,.42,.12),gold,0,1.15,-.34);
+   for(const x of [-.34,.34]){part(root,new THREE.BoxGeometry(.2,.3,.2),gold,x,1.42,-.22);part(root,new THREE.BoxGeometry(.13,.25,.13),mat(0x282522),x,1.38,-.34);}
+   const wings=[];
+   for(const side of [-1,1]){
+     const wing=new THREE.Group();wing.position.set(side*.28,1.35,.24);root.add(wing);wings.push(wing);
+     part(wing,new THREE.SphereGeometry(1,16,12),featherLight,side*.34,0,.12).scale.set(.48,.12,.34);
+     for(let i=0;i<6;i++){
+       const f=part(wing,new THREE.SphereGeometry(1,14,10),i%2?feather:featherLight,side*(.35+i*.16),-.025+i*.012,.16+i*.095,0,side*(.08+i*.055),side*(.12+i*.07));
+       f.scale.set(.19,.095,.48-i*.025);
+     }
+     for(let i=0;i<3;i++){
+       const f=part(wing,new THREE.SphereGeometry(1,12,10),gold,side*(.25+i*.14),.055,.02+i*.08,0,side*.08,side*.12);
+       f.scale.set(.12,.055,.25);
+     }
+   }
+   part(root,new THREE.BoxGeometry(.46,.48,.25),mat(0x292b2d),0,1.08,.34);
+   part(root,new THREE.BoxGeometry(.12,.42,.08),gold,0,1.14,.48);
+   root.userData.wings=wings;
+ }
  else if(variant==='timofey'){
    torso.visible=false;
    for(const p of weaponParts)p.visible=false;for(const p of minigunParts)p.visible=false;
@@ -165,7 +194,7 @@ function makeCharacter(color,scale=1,variant='klimov'){
    for(let i=0;i<legs.length;i++){legs[i].position.x=i===0?-.36:.36;legs[i].scale.set(1.45,.78,1.35);}
  }
  root.scale.setScalar(variant==='timofey'?1.12:scale);
- root.userData={arms,legs,weaponParts,minigunParts,walkPhase:0};
+ root.userData={arms,legs,weaponParts,minigunParts,wings:root.userData.wings||[],walkPhase:0};
  return root;
 }
 function startGame(){
@@ -349,12 +378,12 @@ function startGame(){
  const zombies=[],bullets=[],effects=[],pickups=[],fires=[];const keys={};const ammo=Object.fromEntries(weapons.map(w=>[w.id,{mag:w.mag,reserve:w.reserve}]));let reloadTimer=0,abilityCooldown=0,abilityActive=0;let running=false,paused=false,finished=false,time=isBossMode?90:59,kills=0,hp=maxHp,spawnClock=0,lastShot=0,lastDash=-1100,dashUntil=0,raf=0,last=performance.now(),pointer=new THREE.Vector2(),aimPoint=new THREE.Vector3(0,0,-1),mouseDown=false,touchFire=false,pickupClock=8,damageFlash=0,combo=0,comboTimer=0,bossSpawned=false;
  const touchUI=document.createElement('div');touchUI.className='touch-controls';touchUI.innerHTML='<button class="touch-pause" type="button" aria-label="Пауза">Ⅱ</button><div class="stick-zone"><div class="stick-base"><div class="stick-knob"></div></div></div><button class="touch-fire" type="button" aria-label="Стрелять">FIRE</button><button class="touch-dash" type="button" aria-label="Рывок">↯</button><button class="touch-ability" type="button" aria-label="Особая способность">E</button>';host.parentElement.appendChild(touchUI);
  const pauseButton=touchUI.querySelector('.touch-pause'),stick=touchUI.querySelector('.stick-zone'),base=touchUI.querySelector('.stick-base'),knob=touchUI.querySelector('.stick-knob'),fireButton=touchUI.querySelector('.touch-fire'),dashButton=touchUI.querySelector('.touch-dash'),abilityButton=touchUI.querySelector('.touch-ability');
- abilityButton.hidden=!(selected.id==='smolyakov'||selected.id==='timofey');
+ abilityButton.hidden=!(selected.id==='smolyakov'||selected.id==='timofey'||selected.id==='german');
  abilityButton.addEventListener('pointerdown',e=>{e.preventDefault();useAbility();});
  const currentAmmo=()=>ammo[weapon().id]||{mag:0,reserve:0};
  function renderWeaponDock(){const dock=$('#weapon-dock');if(!dock)return;if(selected.id==='timofey'){dock.innerHTML='<div class="weapon-slot weapon-disabled"><small>—</small><b>РУКИ</b><span>ТИМОФЕЙ НЕ СТРЕЛЯЕТ</span></div>';return;}dock.innerHTML=weapons.map((w,i)=>'<button type="button" class="weapon-slot '+(w.id===state.weapon?'active':'')+'" data-combat-weapon="'+w.id+'"><small>'+(i+1)+'</small><b>'+w.mark+'</b><span>'+w.name+'</span></button>').join('');}
  function selectWeapon(id){if(selected.id==='timofey'){toast('Тимофей не умеет пользоваться оружием.');return;}if(!weapons.some(w=>w.id===id)||!state.ownedWeapons.includes(id)){toast('Это оружие ещё не открыто.');return;}state.weapon=id;player.userData.weaponParts?.forEach(p=>p.visible=id!=='minigun');player.userData.minigunParts?.forEach(p=>p.visible=id==='minigun');reloadTimer=0;renderWeaponDock();updateHud();}
- renderWeaponDock();$('#combat-fighter').textContent=selected.name.toUpperCase();$('#combat-ability').textContent=(selected.id==='smolyakov'||selected.id==='timofey')?'E · '+selected.ability.toUpperCase():'ОСОБОЙ СПОСОБНОСТИ НЕТ';
+ renderWeaponDock();$('#combat-fighter').textContent=selected.name.toUpperCase();$('#combat-ability').textContent=hasSpecialAbility()?'E · '+selected.ability.toUpperCase():'ОСОБОЙ СПОСОБНОСТИ НЕТ';
  pauseButton.addEventListener('click',()=>setPaused(!paused));
  let stickId=null,stickVector={x:0,y:0};
  function moveStick(e){const rect=base.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=rect.width*.34,len=Math.hypot(dx,dy)||1,k=Math.min(1,max/len);stickVector={x:dx/len*k,y:dy/len*k};knob.style.transform='translate('+stickVector.x*max+'px,'+stickVector.y*max+'px)';}
@@ -414,7 +443,7 @@ function startGame(){
 }
 function darken(material){return material;}
  function startReload(){const w=weapon(),a=currentAmmo();if(reloadTimer>0||a.mag>=w.mag||a.reserve<=0)return;reloadTimer=w.reload;toast('Перезарядка: '+w.name);}
- function hasSpecialAbility(){return selected.id==='smolyakov'||selected.id==='timofey';}
+ function hasSpecialAbility(){return selected.id==='smolyakov'||selected.id==='timofey'||selected.id==='german';}
  function useAbility(){
   if(!hasSpecialAbility()||abilityCooldown>0||!running||paused||finished)return;
   abilityCooldown=15;
@@ -432,6 +461,10 @@ function darken(material){return material;}
     if(dist<4.2){hitCount++;z.userData.hp-=95;delta.normalize();z.position.addScaledVector(delta,2.1);if(z.userData.hp<=0&&removeZombieAt(i))return;}
    }
    toast('ТЯЖЁЛЫЙ УДАР · ПОПАЛО: '+hitCount);
+  }else if(selected.id==='german'){
+   const center=player.position.clone(),ring=new THREE.Mesh(new THREE.RingGeometry(.35,.58,40),new THREE.MeshBasicMaterial({color:0xd9ae5d,transparent:true,opacity:.9,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(center.x,.09,center.z);scene.add(ring);effects.push({mesh:ring,life:.65,max:.65});abilityActive=1.6;let hitCount=0;
+   for(let i=zombies.length-1;i>=0;i--){const z=zombies[i],delta=new THREE.Vector3().subVectors(z.position,center),dist=delta.length();if(dist<7.5){hitCount++;z.userData.hp-=155;delta.normalize();z.position.addScaledVector(delta,3.2);if(z.userData.hp<=0&&removeZombieAt(i))return;}}
+   hp=Math.min(maxHp,hp+Math.min(60,hitCount*10));toast('ОРЛИНЫЙ НАТИСК · '+hitCount+' ЦЕЛЕЙ · ВОССТАНОВЛЕНО '+Math.min(60,hitCount*10)+' HP');
   }
   updateHud();
  }
@@ -447,6 +480,7 @@ function darken(material){return material;}
  function spawnMedkit(){const g=new THREE.Group();const box=new THREE.Mesh(new THREE.BoxGeometry(.62,.28,.62),new THREE.MeshStandardMaterial({color:0x315c3c,emissive:0x163b20,emissiveIntensity:.7}));box.position.y=.2;g.add(box);const crossMat=new THREE.MeshBasicMaterial({color:0xf0d6ca});const a=new THREE.Mesh(new THREE.BoxGeometry(.12,.035,.42),crossMat),b=new THREE.Mesh(new THREE.BoxGeometry(.42,.035,.12),crossMat);a.position.y=.36;b.position.y=.36;g.add(a,b);g.position.set((Math.random()-.5)*18,0,(Math.random()-.5)*18);scene.add(g);pickups.push({mesh:g,life:12,phase:Math.random()*6});}
  function update(dt){if(!running||paused||finished)return;time-=dt;abilityCooldown=Math.max(0,abilityCooldown-dt);abilityActive=Math.max(0,abilityActive-dt);if(reloadTimer>0){reloadTimer-=dt;if(reloadTimer<=0){const w=weapon(),a=currentAmmo(),take=Math.min(w.mag-a.mag,a.reserve);a.mag+=take;a.reserve-=take;toast('Перезарядка завершена.');}}damageFlash=Math.max(0,damageFlash-dt);comboTimer=Math.max(0,comboTimer-dt);if(comboTimer===0)combo=0;if(time<=0){time=0;updateHud();if(isBossMode)endGame('Время вышло.','Главарь орды не был уничтожен.',false);else endGame('Рассвет. Ты выжил.','Территория удержана. Награда: +5 звёзд и монеты за убийства.',true);return;}spawnClock-=dt;if(spawnClock<=0){spawnZombie();spawnClock=Math.max(.42,(1.55-time*.013)/mode.spawn);}pickupClock-=dt;if(pickupClock<=0){spawnMedkit();pickupClock=13+Math.random()*5;}
  const move=new THREE.Vector3((keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+stickVector.x,0,(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+stickVector.y);if(move.lengthSq()>0){move.normalize();const nowMs=performance.now();if(keys.ShiftLeft&&nowMs-lastDash>1100){lastDash=nowMs;dashUntil=nowMs+220;}const speed=selected.speed*((nowMs<dashUntil?1.8:1)*(selected.id==='tretyak'&&abilityActive>0?2.1:1));movePlayerOnMap(player,move.x*speed*dt,move.z*speed*dt,selected.id==='timofey'?.67:.43);player.rotation.y=Math.atan2(-move.x,-move.z);player.userData.walkPhase+=dt*(speed>selected.speed?17:11);const stride=Math.sin(player.userData.walkPhase);player.userData.legs.forEach((leg,k)=>leg.rotation.x=stride*(k===0?1:-1)*.58);player.userData.arms.forEach((arm,k)=>arm.rotation.x=stride*(k===0?-1:1)*.12);player.position.y=Math.abs(stride)*.035;}else{player.userData.legs.forEach(leg=>leg.rotation.x=0);player.userData.arms.forEach(arm=>arm.rotation.x=0);player.position.y=0;}player.position.x=clamp(player.position.x,-14,14);player.position.z=clamp(player.position.z,-14,14);
+ player.userData.wings?.forEach((wing,k)=>{const flap=abilityActive>0?Math.sin(performance.now()*.035)*.42:0;wing.rotation.z=(k===0?1:-1)*(.06+flap);});
  if(mouseDown||keys.Space||touchFire){if(touchFire&&zombies.length){let nearest=zombies[0],best=Infinity;for(const z of zombies){const d=player.position.distanceToSquared(z.position);if(d<best){best=d;nearest=z;}}aimPoint.set(nearest.position.x,0,nearest.position.z);}shoot();}
  for(let i=zombies.length-1;i>=0;i--){const z=zombies[i],v=new THREE.Vector3(player.position.x-z.position.x,0,player.position.z-z.position.z),dist=v.length();z.userData.phase+=dt*7;z.rotation.z=Math.sin(z.userData.phase)*.045;
  for(let j=0;j<i;j++){const other=zombies[j],dx=z.position.x-other.position.x,dz=z.position.z-other.position.z,d2=dx*dx+dz*dz;if(d2>0.0001&&d2<.42){const inv=1/Math.sqrt(d2),push=(.42-Math.sqrt(d2))*.035;z.position.x+=dx*inv*push;z.position.z+=dz*inv*push;}}
