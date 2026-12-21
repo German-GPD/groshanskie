@@ -21,6 +21,8 @@ assert.match(source, /time=isBossMode\?90:59/, 'Boss mode must use its own timed
 assert.match(source, /kind=isBossMode&&!bossSpawned\?'boss'/, 'Boss mode must spawn a boss');
 assert.match(source, /if\(isBoss\)\{endGame\('Главарь повержен!'/, 'Defeating the boss must finish the round');
 assert.match(source, /if\(isBossMode\)endGame\('Время вышло\.'/, 'Boss mode timeout must be a loss');
+assert.match(source, /boss-health-fill/, 'Boss mode must update its health bar');
+assert.ok(idSet.has('boss-hud'), 'Boss mode must expose a dedicated health HUD');
 assert.match(source, /function hasSpecialAbility\(\)\{return selected\.id==='smolyakov'\|\|selected\.id==='timofey';\}/, 'Only legendary and secret fighters may use special abilities');
 assert.match(source, /if\(selected\.id==='timofey'\)\{if\(now-lastShot<850\)/, 'Timofey must have a melee attack instead of firearm shooting');
 assert.match(source, /state\.pathProgress\+\+;/, 'Each victory must advance Path of Glory');
