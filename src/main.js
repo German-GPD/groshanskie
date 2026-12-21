@@ -106,13 +106,21 @@ function startGame(){
  const scene=new THREE.Scene();scene.background=new THREE.Color(0x10090a);scene.fog=new THREE.FogExp2(0x16090a,.027);
  const camera=new THREE.PerspectiveCamera(48,1,.1,100);camera.position.set(0,16,15);
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;host.appendChild(renderer.domElement);
- scene.add(new THREE.HemisphereLight(0x9b7470,0x160b0b,1.35));
+ const ambient=new THREE.HemisphereLight(0x9b7470,0x160b0b,1.35);scene.add(ambient);
  const sun=new THREE.DirectionalLight(0xffc1a0,2.35);sun.position.set(-7,13,5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-16;sun.shadow.camera.right=16;sun.shadow.camera.top=16;sun.shadow.camera.bottom=-16;scene.add(sun);
  const floor=new THREE.Mesh(new THREE.PlaneGeometry(34,34),new THREE.MeshStandardMaterial({color:0x252020,roughness:.72,metalness:.12}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
  
  const grid=new THREE.GridHelper(34,34,0x4a2224,0x342022);grid.position.y=.012;grid.material.transparent=true;grid.material.opacity=.13;scene.add(grid);
  const selectedMap=mapDefinitions.find(m=>m.id===state.map)||mapDefinitions[0];
  $('#game-map').textContent=selectedMap.name.toUpperCase();
+ const atmosphere={
+   quarantine:{background:0x10090a,fog:0x16090a,density:.027,light:0xffc1a0,hemi:0x9b7470},
+   school:{background:0x11100f,fog:0x211b18,density:.022,light:0xffd0a6,hemi:0x9b8876},
+   city:{background:0x0b1116,fog:0x101a22,density:.029,light:0x9bb7d0,hemi:0x74899d},
+   factory:{background:0x100b09,fog:0x1b100d,density:.032,light:0xff9a70,hemi:0x90746a},
+   forest:{background:0x0b100b,fog:0x111b11,density:.034,light:0xb8c9a0,hemi:0x77876e}
+ }[selectedMap.id];
+ scene.background.setHex(atmosphere.background);scene.fog.color.setHex(atmosphere.fog);scene.fog.density=atmosphere.density;sun.color.setHex(atmosphere.light);ambient.color.setHex(atmosphere.hemi);
  // Abandoned quarantine-zone dressing: wrecks, concrete barriers, fencing and warning lamps.
  const propMat=(color,metalness=0,roughness=.9)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
  const asphalt=propMat(0x20191a,.12,.76), rust=propMat(0x49302b,.08,.88), steel=propMat(0x494044,.72,.42), glass=propMat(0x21171b,.45,.2), hazard=propMat(0x8c2828);
@@ -241,7 +249,7 @@ function startGame(){
      building(-10,-9,10,12,6,steel);building(10,-10,10,10,7,concrete);building(-10,9,9,8,5,brick);
      for(let x=-13;x<=-7;x+=3){box(scene,1.7,2.4,.15,windowMat,x,2.5,-2.85);box(scene,1.9,.12,.2,steel,x,1.2,-2.75);}
      for(const [x,z] of [[-3,-12],[2,-12],[7,10],[11,10],[-3,11]]){addRectSolid(x,z,2.8,2.1);box(scene,2.8,2.2,2.1,hazard,x,1.1,z);box(scene,2.9,.16,2.2,rust,x,2.25,z);}
-     for(const [x,z] of [[-12,5],[-8,5],[8,-2],[12,-2]]){addCircleSolid(x,z,1.15);const tank=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.15,3.8,16),steel);tank.position.set(x,1.9,z);tank.castShadow=true;scene.add(tank);const cap=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,.2,16),rust);cap.position.set(x,3.85,z);scene.add(cap);}
+     for(const [x,z] of [[-3,8],[3,8],[8,-2],[12,-2]]){addCircleSolid(x,z,1.15);const tank=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.15,3.8,16),steel);tank.position.set(x,1.9,z);tank.castShadow=true;scene.add(tank);const cap=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,.2,16),rust);cap.position.set(x,3.85,z);scene.add(cap);}
      for(let i=0;i<6;i++){addRectSolid(-4+i*1.6,-5,.25,.25);box(scene,.25,2.8,.25,steel,-4+i*1.6,1.4,-5);box(scene,1.1,.18,.25,hazard,-4+i*1.6,2.7,-5);}
      car(1,5,.6);car(-4,1,-.5);
      // Oil drums and a damaged loading bay, all with matching collision.
