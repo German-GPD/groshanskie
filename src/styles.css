@@ -559,3 +559,22 @@ button:focus-visible,input:focus-visible{outline:2px solid #f06a62;outline-offse
 .fullscreen-toggle{align-self:center;white-space:nowrap;padding:9px 12px}
 @media(max-width:900px){#view-game:fullscreen{padding:8px}#view-game:fullscreen .game-toolbar{gap:7px}#view-game:fullscreen .game-frame{min-height:0}}
 @media(max-width:600px){#view-game:fullscreen{padding:5px}#view-game:fullscreen .game-toolbar{padding:3px 0 6px}#view-game:fullscreen .game-hud{grid-template-columns:repeat(2,minmax(0,1fr))}#view-game:fullscreen .hud-stat{padding:5px 7px}#view-game:fullscreen .hud-timer{top:7px;right:8px}#view-game:fullscreen .game-bottom{font-size:10px}}
+
+/* FULL CONTROL cheat console */
+.admin-toggle{position:absolute;z-index:12;top:12px;right:12px;padding:10px 13px;background:#501719;border:1px solid #e34b48;color:#ffe9dd;font:800 12px Oswald;letter-spacing:1.4px;box-shadow:0 5px 18px #000b}
+.admin-toggle[hidden],.admin-panel[hidden]{display:none!important}
+.admin-panel{position:absolute;z-index:30;inset:12px;overflow:auto;background:#100b0bf5;border:2px solid #c44740;box-shadow:0 18px 70px #000e;padding:16px;color:#f1e4dc}
+.admin-panel header,.admin-panel footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.admin-panel header{padding-bottom:12px;border-bottom:1px solid #70302a}
+.admin-panel header small{color:#f06b60;font:700 10px Oswald;letter-spacing:2px}
+.admin-panel h2{margin:3px 0;font:700 27px Oswald;letter-spacing:1px}
+.admin-panel header button{font-size:26px;background:#351414;border:1px solid #8e3b35;color:#fff;padding:3px 12px}
+.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px 0}
+.admin-grid section{min-width:0;padding:12px;background:#1b1110;border:1px solid #61302a}
+.admin-grid h3{margin:0 0 9px;color:#f07a68;font:700 12px Oswald;letter-spacing:1.4px}
+.admin-grid p{margin:7px 0 0;color:#a98d82;font-size:11px}
+.admin-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.admin-row button,.admin-panel footer button{min-height:34px;padding:7px 10px;background:#421817;border:1px solid #9b4138;color:#ffe8dd;font:700 11px Oswald}
+.admin-row input,.admin-row select{min-width:0;flex:1;background:#0d0909;border:1px solid #754039;color:#fff;padding:8px;font:700 12px Oswald}
+.admin-panel footer{padding-top:10px;border-top:1px solid #60302a;color:#e67a6c;font:700 10px Oswald;letter-spacing:1px}
+@media(max-width:650px){.admin-panel{inset:5px;padding:10px}.admin-grid{grid-template-columns:1fr;gap:7px}.admin-grid section{padding:9px}.admin-toggle{top:7px;right:7px;padding:8px;font-size:10px}}
