@@ -342,3 +342,43 @@ footer{border-color:#57231f;color:#a78375;font:700 12px Oswald}
 .cheat-input:focus{border-color:#e34c49;box-shadow:0 0 0 2px #c52b3540,inset 0 3px 12px #0008}
 button:focus-visible,input:focus-visible{outline:2px solid #f06a62;outline-offset:3px}
 @media(max-width:600px){.cheat-panel{padding:20px}.cheat-input{font-size:16px}}
+
+
+/* Combat HUD and weapon handling */
+.game-toolbar{align-items:center;gap:16px}
+.game-hud{gap:14px;flex-wrap:wrap}
+.hud-stat{display:flex;align-items:center;gap:7px;min-width:100px}
+.hud-stat small{color:#a88b7d;font:700 8px Oswald;letter-spacing:1px}
+.hud-stat b{color:#f0d7c8;font:700 11px Oswald;white-space:nowrap}
+.hud-health{width:88px;height:9px}
+.combat-topline{position:absolute;z-index:2;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;pointer-events:none;color:#f0d7c8;text-shadow:0 2px 4px #000;font:700 11px Oswald;letter-spacing:1.5px}
+.combat-topline span{padding:7px 10px;background:#170c0cce;border:1px solid #78332d}
+#combat-ability{color:#ff9b76}
+.weapon-dock{position:absolute;z-index:3;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:6px;max-width:calc(100% - 24px);padding:7px;background:#120a0ad9;border:1px solid #70302d;backdrop-filter:blur(4px)}
+.weapon-slot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:74px;padding:8px 9px;background:#211313;border:1px solid #56302c;color:#cbb5a7}
+.weapon-slot small{position:absolute;top:3px;left:5px;color:#e65a50;font:700 9px Oswald}
+.weapon-slot b{font:700 16px Oswald;color:#f0d2c2}
+.weapon-slot span{font:700 8px Oswald;white-space:nowrap}
+.weapon-slot.active{background:#541d1e;border-color:#e34c49;box-shadow:inset 0 -3px #d52b35}
+.game-hint{max-width:calc(100% - 24px);flex-wrap:wrap;bottom:67px}
+.touch-controls{z-index:4}
+@media(max-width:800px){
+ .game-toolbar{align-items:flex-start}
+ .game-hud{justify-content:flex-start;gap:9px}
+ .hud-stat{min-width:auto;gap:5px}
+ .hud-health{width:clamp(48px,14vw,82px)}
+ .weapon-dock{bottom:8px;gap:3px;padding:4px;max-width:calc(100% - 12px)}
+ .weapon-slot{min-width:clamp(48px,15vw,70px);padding:8px 4px 6px}
+ .weapon-slot span{font-size:7px}
+ .weapon-slot b{font-size:13px}
+ .combat-topline{top:7px;left:7px;right:7px}
+ .combat-topline span{font-size:9px;padding:5px 7px}
+}
+@media(max-width:480px){
+ .game-hud{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+ .hud-stat{min-width:0}
+ .hud-timer{position:absolute;right:14px;top:12px;font-size:25px;text-shadow:0 2px 5px #000}
+ .weapon-slot{min-width:0;flex:1}
+ .weapon-slot span{white-space:normal;text-align:center;line-height:1.05}
+ .weapon-dock{width:calc(100% - 12px)}
+}
