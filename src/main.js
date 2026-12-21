@@ -9,16 +9,19 @@ const weapons = [
   {id:'m4',name:'M4A1',rarity:'Редкий',price:1800,damage:23,rate:105,spread:.025,mag:30,reserve:120,reload:1.4,speed:24,mark:'M4'},
   {id:'shotgun',name:'Дробовик',rarity:'Эпик',price:3800,damage:17,rate:650,spread:.19,pellets:8,mag:8,reserve:48,reload:1.9,speed:19,mark:'12G'},
   {id:'rifle',name:'Снайперская винтовка',rarity:'Легендарный',price:8500,damage:115,rate:900,spread:.002,mag:5,reserve:30,reload:2.1,speed:34,mark:'SR'},
-  {id:'molotov',name:'Коктейль Молотова',rarity:'Эпик',price:5200,damage:65,rate:850,spread:.025,mag:3,reserve:12,reload:1.25,speed:11,explosive:true,mark:'🔥'}
+  {id:'molotov',name:'Коктейль Молотова',rarity:'Эпик',price:5200,damage:65,rate:850,spread:.025,mag:3,reserve:12,reload:1.25,speed:11,explosive:true,mark:'🔥'},
+  {id:'minigun',name:'Миниган',rarity:'Легендарный',price:18000,damage:10,rate:72,spread:.075,mag:120,reserve:480,reload:3.2,speed:27,mark:'M134'}
 ];
 const fighters = [
   {id:'klimov',name:'Климов',rarity:'Обычный',price:0,desc:'Сбалансированный боец. Быстрая перезарядка и точная стрельба.',mark:'K',hp:105,speed:5.8,color:0x5c3030,damage:1.08,armor:8,ability:'Нет',style:'soldier'},
   {id:'tretyak',name:'Третьяк младший',rarity:'Редкий',price:2200,desc:'Разведчик: быстрее перемещается и резко ускоряется по E.',mark:'T',hp:88,speed:7.25,color:0x455b53,damage:.94,armor:0,ability:'Нет',style:'scout'},
   {id:'shitikov',name:'Шитиков',rarity:'Эпик',price:4800,desc:'Тяжёлый штурмовик с большим запасом здоровья и бронёй.',mark:'Ш',hp:155,speed:4.9,color:0x55504a,damage:1.12,armor:28,ability:'Нет',style:'heavy'},
   {id:'smolyakov',name:'Смоляков',rarity:'Легендарный',price:11500,desc:'Штурмовик: усиленный урон и ударная волна против орды.',mark:'С',hp:118,speed:5.85,color:0x8c342b,damage:1.28,armor:10,ability:'Ударная волна',style:'veteran'},
+  {id:'felix',name:'Феликс',rarity:'Редкий',price:6200,desc:'Мобильный полевой медик. Лёгкая экипировка, быстрый шаг и уверенная стрельба.',mark:'Ф',hp:112,speed:6.65,color:0x526b5c,damage:1.02,armor:12,ability:'Нет',style:'felix'},
+  {id:'boris',name:'Борис',rarity:'Эпик',price:7900,desc:'Тяжёлый инженер в усиленной броне. Медленнее, зато выдерживает много ударов.',mark:'Б',hp:188,speed:4.35,color:0x625747,damage:1.16,armor:32,ability:'Нет',style:'boris'},
   {id:'timofey',name:'Тимофей Лу́ковский',rarity:'Секретный',price:0,desc:'Гигантский толстяк. Очень крепкий, но оружие в руки не берёт и стрелять не умеет.',mark:'ТЛ',hp:245,speed:3.25,color:0x76513f,damage:.82,armor:34,ability:'Тяжёлый удар',style:'timofey',secret:true}
 ];
-const defaults = {gameMode:'survival',pathProgress:0,map:'quarantine',nickname:'Боец Грошанских',coins:200,stars:0,wins:0,kills:0,cratesOpened:0,claimedMissions:[],difficulty:'normal',ownedWeapons:['ak'],weapon:'ak',ownedFighters:['klimov'],fighter:'klimov',freeCrates:0};
+const defaults = {gameMode:'survival',pathProgress:0,map:'quarantine',nickname:'Боец Грошанских',coins:200,stars:0,wins:0,kills:0,cratesOpened:0,claimedMissions:[],difficulty:'normal',ownedWeapons:['ak'],weapon:'ak',ownedFighters:['klimov'],fighter:'klimov',freeCrates:0,fullControlUnlocked:false};
 const difficultyModes={easy:{label:'Лёгкая',spawn:.78,hp:.82,speed:.84,damage:.78,reward:.8,playerHp:1.15,desc:'Меньше заражённых, медленнее орда и больше здоровья.'},normal:{label:'Нормальная',spawn:1,hp:1,speed:1,damage:1,reward:1,playerHp:1,desc:'Сбалансированная сложность для обычного прохождения.'},hard:{label:'Тяжёлая',spawn:1.28,hp:1.22,speed:1.16,damage:1.2,reward:1.5,playerHp:.9,desc:'Орда быстрее и опаснее, зато награда выше.'}};
 const difficultySettings=()=>difficultyModes[state.difficulty]||difficultyModes.normal;
 const missions=[{id:'kills-25',title:'Зачистка',desc:'Убей 25 заражённых',target:25,reward:250,progress:()=>state.kills},{id:'wins-2',title:'Дожить до рассвета',desc:'Выиграй 2 раунда',target:2,reward:400,progress:()=>state.wins},{id:'crates-3',title:'Снабжение',desc:'Открой 3 ящика',target:3,reward:300,progress:()=>state.cratesOpened}];
@@ -69,6 +72,7 @@ $('#cheat-input').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const
  if(code==='GERMAN'){state.coins+=999999;save();toast('ЧИТ АКТИВИРОВАН: +999 999 МОНЕТ');}
  else if(code==='LUKOVSKI'){if(!state.ownedFighters.includes('timofey')){state.ownedFighters.push('timofey');state.fighter='timofey';save();renderCatalog();toast('СЕКРЕТНЫЙ БОЕЦ РАЗБЛОКИРОВАН: ТИМОФЕЙ ЛУКОВСКИЙ');}else toast('ТИМОФЕЙ УЖЕ В ТВОЕЙ КОМАНДЕ');}
  else if(code==='MIKRUHA'){state.freeCrates+=2;save();toast('МИКРУХА: +2 БЕСПЛАТНЫХ ЯЩИКА');}
+ else if(code==='100% FULL CONTROL'){state.fullControlUnlocked=true;save();if(game&&game.openControlPanel)game.openControlPanel();toast('FULL CONTROL АКТИВИРОВАН · ДОСТУП К ПАНЕЛИ УПРАВЛЕНИЯ');}
  else if(code){toast('НЕИЗВЕСТНЫЙ ЧИТ-КОД');}});
 $('#reset-save').addEventListener('click',()=>{if(confirm('Удалить весь локальный прогресс?')){localStorage.removeItem(STORAGE);state={...defaults};save();renderCatalog();toast('Сохранение сброшено.');}});
 $('#leave-game').addEventListener('click',()=>{if(game){if(!finished)endGame('Вы покинули территорию.','Раунд завершён',false);game.cleanup();game=null;}showView('home');});
@@ -123,10 +127,28 @@ function makeCharacter(color,scale=1,variant='klimov'){
  weaponParts.push(part(root,new THREE.BoxGeometry(.12,.12,.82),metal,.36,1.18,-.72));
  weaponParts.push(part(root,new THREE.BoxGeometry(.1,.22,.19),dark,.36,1.0,-.52));
  weaponParts.push(part(root,new THREE.BoxGeometry(.08,.07,.22),metal,.36,1.25,-1.13));
+ if(state.weapon==='minigun'){weaponParts.forEach(p=>p.visible=false);const gm=mat(0x25292b,.32,.82),gd=mat(0x111416,.5,.5),br=mat(0x806344,.5,.65);part(root,new THREE.BoxGeometry(.27,.24,.46),gm,.36,1.16,-.63);part(root,new THREE.CylinderGeometry(.18,.18,.2,16),gd,.36,.98,-.66,Math.PI/2);for(let n=0;n<6;n++){const a=n*Math.PI/3,x=.36+Math.cos(a)*.095,y=1.17+Math.sin(a)*.095;part(root,new THREE.CylinderGeometry(.035,.035,.68,8),gm,x,y,-1.12,Math.PI/2);part(root,new THREE.CylinderGeometry(.045,.045,.045,8),br,x,y,-1.47,Math.PI/2);}part(root,new THREE.BoxGeometry(.1,.23,.16),gd,.36,.91,-.9);part(root,new THREE.BoxGeometry(.2,.12,.22),br,.36,1.32,-.68);}
  if(variant==='soldier'){part(root,new THREE.BoxGeometry(.64,.22,.58),mat(0x302a27),0,1.91,.01);part(root,new THREE.BoxGeometry(.72,.12,.48),mat(0x8a6c45),0,1.34,-.03);}
  else if(variant==='scout'){part(root,new THREE.BoxGeometry(.67,.22,.56),mat(0x283c37),0,1.88,.02);part(root,new THREE.BoxGeometry(.34,.42,.24),mat(0x293d39),0,1.02,.34);part(root,new THREE.BoxGeometry(.24,.18,.24),mat(0x9b8a69),-.35,1.4,0);part(root,new THREE.BoxGeometry(.24,.18,.24),mat(0x9b8a69),.35,1.4,0);}
  else if(variant==='heavy'){part(root,new THREE.BoxGeometry(.9,.35,.57),mat(0x343b3c),0,1.42,.02);part(root,new THREE.BoxGeometry(.74,.27,.58),mat(0x77736a),0,1.92,.02);part(root,new THREE.BoxGeometry(.34,.18,.34),mat(0x242729),0,1.77,-.22);}
  else if(variant==='veteran'){part(root,new THREE.SphereGeometry(.29,14,10),mat(0x642b25),0,1.94,.01);part(root,new THREE.BoxGeometry(.74,.13,.52),mat(0x9a4033),0,1.45,-.02);part(root,new THREE.BoxGeometry(.2,.14,.12),mat(0xd0a36b),-.42,1.42,-.02);part(root,new THREE.BoxGeometry(.2,.14,.12),mat(0xd0a36b),.42,1.42,-.02);}
+ else if(variant==='felix'){
+   const teal=mat(0x263e39),olive=mat(0x9a9270),cream=mat(0xb4a58c);
+   part(root,new THREE.BoxGeometry(.72,.25,.58),teal,0,1.9,.02);part(root,new THREE.BoxGeometry(.48,.12,.08),cream,0,1.42,-.34);
+   for(const x of [-.31,.31])part(root,new THREE.BoxGeometry(.2,.22,.18),mat(0x8c332d),x,1.08,-.32);
+   part(root,new THREE.BoxGeometry(.42,.56,.27),teal,0,1.12,.34);part(root,new THREE.BoxGeometry(.28,.08,.08),olive,0,1.78,-.29);
+   for(const x of [-.14,.14])part(root,new THREE.BoxGeometry(.12,.07,.045),mat(0x171d1d,.3,.5),x,1.79,-.29);
+   part(root,new THREE.BoxGeometry(.16,.18,.16),metal,.4,1.28,.08);
+ }
+ else if(variant==='boris'){
+   const armor=mat(0x3c4140),sand=mat(0x9b8054),orange=mat(0xc05b32);
+   part(root,new THREE.BoxGeometry(.9,.38,.62),armor,0,1.43,.02);part(root,new THREE.BoxGeometry(.76,.25,.59),sand,0,1.92,.02);
+   part(root,new THREE.BoxGeometry(.72,.12,.08),orange,0,1.46,-.35);
+   for(const x of [-.43,.43]){part(root,new THREE.BoxGeometry(.34,.3,.42),armor,x,1.36,.02);part(root,new THREE.BoxGeometry(.23,.18,.18),sand,x,1.05,-.3);part(root,new THREE.BoxGeometry(.22,.2,.3),metal,x,.3,-.03);}
+   part(root,new THREE.BoxGeometry(.28,.2,.28),mat(0x292d2e),0,1.78,-.27);part(root,new THREE.BoxGeometry(.52,.1,.48),mat(0x242729),0,1.99,.02);
+   for(let i=0;i<4;i++)part(root,new THREE.BoxGeometry(.11,.18,.08),sand,-.28+i*.19,1.04,-.34);
+   part(root,new THREE.BoxGeometry(.5,.58,.24),mat(0x343936),0,1.08,.34);
+ }
  else if(variant==='timofey'){
    torso.visible=false;
    for(const p of weaponParts)p.visible=false;
@@ -346,11 +368,11 @@ function startGame(){
  const raycaster=new THREE.Raycaster(),ground=new THREE.Plane(new THREE.Vector3(0,1,0),0);
  function resize(){const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/Math.max(h,1);camera.position.set(0,18,16.5);camera.lookAt(0,0,0);camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
  resize();const ro=new ResizeObserver(resize);ro.observe(host);
- function spawnZombie(){
- if(zombies.length>=Math.round((isBossMode?20:34)*mode.spawn))return;
+ function spawnZombie(force=false,forcedKind=null){
+ if(!force&&zombies.length>=Math.round((isBossMode?20:34)*mode.spawn))return;
  const spawn=findZombieSpawn();if(!spawn)return;
  const z=new THREE.Group();
- const roll=Math.random();const kind=isBossMode&&!bossSpawned?'boss':roll<.15?'brute':roll<.39?'runner':'walker';if(kind==='boss')bossSpawned=true;
+ const roll=Math.random();const kind=forcedKind||(isBossMode&&!bossSpawned?'boss':roll<.15?'brute':roll<.39?'runner':'walker');if(!['walker','runner','brute','boss'].includes(kind))return;if(kind==='boss')bossSpawned=true;
  const skin=kind==='brute'?0x53634b:kind==='runner'?0x8a9870:0x71866a;
  const flesh=new THREE.MeshStandardMaterial({color:skin,roughness:.88});
  const rotten=new THREE.MeshStandardMaterial({color:0x343b30,roughness:.94});
@@ -436,9 +458,43 @@ function darken(material){return material;}
  function keyup(e){keys[e.code]=false;}
  const onDown=e=>{if(e.button===0){mouseDown=true;onPointer(e);}};const onUp=()=>mouseDown=false;
  renderer.domElement.addEventListener('pointermove',onPointer);renderer.domElement.addEventListener('pointerdown',onDown);window.addEventListener('pointerup',onUp);window.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup);
- const cleanup=()=>{cancelAnimationFrame(raf);ro.disconnect();renderer.domElement.removeEventListener('pointermove',onPointer);renderer.domElement.removeEventListener('pointerdown',onDown);window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('pointerup',onUp);touchUI.remove();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){for(const m of (Array.isArray(o.material)?o.material:[o.material])){if(m.map)m.map.dispose();m.dispose();}}});renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};
- game={cleanup,scene,renderer,player,selectWeapon};
+ const cleanup=()=>{cancelAnimationFrame(raf);ro.disconnect();renderer.domElement.removeEventListener('pointermove',onPointer);renderer.domElement.removeEventListener('pointerdown',onDown);window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('pointerup',onUp);touchUI.remove();adminToggle.remove();adminPanel.remove();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){for(const m of (Array.isArray(o.material)?o.material:[o.material])){if(m.map)m.map.dispose();m.dispose();}}});renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};
+ const adminToggle=document.createElement('button');adminToggle.type='button';adminToggle.className='admin-toggle';adminToggle.textContent='FULL CONTROL';adminToggle.hidden=!state.fullControlUnlocked;host.parentElement.appendChild(adminToggle);
+ const adminPanel=document.createElement('section');adminPanel.className='admin-panel';adminPanel.hidden=true;adminPanel.innerHTML=`
+ <header><div><small>CHEAT CONSOLE / GOD MODE</small><h2>FULL CONTROL</h2></div><button type="button" data-admin="close" aria-label="Закрыть">×</button></header>
+ <div class="admin-grid">
+  <section><h3>ЭКОНОМИКА</h3><div class="admin-row"><input id="admin-coins" type="number" value="${state.coins}" min="0"><button data-admin="coins-set">УСТАНОВИТЬ</button></div><div class="admin-row"><button data-admin="coins-minus">− 1 000</button><button data-admin="coins-plus">+ 1 000</button><button data-admin="coins-max">MAX</button></div></section>
+  <section><h3>БОЕЦ</h3><div class="admin-row"><button data-admin="heal">ПОЛНОЕ HP</button><button data-admin="damage">1 HP</button></div><div class="admin-row"><button data-admin="ammo">БЕСКОНЕЧНЫЕ ПАТРОНЫ</button></div><div class="admin-row"><button data-admin="time-plus">+60 СЕК</button><button data-admin="time-minus">−60 СЕК</button></div></section>
+  <section><h3>ОРДА / СПАВН</h3><div class="admin-row"><select id="admin-zombie"><option value="walker">Обычный</option><option value="runner">Бегун</option><option value="brute">Тяжёлый</option><option value="boss">Главарь</option></select><button data-admin="spawn-one">СПАВН ×1</button></div><div class="admin-row"><button data-admin="spawn-five">СПАВН ×5</button><button data-admin="spawn-ten">СПАВН ×10</button><button data-admin="clear-zombies">УБРАТЬ ВСЕХ</button></div></section>
+  <section><h3>АРСЕНАЛ</h3><div class="admin-row"><select id="admin-weapon">${weapons.map(w=>'<option value="'+w.id+'">'+w.name+'</option>').join('')}</select><button data-admin="weapon-add">ДОБАВИТЬ</button><button data-admin="weapon-remove">УБРАТЬ</button></div></section>
+  <section><h3>КОЛЛЕКЦИЯ БОЙЦОВ</h3><div class="admin-row"><select id="admin-fighter">${fighters.map(f=>'<option value="'+f.id+'">'+f.name+'</option>').join('')}</select><button data-admin="fighter-add">ОТКРЫТЬ</button><button data-admin="fighter-remove">ЗАКРЫТЬ</button></div><p>Новый боец появится в выборе после следующего запуска раунда.</p></section>
+  <section><h3>ПРЕДМЕТЫ</h3><div class="admin-row"><button data-admin="crates-plus">+10 ЯЩИКОВ</button><button data-admin="crates-minus">−1 ЯЩИК</button><button data-admin="reset-ammo">СБРОС ПАТРОНОВ</button></div></section>
+ </div><footer><span id="admin-status">РЕЖИМ ПОЛНОГО КОНТРОЛЯ АКТИВЕН</span><button data-admin="close">ЗАКРЫТЬ МЕНЮ</button></footer>`;
+ host.parentElement.appendChild(adminPanel);
+ const adminStatus=msg=>{const el=adminPanel.querySelector('#admin-status');if(el)el.textContent=msg;};
+ const openControlPanel=()=>{if(!state.fullControlUnlocked)return;adminPanel.hidden=false;paused=true;adminToggle.textContent='ЗАКРЫТЬ FULL CONTROL';};
+ const closeControlPanel=()=>{adminPanel.hidden=true;adminToggle.textContent='FULL CONTROL';paused=false;last=performance.now();};
+ adminToggle.addEventListener('click',()=>adminPanel.hidden?openControlPanel():closeControlPanel());
+ adminPanel.addEventListener('click',e=>{const b=e.target.closest('[data-admin]');if(!b)return;const action=b.dataset.admin,wid=adminPanel.querySelector('#admin-weapon').value,fid=adminPanel.querySelector('#admin-fighter').value,kind=adminPanel.querySelector('#admin-zombie').value;
+ if(action==='close'){closeControlPanel();return;}
+ if(action==='coins-set')state.coins=Math.max(0,Math.floor(Number(adminPanel.querySelector('#admin-coins').value)||0));
+ if(action==='coins-plus')state.coins+=1000;if(action==='coins-minus')state.coins=Math.max(0,state.coins-1000);if(action==='coins-max')state.coins=999999999;
+ if(action==='heal')hp=maxHp;if(action==='damage')hp=1;
+ if(action==='ammo'){Object.values(ammo).forEach(a=>{a.mag=9999;a.reserve=99999;});reloadTimer=0;}
+ if(action==='reset-ammo')Object.entries(ammo).forEach(([id,a])=>{const w=weapons.find(x=>x.id===id);a.mag=w.mag;a.reserve=w.reserve;});
+ if(action==='time-plus')time+=60;if(action==='time-minus')time=Math.max(1,time-60);
+ if(action==='spawn-one')spawnZombie(true,kind);if(action==='spawn-five')for(let n=0;n<5;n++)spawnZombie(true,kind);if(action==='spawn-ten')for(let n=0;n<10;n++)spawnZombie(true,kind);
+ if(action==='clear-zombies'){zombies.forEach(z=>scene.remove(z));zombies.length=0;bossSpawned=false;}
+ if(action==='weapon-add'&&!state.ownedWeapons.includes(wid))state.ownedWeapons.push(wid);
+ if(action==='weapon-remove'){state.ownedWeapons=state.ownedWeapons.filter(x=>x!==wid);if(state.weapon===wid){state.weapon='ak';if(!state.ownedWeapons.includes('ak'))state.ownedWeapons.push('ak');}}
+ if(action==='fighter-add'&&!state.ownedFighters.includes(fid))state.ownedFighters.push(fid);
+ if(action==='fighter-remove'){state.ownedFighters=state.ownedFighters.filter(x=>x!==fid);if(state.fighter===fid)state.fighter='klimov';if(!state.ownedFighters.includes('klimov'))state.ownedFighters.push('klimov');}
+ if(action==='crates-plus')state.freeCrates+=10;if(action==='crates-minus')state.freeCrates=Math.max(0,state.freeCrates-1);
+ save();renderCatalog();updateHud();renderWeaponDock();adminPanel.querySelector('#admin-coins').value=state.coins;adminStatus('ВЫПОЛНЕНО: '+action.toUpperCase().replaceAll('-',' '));
+ });
+ const adminApi={setCoins(value){state.coins=Math.max(0,Math.floor(Number(value)||0));save();},spawnZombie:(kind='walker',count=1)=>{for(let n=0;n<Math.min(30,count);n++)spawnZombie(true,kind);},clearZombies(){zombies.forEach(z=>scene.remove(z));zombies.length=0;bossSpawned=false;},heal(){hp=maxHp;updateHud();},openControlPanel,closeControlPanel};
+ game={cleanup,scene,renderer,player,selectWeapon,adminApi,openControlPanel};
  $('#overlay-action').onclick=()=>{if(finished){cleanup();game=null;startGame();return;}if(paused){paused=false;$('#game-overlay').classList.add('hidden');return;}$('#game-overlay').classList.add('hidden');running=true;last=performance.now();};
  $('#game-overlay').classList.remove('hidden');overlay(isBossMode?'Охота на главаря':'Ночь начинается.',isBossMode?'Уничтожь главаря орды за 90 секунд. Сложность определяет размер орды.':'Продержись 59 секунд. Двигайся, держи дистанцию и стреляй по приближающейся орде.','MISSION READY','В бой');
- updateHud();frame(performance.now());
+ updateHud();frame(performance.now());if(state.fullControlUnlocked&&game&&game.openControlPanel)game.openControlPanel();
 }
