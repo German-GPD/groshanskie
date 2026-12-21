@@ -151,7 +151,7 @@ function makeCharacter(color,scale=1,variant='klimov'){
  }
  else if(variant==='timofey'){
    torso.visible=false;
-   for(const p of weaponParts)p.visible=false;
+   for(const p of weaponParts)p.visible=false;for(const p of minigunParts)p.visible=false;
    const shirt=mat(0x704638),belly=mat(0x96705b),belt=mat(0x252326),buckle=mat(0xb28a4f,.42,.55);
    part(root,new THREE.SphereGeometry(.66,24,18),shirt,0,1.08,.015);
    part(root,new THREE.SphereGeometry(.51,18,16),belly,0,.96,-.365);
