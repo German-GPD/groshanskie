@@ -190,3 +190,70 @@ footer{border-color:#513a2b;color:#947e68;font:700 11px Oswald;letter-spacing:1.
  .nav-btn{font-size:12px;padding:10px 13px}.hero-copy h1{font-size:42px}.hero-copy{padding:30px 19px}
  .page-heading h1{font-size:45px}.section-head h2{font-size:25px}.crate-odds{gap:12px;font-size:18px}
 }
+
+
+@import url('https://fonts.googleapis.com/css2?family=Rubik+Wet+Paint&family=Oswald:wght@500;600;700&display=swap');
+:root{--bg:#090807;--panel:#17110f;--panel2:#241512;--line:#54251f;--text:#e9dfd4;--muted:#a58d80;--accent:#c51f26;--red:#e11d2e}
+body{background:radial-gradient(ellipse at 50% 0%,#4b1114 0,transparent 42%),radial-gradient(ellipse at 90% 65%,#34100d55 0,transparent 34%),repeating-linear-gradient(3deg,#ffffff04 0 1px,transparent 1px 5px),#090807}
+body:before{opacity:.22;mix-blend-mode:overlay}
+.topbar{background:linear-gradient(90deg,#1b0e0d,#100b0a 55%,#1d0d0c);border-color:#6a2523;box-shadow:0 7px 25px #0009}
+.topbar:after{height:4px;background:linear-gradient(90deg,#7c1119,#e12c30 28%,transparent 55%,#7c1119)}
+.brand{font:700 19px 'Rubik Wet Paint',cursive;letter-spacing:1.5px;text-shadow:2px 3px #4c090d}
+.brand-mark{background:#8d1019;border:2px solid #d34b42;color:#f5d6c9;box-shadow:inset 0 0 0 3px #3c090d}
+.brand small{font:700 10px Oswald;letter-spacing:3px;color:#c26a5d}
+.top-stats span{color:#e24b43}.player-chip{background:#291311;border-color:#78302a}
+.main-nav{border-color:#54201d}
+.nav-btn{background:#1b100f;border-color:#4b211d;color:#c2a99a;font:700 14px Oswald;letter-spacing:1.4px;clip-path:polygon(0 0,95% 0,100% 20%,98% 100%,3% 96%)}
+.nav-btn.active,.nav-btn:hover{color:#fff0e8;background:linear-gradient(180deg,#8b171e,#3e0c10);border-color:#d23b3d;box-shadow:inset 0 -4px #e04b43,0 0 16px #a20d1744}
+.hero-panel{background:linear-gradient(100deg,#170e0d 0%,#28110f 52%,#100b0a 100%);border:2px solid #6c2823;box-shadow:0 18px 50px #000c,inset 0 0 65px #5b090b33}
+.hero-panel:before{inset:7px;border:1px solid #9c393333}
+.hero-copy h1,.page-heading h1{font-family:'Rubik Wet Paint',Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(58px,8.5vw,116px);line-height:.9;letter-spacing:-1px;color:#eee0d5;text-shadow:4px 5px 0 #450b0e,7px 9px 0 #090605,0 0 24px #d21c2833}
+.hero-copy h1 span{color:#c91d2b;text-shadow:3px 4px 0 #4a080c,6px 7px #090605}
+.hero-desc{color:#c6aea0;font-size:16px}
+.hero-art{background:radial-gradient(ellipse at 50% 70%,#6f1718 0,#3b1111 26%,#1b0e0d 68%),#130b0a;border-left:2px solid #69231f}
+.hero-art:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 18% 0%,#a3131b77 0,transparent 24%),radial-gradient(ellipse at 83% 18%,#8d101966 0,transparent 19%),linear-gradient(180deg,transparent 50%,#080505cc)}
+.art-grid{opacity:.16}.art-sun{width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,#9d2221 0,#621114 48%,#250b0c 72%,transparent 73%);filter:blur(4px);opacity:.85;box-shadow:0 0 110px #a40c1d77}
+.art-label{z-index:2;background:#100807dd;border-color:#87302a;color:#e3a18f;font:700 14px Oswald;letter-spacing:3px}
+.art-cross{display:none!important}
+.btn{font:700 16px Oswald;letter-spacing:1.5px;text-transform:uppercase;border-color:#87302a}
+.btn-primary{background:linear-gradient(180deg,#d62d35,#811018);border-color:#f05a54;color:#fff0e8;box-shadow:inset 0 1px #ffaaa0,0 5px 0 #3c090d,0 0 22px #a10c1c55}
+.btn-primary:hover{background:linear-gradient(180deg,#ef3d43,#9b121b)}.btn-quiet{background:#21100f;color:#e9d8cb;border-color:#70302a}
+.eyebrow{color:#ed554d;font:700 12px Oswald;letter-spacing:3px}
+.section-head{border-left:4px solid #c42a31;padding-left:14px}
+.section-head h2,.game-toolbar h2{font:700 32px Oswald;text-transform:uppercase;letter-spacing:1px}
+.feature-card,.catalog-card,.record-card,.profile-panel,.mission-card,.difficulty-card{background:linear-gradient(145deg,#261513,#120d0c 75%);border:1px solid #612a25;box-shadow:inset 0 1px #ffffff08,0 9px 24px #0008}
+.feature-card:after,.catalog-card:after,.mission-card:after,.difficulty-card:after{background:#c21e2a;height:4px;width:38px}
+.feature-icon{background:#3a1716;color:#ed5149;border:1px solid #85332d}
+.feature-card h3{font:700 19px Oswald;text-transform:uppercase}.feature-card p,.catalog-card p,.mission-card p,.difficulty-card p{color:#bda69a;font-size:14px}
+.text-btn{color:#f06b5b;font:700 14px Oswald;letter-spacing:1px}
+.page-heading{border-bottom:1px solid #59221f}.page-heading h1{font-size:clamp(54px,7vw,92px)}
+.page-heading:after{width:180px;height:5px;background:linear-gradient(90deg,#c51f2b,#5a1015)}
+.catalog-card{border-width:1px 1px 3px;border-bottom-color:#9c292a}.catalog-card .item-mark{color:#e04743;text-shadow:2px 3px #40090c}
+.catalog-card h3,.crate-copy h2{font:700 29px Oswald;text-transform:uppercase}
+.price,.mission-reward,.difficulty-tag{color:#f07158}
+.small-btn{background:linear-gradient(#501c1b,#240e0e);border:1px solid #9a3a32;color:#ffe7dc;font:700 13px Oswald}.small-btn.equipped{background:#6a171b;color:#fff0e5;border-color:#e4514b}
+.game-frame{border:2px solid #8e302b;box-shadow:0 0 0 5px #160d0c,0 18px 45px #000b}
+.game-overlay{background:#090303d9;backdrop-filter:blur(2px)}
+.overlay-card{background:linear-gradient(145deg,#351514,#160b0a);border:2px solid #a43a35;box-shadow:0 16px 55px #000d,inset 0 0 0 5px #ffffff08}
+.overlay-card h2{font:400 38px 'Rubik Wet Paint',Impact,sans-serif;text-transform:uppercase;color:#f0dfd4;text-shadow:3px 4px #560c11}
+.overlay-card p:not(.eyebrow){color:#c7aea0;font-size:14px}
+.game-hint{background:#100706ed;border-color:#742b26}.game-hint span{color:#ff7a69;border-color:#9e3b32}
+.game-bottom{color:#d1b3a2;font:700 13px Oswald}
+.record-card span{color:#c39b8d;font:700 13px Oswald}.record-card strong{font:700 52px 'Rubik Wet Paint',Impact;color:#e34b48;text-shadow:3px 4px #4a0b0e}
+.profile-panel h2{font:700 31px Oswald;text-transform:uppercase}.name-field{font:700 14px Oswald}.name-field input{background:#100908;border-color:#79312b}
+footer{border-color:#57231f;color:#a78375;font:700 12px Oswald}
+.toast{background:#3b1112;border:1px solid #d34840;color:#ffe1d2;font:700 15px Oswald}
+.difficulty-chip{border-color:#b23b35;color:#ff7968}
+.crate-feature{background:linear-gradient(120deg,#301514,#120b0a);border:2px solid #78302a}
+.crate-visual{background:linear-gradient(145deg,#4b1b18,#1a0d0c);border:2px solid #a24a36;box-shadow:inset 0 0 45px #000b}
+.crate-visual span{font:400 112px 'Rubik Wet Paint',Impact;color:#d82c35;text-shadow:5px 6px #4a090d}
+.crate-visual i{font:700 13px Oswald;color:#f0b5a0}
+.crate-odds{font:700 23px Oswald;color:#f06b5c}.crate-odds b{font:700 12px Oswald;color:#c5a89a}
+.mission-card h3,.difficulty-card h3{font:700 27px Oswald;text-transform:uppercase}
+.mission-progress{background:#4b2421;height:7px}.mission-progress i{background:linear-gradient(90deg,#781016,#e63c43)}
+.difficulty-card.selected{border:2px solid #d94743;background:linear-gradient(145deg,#451918,#1c0d0c);box-shadow:0 0 25px #a3131c44}
+.hud-timer{color:#f06459;font:700 30px Oswald}.hud-health{background:#4d1719;border:1px solid #98332f}.hud-health i{background:linear-gradient(90deg,#861018,#f04a4d)}
+.hero-panel,.crate-feature,.overlay-card{position:relative;overflow:hidden}
+.hero-panel:after,.crate-feature:after{content:"";position:absolute;top:0;right:9%;width:7px;height:66px;background:linear-gradient(#a90f1c,#5c080d 65%,transparent);clip-path:polygon(0 0,100% 0,85% 72%,60% 100%,38% 70%,20% 91%);opacity:.8;pointer-events:none}
+@media(max-width:800px){.hero-copy h1{font-size:clamp(49px,11vw,76px)}.page-heading h1{font-size:clamp(48px,10vw,70px)}}
+@media(max-width:480px){.hero-copy h1{font-size:47px;line-height:.95}.page-heading h1{font-size:48px}.section-head h2{font-size:27px}.overlay-card h2{font-size:31px}}
