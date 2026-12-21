@@ -122,12 +122,12 @@ function makeCharacter(color,scale=1,variant='klimov'){
  part(root,new THREE.BoxGeometry(.16,.12,.08),metal,.13,1.88,-.27);
  //
  // Rifle aligned with the face/front direction.
- part(root,new THREE.BoxGeometry(.13,.13,.46),leather,.36,1.13,-.25);
- const weaponParts=[];
+ weaponParts.push(part(root,new THREE.BoxGeometry(.13,.13,.46),leather,.36,1.13,-.25));
+ const weaponParts=[],minigunParts=[];
  weaponParts.push(part(root,new THREE.BoxGeometry(.12,.12,.82),metal,.36,1.18,-.72));
  weaponParts.push(part(root,new THREE.BoxGeometry(.1,.22,.19),dark,.36,1.0,-.52));
  weaponParts.push(part(root,new THREE.BoxGeometry(.08,.07,.22),metal,.36,1.25,-1.13));
- if(state.weapon==='minigun'){weaponParts.forEach(p=>p.visible=false);const gm=mat(0x25292b,.32,.82),gd=mat(0x111416,.5,.5),br=mat(0x806344,.5,.65);part(root,new THREE.BoxGeometry(.27,.24,.46),gm,.36,1.16,-.63);part(root,new THREE.CylinderGeometry(.18,.18,.2,16),gd,.36,.98,-.66,Math.PI/2);for(let n=0;n<6;n++){const a=n*Math.PI/3,x=.36+Math.cos(a)*.095,y=1.17+Math.sin(a)*.095;part(root,new THREE.CylinderGeometry(.035,.035,.68,8),gm,x,y,-1.12,Math.PI/2);part(root,new THREE.CylinderGeometry(.045,.045,.045,8),br,x,y,-1.47,Math.PI/2);}part(root,new THREE.BoxGeometry(.1,.23,.16),gd,.36,.91,-.9);part(root,new THREE.BoxGeometry(.2,.12,.22),br,.36,1.32,-.68);}
+ const gm=mat(0x25292b,.32,.82),gd=mat(0x111416,.5,.5),br=mat(0x806344,.5,.65),mg=(...args)=>{const p=part(...args);minigunParts.push(p);return p;};mg(root,new THREE.BoxGeometry(.27,.24,.46),gm,.36,1.16,-.63);mg(root,new THREE.CylinderGeometry(.18,.18,.2,16),gd,.36,.98,-.66,Math.PI/2);for(let n=0;n<6;n++){const a=n*Math.PI/3,x=.36+Math.cos(a)*.095,y=1.17+Math.sin(a)*.095;mg(root,new THREE.CylinderGeometry(.035,.035,.68,8),gm,x,y,-1.12,Math.PI/2);mg(root,new THREE.CylinderGeometry(.045,.045,.045,8),br,x,y,-1.47,Math.PI/2);}mg(root,new THREE.BoxGeometry(.1,.23,.16),gd,.36,.91,-.9);mg(root,new THREE.BoxGeometry(.2,.12,.22),br,.36,1.32,-.68);minigunParts.forEach(p=>p.visible=state.weapon==='minigun');weaponParts.forEach(p=>p.visible=state.weapon!=='minigun');
  if(variant==='soldier'){part(root,new THREE.BoxGeometry(.64,.22,.58),mat(0x302a27),0,1.91,.01);part(root,new THREE.BoxGeometry(.72,.12,.48),mat(0x8a6c45),0,1.34,-.03);}
  else if(variant==='scout'){part(root,new THREE.BoxGeometry(.67,.22,.56),mat(0x283c37),0,1.88,.02);part(root,new THREE.BoxGeometry(.34,.42,.24),mat(0x293d39),0,1.02,.34);part(root,new THREE.BoxGeometry(.24,.18,.24),mat(0x9b8a69),-.35,1.4,0);part(root,new THREE.BoxGeometry(.24,.18,.24),mat(0x9b8a69),.35,1.4,0);}
  else if(variant==='heavy'){part(root,new THREE.BoxGeometry(.9,.35,.57),mat(0x343b3c),0,1.42,.02);part(root,new THREE.BoxGeometry(.74,.27,.58),mat(0x77736a),0,1.92,.02);part(root,new THREE.BoxGeometry(.34,.18,.34),mat(0x242729),0,1.77,-.22);}
@@ -165,7 +165,7 @@ function makeCharacter(color,scale=1,variant='klimov'){
    for(let i=0;i<legs.length;i++){legs[i].position.x=i===0?-.36:.36;legs[i].scale.set(1.45,.78,1.35);}
  }
  root.scale.setScalar(variant==='timofey'?1.12:scale);
- root.userData={arms,legs,walkPhase:0};
+ root.userData={arms,legs,weaponParts,minigunParts,walkPhase:0};
  return root;
 }
 function startGame(){
@@ -353,7 +353,7 @@ function startGame(){
  abilityButton.addEventListener('pointerdown',e=>{e.preventDefault();useAbility();});
  const currentAmmo=()=>ammo[weapon().id]||{mag:0,reserve:0};
  function renderWeaponDock(){const dock=$('#weapon-dock');if(!dock)return;if(selected.id==='timofey'){dock.innerHTML='<div class="weapon-slot weapon-disabled"><small>—</small><b>РУКИ</b><span>ТИМОФЕЙ НЕ СТРЕЛЯЕТ</span></div>';return;}dock.innerHTML=weapons.map((w,i)=>'<button type="button" class="weapon-slot '+(w.id===state.weapon?'active':'')+'" data-combat-weapon="'+w.id+'"><small>'+(i+1)+'</small><b>'+w.mark+'</b><span>'+w.name+'</span></button>').join('');}
- function selectWeapon(id){if(selected.id==='timofey'){toast('Тимофей не умеет пользоваться оружием.');return;}if(!weapons.some(w=>w.id===id)||!state.ownedWeapons.includes(id)){toast('Это оружие ещё не открыто.');return;}state.weapon=id;reloadTimer=0;renderWeaponDock();updateHud();}
+ function selectWeapon(id){if(selected.id==='timofey'){toast('Тимофей не умеет пользоваться оружием.');return;}if(!weapons.some(w=>w.id===id)||!state.ownedWeapons.includes(id)){toast('Это оружие ещё не открыто.');return;}state.weapon=id;player.userData.weaponParts?.forEach(p=>p.visible=id!=='minigun');player.userData.minigunParts?.forEach(p=>p.visible=id==='minigun');reloadTimer=0;renderWeaponDock();updateHud();}
  renderWeaponDock();$('#combat-fighter').textContent=selected.name.toUpperCase();$('#combat-ability').textContent=(selected.id==='smolyakov'||selected.id==='timofey')?'E · '+selected.ability.toUpperCase():'ОСОБОЙ СПОСОБНОСТИ НЕТ';
  pauseButton.addEventListener('click',()=>{if(!running||finished)return;paused=!paused;overlay(paused?'Пауза':'Ночь продолжается',paused?'Передохни. Нажми продолжить, когда будешь готов.':'Не дай им подойти слишком близко.',paused?'PAUSED':'SURVIVE',paused?'Продолжить':'Пауза');});
  let stickId=null,stickVector={x:0,y:0};
@@ -486,7 +486,7 @@ function darken(material){return material;}
  if(action==='spawn-one')spawnZombie(true,kind);if(action==='spawn-five')for(let n=0;n<5;n++)spawnZombie(true,kind);if(action==='spawn-ten')for(let n=0;n<10;n++)spawnZombie(true,kind);
  if(action==='clear-zombies'){zombies.forEach(z=>scene.remove(z));zombies.length=0;bossSpawned=false;}
  if(action==='weapon-add'&&!state.ownedWeapons.includes(wid))state.ownedWeapons.push(wid);
- if(action==='weapon-remove'){state.ownedWeapons=state.ownedWeapons.filter(x=>x!==wid);if(state.weapon===wid){state.weapon='ak';if(!state.ownedWeapons.includes('ak'))state.ownedWeapons.push('ak');}}
+ if(action==='weapon-remove'){state.ownedWeapons=state.ownedWeapons.filter(x=>x!==wid);if(state.weapon===wid){state.weapon='ak';if(!state.ownedWeapons.includes('ak'))state.ownedWeapons.push('ak');player.userData.weaponParts?.forEach(p=>p.visible=true);player.userData.minigunParts?.forEach(p=>p.visible=false);}}
  if(action==='fighter-add'&&!state.ownedFighters.includes(fid))state.ownedFighters.push(fid);
  if(action==='fighter-remove'){state.ownedFighters=state.ownedFighters.filter(x=>x!==fid);if(state.fighter===fid)state.fighter='klimov';if(!state.ownedFighters.includes('klimov'))state.ownedFighters.push('klimov');}
  if(action==='crates-plus')state.freeCrates+=10;if(action==='crates-minus')state.freeCrates=Math.max(0,state.freeCrates-1);
@@ -496,5 +496,5 @@ function darken(material){return material;}
  game={cleanup,scene,renderer,player,selectWeapon,adminApi,openControlPanel};
  $('#overlay-action').onclick=()=>{if(finished){cleanup();game=null;startGame();return;}if(paused){paused=false;$('#game-overlay').classList.add('hidden');return;}$('#game-overlay').classList.add('hidden');running=true;last=performance.now();};
  $('#game-overlay').classList.remove('hidden');overlay(isBossMode?'Охота на главаря':'Ночь начинается.',isBossMode?'Уничтожь главаря орды за 90 секунд. Сложность определяет размер орды.':'Продержись 59 секунд. Двигайся, держи дистанцию и стреляй по приближающейся орде.','MISSION READY','В бой');
- updateHud();frame(performance.now());if(state.fullControlUnlocked&&game&&game.openControlPanel)game.openControlPanel();
+ updateHud();frame(performance.now());
 }
