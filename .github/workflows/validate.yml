@@ -22,3 +22,5 @@ jobs:
           node-version: 22
       - name: Check game source syntax
         run: node --check src/main.js
+      - name: Run game smoke checks
+        run: node scripts/smoke-check.mjs
