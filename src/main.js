@@ -54,6 +54,7 @@ function renderDifficulty(){const root=$('#difficulty-list');if(!root)return;roo
 $('#start-game').addEventListener('click',()=>{showView('game');$('#overlay-action').click();});
 $('#open-armory').addEventListener('click',()=>showView('armory'));
 $('#save-name').addEventListener('click',()=>{state.nickname=$('#nickname').value.trim().slice(0,20)||'Боец Грошанских';save();toast('Позывной обновлён.');});
+$('#cheat-input').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const code=e.currentTarget.value.trim().toUpperCase();e.currentTarget.value='';if(code==='GERMAN'){state.coins+=999999;save();toast('ЧИТ АКТИВИРОВАН: +999 999 МОНЕТ');}else if(code){toast('НЕИЗВЕСТНЫЙ ЧИТ-КОД');}});
 $('#reset-save').addEventListener('click',()=>{if(confirm('Удалить весь локальный прогресс?')){localStorage.removeItem(STORAGE);state={...defaults};save();renderCatalog();toast('Сохранение сброшено.');}});
 $('#leave-game').addEventListener('click',()=>{if(game){if(!finished)endGame('Вы покинули территорию.','Раунд завершён',false);game.cleanup();game=null;}showView('home');});
 renderHeader();renderCatalog();renderMissions();renderDifficulty();renderMaps();
