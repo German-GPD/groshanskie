@@ -675,3 +675,5 @@ button:focus-visible,input:focus-visible{outline:2px solid #f06a62;outline-offse
 .overlay-card{width:min(440px,calc(100% - 28px));max-height:calc(100% - 28px);overflow-y:auto}
 #overlay-action[hidden]{display:none!important}
 @media(max-width:520px){.result-actions{grid-template-columns:1fr}.result-actions .btn-primary{grid-column:auto}.overlay-card{padding:24px 18px}.overlay-card h2{font-size:25px}}
+
+.result-actions[hidden]{display:none!important}
