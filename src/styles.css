@@ -538,3 +538,13 @@ button:focus-visible,input:focus-visible{outline:2px solid #f06a62;outline-offse
  .record-grid{gap:8px}.record-card{padding:16px}.record-card strong{font-size:34px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+/* Boss encounter HUD */
+.boss-hud[hidden]{display:none!important}
+.boss-hud{position:absolute;z-index:4;top:58px;left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 34px));padding:9px 12px;background:#100707ed;border:1px solid #a43b36;box-shadow:0 6px 20px #000b}
+.boss-hud-head{display:flex;justify-content:space-between;gap:12px;margin-bottom:6px;color:#f0d7ca;font:700 11px Oswald;letter-spacing:1.2px}
+.boss-hud-head b{color:#ff776c;font-variant-numeric:tabular-nums}
+.boss-health-track{height:9px;background:#451316;border:1px solid #8b302f;overflow:hidden}
+.boss-health-track i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#7d1018,#e33c43,#ff7664);box-shadow:0 0 12px #f33a45;transition:width .12s linear}
+@media(max-width:600px){.boss-hud{top:48px;width:calc(100% - 20px);padding:7px 9px}.boss-hud-head{font-size:9px}}
