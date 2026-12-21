@@ -23,7 +23,7 @@ assert.match(source, /if\(isBoss\)\{endGame\('Главарь повержен!'/
 assert.match(source, /if\(isBossMode\)endGame\('Время вышло\.'/, 'Boss mode timeout must be a loss');
 assert.match(source, /boss-health-fill/, 'Boss mode must update its health bar');
 assert.ok(idSet.has('boss-hud'), 'Boss mode must expose a dedicated health HUD');
-assert.match(source, /function hasSpecialAbility\(\)\{return selected\.id==='smolyakov'\|\|selected\.id==='timofey'\|\|selected\.id==='german';\}/, 'Only legendary and secret fighters may use special abilities');
+assert.match(source, /function hasSpecialAbility\(\)\{return selected\.id==='smolyakov'\|\|selected\.id==='timofey'\|\|selected\.id==='german'\|\|selected\.id==='felix';\}/, 'Only legendary and secret fighters may use special abilities');
 assert.match(source, /if\(selected\.id==='timofey'\)\{if\(now-lastShot<850\)/, 'Timofey must have a melee attack instead of firearm shooting');
 assert.match(source, /state\.pathProgress\+\+;/, 'Each victory must advance Path of Glory');
 assert.match(source, /pathReward=750/, 'Path of Glory milestone must grant its reward');
@@ -48,9 +48,17 @@ assert.match(source, /id:'german',name:'Герман'/, 'German eagle fighter mu
 assert.match(source, /code==='56Ю'/, '56Ю cheat must unlock German');
 assert.match(source, /style:'german'/, 'German must have a unique eagle character model');
 assert.match(source, /selected.id==='german'/, 'German must have a dedicated eagle ability');
-assert.match(source, /function hasSpecialAbility\(\)\{return selected\.id==='smolyakov'\|\|selected\.id==='timofey'\|\|selected\.id==='german';\}/, 'German must be eligible for a special ability');
+assert.match(source, /function hasSpecialAbility\(\)\{return selected\.id==='smolyakov'\|\|selected\.id==='timofey'\|\|selected\.id==='german'\|\|selected\.id==='felix';\}/, 'German and Felix must be eligible for special abilities');
 
 assert.ok(source.indexOf('const weaponParts=[],minigunParts=[];') < source.indexOf('weaponParts.push(part(root,new THREE.BoxGeometry(.13,.13,.46)'), 'Weapon model arrays must be initialized before use');
 assert.match(source, /const arms=\[\],legs=\[\],wings=\[\]/, 'Character rig must initialize the eagle wing collection');
 
 assert.match(source,/function startGuestSession\(\)/,'Guest mode must be available');assert.match(source,/id="play-as-guest"/,'Account gate must include a play-as-guest button');assert.match(source,/groshanskie_account_save_\x27\+id/,'Each account must have its own browser save');assert.match(source,/state=normalizeAccountState\(profile\)/,'Account login must restore normalized progress');
+
+assert.match(source, /const campaignLevels=Array\.from\(/, 'School-year campaign must generate calendar levels');
+assert.match(source, /'2026-10-31'.*'2026-12-25'.*'2027-04-01'.*'2027-05-31'/, 'Seasonal bosses must be scheduled on the requested dates');
+for (const name of ['Логинова','Мазалева','Корнаухова','ДимДимыч','Химик','Червякова']) assert.ok(source.includes(name), 'Missing mini-boss: ' + name);
+assert.match(source, /if\(roll<\.65\)/, 'Field crates must favor coin rewards');
+assert.match(source, /rarity:'Легендарный',price:14500[^\n]*hp:132,speed:7\.32/, 'Felix must be legendary, more expensive, and upgraded');
+assert.match(source, /МЕДИЦИНСКИЙ ИМПУЛЬС/, 'Felix must have his own ability');
+assert.ok(idSet.has('campaign-map') && idSet.has('campaign-next'), 'Campaign UI must be present');
