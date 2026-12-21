@@ -97,7 +97,7 @@ function makeCharacter(color,scale=1,variant='klimov'){
  part(root,new THREE.BoxGeometry(.34,.075,.035),dark,0,1.72,-.267);
  for(const x of [-.105,.105])part(root,new THREE.SphereGeometry(.035,10,8),mat(0xd7a18a),x,1.76,-.28);
  // Articulated shoulders and legs.
- const arms=[],legs=[];
+ const arms=[],legs=[],wings=[];
  for(const x of [-.43,.43]){
    const arm=new THREE.Group();arm.position.set(x,1.35,0);root.add(arm);
    part(arm,new THREE.CapsuleGeometry(.13,.43,5,10),cloth,0,-.27,0,0,0,x*.2);
@@ -124,8 +124,8 @@ function makeCharacter(color,scale=1,variant='klimov'){
  part(root,new THREE.BoxGeometry(.16,.12,.08),metal,.13,1.88,-.27);
  //
  // Rifle aligned with the face/front direction.
- weaponParts.push(part(root,new THREE.BoxGeometry(.13,.13,.46),leather,.36,1.13,-.25));
  const weaponParts=[],minigunParts=[];
+ weaponParts.push(part(root,new THREE.BoxGeometry(.13,.13,.46),leather,.36,1.13,-.25));
  weaponParts.push(part(root,new THREE.BoxGeometry(.12,.12,.82),metal,.36,1.18,-.72));
  weaponParts.push(part(root,new THREE.BoxGeometry(.1,.22,.19),dark,.36,1.0,-.52));
  weaponParts.push(part(root,new THREE.BoxGeometry(.08,.07,.22),metal,.36,1.25,-1.13));
@@ -161,7 +161,6 @@ function makeCharacter(color,scale=1,variant='klimov'){
    part(root,new THREE.BoxGeometry(.68,.24,.1),gold,0,1.39,-.32);
    part(root,new THREE.BoxGeometry(.16,.42,.12),gold,0,1.15,-.34);
    for(const x of [-.34,.34]){part(root,new THREE.BoxGeometry(.2,.3,.2),gold,x,1.42,-.22);part(root,new THREE.BoxGeometry(.13,.25,.13),mat(0x282522),x,1.38,-.34);}
-   const wings=[];
    for(const side of [-1,1]){
      const wing=new THREE.Group();wing.position.set(side*.28,1.35,.24);root.add(wing);wings.push(wing);
      part(wing,new THREE.SphereGeometry(1,16,12),featherLight,side*.34,0,.12).scale.set(.48,.12,.34);
@@ -176,7 +175,6 @@ function makeCharacter(color,scale=1,variant='klimov'){
    }
    part(root,new THREE.BoxGeometry(.46,.48,.25),mat(0x292b2d),0,1.08,.34);
    part(root,new THREE.BoxGeometry(.12,.42,.08),gold,0,1.14,.48);
-   root.userData.wings=wings;
  }
  else if(variant==='timofey'){
    torso.visible=false;
@@ -194,7 +192,7 @@ function makeCharacter(color,scale=1,variant='klimov'){
    for(let i=0;i<legs.length;i++){legs[i].position.x=i===0?-.36:.36;legs[i].scale.set(1.45,.78,1.35);}
  }
  root.scale.setScalar(variant==='timofey'?1.12:scale);
- root.userData={arms,legs,weaponParts,minigunParts,wings:root.userData.wings||[],walkPhase:0};
+ root.userData={arms,legs,weaponParts,minigunParts,wings,walkPhase:0};
  return root;
 }
 function startGame(){
