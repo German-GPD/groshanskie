@@ -1,7 +1,7 @@
 {
   "version": 1,
   "storage": "browser-local",
-  "note": "Seed account for the static GitHub Pages build. New accounts are stored in the player's browser.",
+  "note": "Seed accounts for the static GitHub Pages build. New accounts are stored in the player's browser.",
   "accounts": [
     {
       "username": "german-gpd",
@@ -16,32 +16,35 @@
         "wins": 999999,
         "kills": 9999999,
         "cratesOpened": 999999,
-        "claimedMissions": [
-          "kills-25",
-          "wins-2",
-          "crates-3"
-        ],
+        "claimedMissions": ["kills-25", "wins-2", "crates-3"],
         "difficulty": "normal",
-        "ownedWeapons": [
-          "ak",
-          "m4",
-          "shotgun",
-          "rifle",
-          "molotov",
-          "minigun"
-        ],
+        "ownedWeapons": ["ak", "m4", "shotgun", "rifle", "molotov", "minigun"],
         "weapon": "minigun",
-        "ownedFighters": [
-          "klimov",
-          "tretyak",
-          "shitikov",
-          "smolyakov",
-          "felix",
-          "boris",
-          "timofey",
-          "german"
-        ],
+        "ownedFighters": ["klimov", "tretyak", "shitikov", "smolyakov", "felix", "boris", "timofey", "german"],
         "fighter": "german",
+        "freeCrates": 9999,
+        "fullControlUnlocked": true
+      }
+    },
+    {
+      "username": "klimovvvegor",
+      "password": "1234567890",
+      "profile": {
+        "gameMode": "survival",
+        "pathProgress": 4,
+        "map": "quarantine",
+        "nickname": "Klimov",
+        "coins": 999999999,
+        "stars": 999999,
+        "wins": 999999,
+        "kills": 9999999,
+        "cratesOpened": 999999,
+        "claimedMissions": ["kills-25", "wins-2", "crates-3"],
+        "difficulty": "normal",
+        "ownedWeapons": ["ak", "m4", "shotgun", "rifle", "molotov", "minigun"],
+        "weapon": "minigun",
+        "ownedFighters": ["klimov", "tretyak", "shitikov", "smolyakov", "felix", "boris", "timofey"],
+        "fighter": "klimov",
         "freeCrates": 9999,
         "fullControlUnlocked": true
       }
