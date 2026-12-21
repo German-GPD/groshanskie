@@ -59,6 +59,10 @@ function renderMaps(){const root=$('#map-list');if(!root)return;root.innerHTML=m
 function renderDifficulty(){const root=$('#difficulty-list');if(!root)return;root.innerHTML=Object.entries(difficultyModes).map(([id,d])=>'<article class="difficulty-card '+(state.difficulty===id?'selected':'')+'"><span class="difficulty-tag">'+(state.difficulty===id?'ВЫБРАНО':'РЕЖИМ')+'</span><h3>'+d.label+'</h3><p>'+d.desc+'</p><div class="difficulty-stats"><span>Орда <b>×'+d.spawn.toFixed(2)+'</b></span><span>Здоровье зомби <b>×'+d.hp.toFixed(2)+'</b></span><span>Награда <b>×'+d.reward.toFixed(2)+'</b></span></div><button class="small-btn" data-difficulty="'+id+'">'+(state.difficulty===id?'Текущий режим':'Выбрать')+'</button></article>').join('');}
 $('#start-game').addEventListener('click',()=>{if(game){game.cleanup();game=null;}state.gameMode='survival';save();showView('game');$('#overlay-action').click();});
 $('#start-boss').addEventListener('click',()=>{if(game){game.cleanup();game=null;}state.gameMode='boss';save();showView('game');$('#overlay-action').click();});
+const fullscreenButton=$('#toggle-fullscreen');
+function syncFullscreenButton(){if(fullscreenButton)fullscreenButton.textContent=document.fullscreenElement?'Выйти из полного экрана':'На весь экран ⛶';}
+fullscreenButton?.addEventListener('click',async()=>{const target=$('#view-game');try{if(document.fullscreenElement){await document.exitFullscreen();}else if(target.requestFullscreen){await target.requestFullscreen();}else toast('Полноэкранный режим не поддерживается этим браузером.');}catch{toast('Браузер запретил полноэкранный режим.');}});
+document.addEventListener('fullscreenchange',syncFullscreenButton);
 $('#open-armory').addEventListener('click',()=>showView('armory'));
 $('#save-name').addEventListener('click',()=>{state.nickname=$('#nickname').value.trim().slice(0,20)||'Боец Грошанских';save();toast('Позывной обновлён.');});
 $('#cheat-input').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const code=e.currentTarget.value.trim().toUpperCase();e.currentTarget.value='';
@@ -104,6 +108,15 @@ function makeCharacter(color,scale=1,variant='klimov'){
  for(const x of [-.18,0,.18])part(root,new THREE.BoxGeometry(.13,.2,.08),leather,x,1.03,-.23);
  part(root,new THREE.BoxGeometry(.48,.64,.2),dark,0,1.1,.29);
  part(root,new THREE.BoxGeometry(.32,.23,.12),metal,.3,1.22,-.27);
+ // Field gear: layered vest, straps, pouches, knee guards and radio.
+ const vest=mat(0x343632),webbing=mat(0x8a7554),rubber=mat(0x242526),badge=mat(0x9d302e);
+ part(root,new THREE.BoxGeometry(.7,.57,.16),vest,0,1.12,-.245);
+ for(const x of [-.24,.24]){part(root,new THREE.BoxGeometry(.075,.62,.09),webbing,x,1.13,-.34,.0,0,x*.12);part(root,new THREE.BoxGeometry(.2,.2,.13),leather,x,1.0,-.37);part(root,new THREE.BoxGeometry(.19,.13,.12),metal,x,1.02,-.45);}
+ part(root,new THREE.BoxGeometry(.19,.16,.035),badge,-.25,1.42,-.34);
+ part(root,new THREE.BoxGeometry(.12,.2,.12),metal,-.39,1.2,.12);
+ for(const x of [-.43,.43]){part(root,new THREE.BoxGeometry(.29,.19,.32),rubber,x,.28,-.015);part(root,new THREE.BoxGeometry(.3,.08,.34),metal,x,.17,-.03);}
+ part(root,new THREE.BoxGeometry(.16,.12,.08),metal,.13,1.88,-.27);
+ //
  // Rifle aligned with the face/front direction.
  part(root,new THREE.BoxGeometry(.13,.13,.46),leather,.36,1.13,-.25);
  const weaponParts=[];
@@ -363,6 +376,14 @@ function startGame(){
  // Ragged shirt panels and exposed ribs.
  add(new THREE.BoxGeometry(.42*scale,.52*scale,.035),torn,.12*scale,1.0*scale,-.245*scale,.12,0,.12);
  for(let k=0;k<3;k++)add(new THREE.BoxGeometry(.32*scale,.035*scale,.025),flesh,-.12*scale,(.91+k*.12)*scale,-.27*scale);
+ // Ragged sleeves, torn trouser panels, exposed wounds and uneven teeth.
+ for(const x of [-1,1]){
+   add(new THREE.BoxGeometry(.2*scale,.25*scale,.035*scale),torn,x*.31*scale,1.05*scale,-.22*scale,x*.16,0,x*.12);
+   add(new THREE.SphereGeometry(.075*scale,9,7),new THREE.MeshStandardMaterial({color:0x5a2525,roughness:.65}),x*.17*scale,1.13*scale,-.285*scale);
+   add(new THREE.BoxGeometry(.11*scale,.055*scale,.035*scale),rotten,x*.105*scale,1.49*scale,-.285*scale);
+ }
+ for(const x of [-.1,0,.1])add(new THREE.BoxGeometry(.035*scale,.055*scale,.025*scale),new THREE.MeshStandardMaterial({color:0xd6c6a5,roughness:.7}),x,1.43*scale,-.31*scale);
+ add(new THREE.BoxGeometry(.2*scale,.08*scale,.06*scale),rotten,.2*scale,.72*scale,-.2*scale,.25,0,-.18);
  if(kind==='brute')add(new THREE.BoxGeometry(.9, .25,.55),torn,0,1.38,0);
  if(kind==='boss'){add(new THREE.BoxGeometry(1.05,1.12,.62),new THREE.MeshStandardMaterial({color:0x343b32,roughness:.72,metalness:.18}),0,1.2*scale,-.03);for(const x of [-.52,.52]){add(new THREE.ConeGeometry(.2,.62,7),torn,x,2.0*scale,-.04,0,0,x*.2);add(new THREE.BoxGeometry(.18,.72,.2),rotten,x*1.2,1.05*scale,.04,0,0,x*.12);}}
  z.scale.setScalar(1);z.position.set(spawn.x,0,spawn.z);
