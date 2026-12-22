@@ -42,16 +42,7 @@ const difficultyModes={easy:{label:'Лёгкая',spawn:.78,hp:.82,speed:.84,dam
 const difficultySettings=()=>difficultyModes[state.difficulty]||difficultyModes.normal;
 const missions=[{id:'kills-25',title:'Зачистка',desc:'Убей 25 заражённых',target:25,reward:250,progress:()=>state.kills},{id:'wins-2',title:'Дожить до рассвета',desc:'Выиграй 2 раунда',target:2,reward:400,progress:()=>state.wins},{id:'crates-3',title:'Снабжение',desc:'Открой 3 ящика',target:3,reward:300,progress:()=>state.cratesOpened}];
 let state;
-try { state={...defaults,...JSON.parse(localStorage.getItem(STORAGE)||'{}')}; } catch { state={...defaults}; }
-state.map=mapDefinitions.some(m=>m.id===state.map)?state.map:'quarantine';
-state.gameMode=['boss','campaign'].includes(state.gameMode)?state.gameMode:'survival';state.campaignCompleted=Math.max(0,Math.min(campaignLevels.length,Math.floor(Number(state.campaignCompleted)||0)));state.campaignLevel=Math.max(1,Math.min(campaignLevels.length,Math.floor(Number(state.campaignLevel)||1)));
-state.claimedMissions=Array.isArray(state.claimedMissions)?state.claimedMissions:[];
-state.ownedWeapons=Array.isArray(state.ownedWeapons)?state.ownedWeapons:['ak'];
-state.ownedFighters=Array.isArray(state.ownedFighters)?state.ownedFighters:['klimov'];
-const migrateFighterId=id=>id==='shitikov'?'matyuk':id;state.ownedFighters=[...new Set(state.ownedFighters.map(migrateFighterId))];state.fighter=migrateFighterId(state.fighter);
-if(!difficultyModes[state.difficulty])state.difficulty='normal';
-state.freeCrates=Math.max(0,Math.floor(Number(state.freeCrates)||0));
-state.pathProgress=Math.max(0,Math.min(4,Math.floor(Number(state.pathProgress)||0)));
+try { state=normalizeAccountState(JSON.parse(localStorage.getItem(STORAGE)||'{}')); } catch { state=normalizeAccountState(defaults); }
 const save=()=>{try{const snapshot=JSON.stringify(state);localStorage.setItem(activeAccount?'groshanskie_account_save_'+activeAccount:STORAGE,snapshot);}catch(error){console.warn('Не удалось сохранить прогресс:',error);}renderHeader();};
 const weapon=()=>weapons.find(x=>x.id===state.weapon)||weapons[0];
 const fighter=()=>fighters.find(x=>x.id===state.fighter)||fighters[0];
@@ -100,11 +91,24 @@ $('#leave-game').addEventListener('click',()=>{if(game){if(!finished)endGame('В
 renderHeader();renderCatalog();renderMissions();renderDifficulty();renderMaps();renderCampaign();
 
 function normalizeAccountState(source){
- const next={...defaults,...(source&&typeof source==='object'?source:{})};
- next.ownedWeapons=Array.isArray(next.ownedWeapons)?next.ownedWeapons:['ak'];next.ownedFighters=Array.isArray(next.ownedFighters)?next.ownedFighters:['klimov'];next.ownedFighters=[...new Set(next.ownedFighters.map(id=>id==='shitikov'?'matyuk':id))];if(next.fighter==='shitikov')next.fighter='matyuk';next.claimedMissions=Array.isArray(next.claimedMissions)?next.claimedMissions:[];
- if(!difficultyModes[next.difficulty])next.difficulty='normal';if(!mapDefinitions.some(m=>m.id===next.map))next.map='quarantine';next.freeCrates=Math.max(0,Math.floor(Number(next.freeCrates)||0));
- next.coins=Math.max(0,Number(next.coins)||0);next.stars=Math.max(0,Number(next.stars)||0);next.wins=Math.max(0,Number(next.wins)||0);next.kills=Math.max(0,Number(next.kills)||0);next.cratesOpened=Math.max(0,Number(next.cratesOpened)||0);next.pathProgress=Math.max(0,Math.min(4,Math.floor(Number(next.pathProgress)||0)));
- if(!next.ownedWeapons.includes(next.weapon))next.weapon=next.ownedWeapons[0]||'ak';if(!next.ownedFighters.includes(next.fighter))next.fighter=next.ownedFighters[0]||'klimov';return next;
+ const next={...defaults,...(source&&typeof source==='object'&&!Array.isArray(source)?source:{})};
+ const count=value=>Math.max(0,Math.min(999999999,Math.floor(Number(value)||0)));
+ next.ownedWeapons=Array.isArray(next.ownedWeapons)?[...new Set(next.ownedWeapons.filter(id=>weapons.some(item=>item.id===id)))]:['ak'];
+ if(!next.ownedWeapons.includes('ak'))next.ownedWeapons.unshift('ak');
+ next.ownedFighters=Array.isArray(next.ownedFighters)?[...new Set(next.ownedFighters.map(id=>id==='shitikov'?'matyuk':id).filter(id=>fighters.some(item=>item.id===id)))]:['klimov'];
+ if(!next.ownedFighters.includes('klimov'))next.ownedFighters.unshift('klimov');
+ if(next.fighter==='shitikov')next.fighter='matyuk';
+ next.claimedMissions=Array.isArray(next.claimedMissions)?[...new Set(next.claimedMissions.filter(id=>missions.some(item=>item.id===id)))]:[];
+ if(!difficultyModes[next.difficulty])next.difficulty='normal';
+ if(!mapDefinitions.some(m=>m.id===next.map))next.map='quarantine';
+ if(!['survival','boss','campaign'].includes(next.gameMode))next.gameMode='survival';
+ next.coins=count(next.coins);next.stars=count(next.stars);next.wins=count(next.wins);next.kills=count(next.kills);next.cratesOpened=count(next.cratesOpened);next.freeCrates=count(next.freeCrates);
+ next.campaignCompleted=Math.min(campaignLevels.length,count(next.campaignCompleted));next.campaignLevel=Math.max(1,Math.min(campaignLevels.length,count(next.campaignLevel)||1));
+ next.pathProgress=Math.min(4,count(next.pathProgress));next.nickname=String(next.nickname||defaults.nickname).slice(0,20);
+ next.fullControlUnlocked=next.fullControlUnlocked===true;
+ if(!next.ownedWeapons.includes(next.weapon))next.weapon=next.ownedWeapons[0];
+ if(!next.ownedFighters.includes(next.fighter))next.fighter=next.ownedFighters[0];
+ return next;
 }
 function ensureAccountSwitch(){let badge=document.getElementById('account-switch');if(!badge){badge=document.createElement('button');badge.id='account-switch';badge.className='account-switch';badge.type='button';document.querySelector('.top-stats').appendChild(badge);}badge.textContent=activeAccount?'СМЕНИТЬ АККАУНТ':'ВЫБРАТЬ АККАУНТ';badge.onclick=()=>{save();activeAccount=null;showAccountGate();};}
 function activateSession(username,profile,accountId=null){activeAccount=accountId;state=normalizeAccountState(profile);save();renderCatalog();renderMissions();renderDifficulty();renderMaps();renderCampaign();const gate=document.getElementById('account-gate');if(gate)gate.style.display='none';const name=$('#active-account-name');if(name)name.textContent=username;ensureAccountSwitch();toast(accountId?'Добро пожаловать, '+username+'!':'Ты играешь без аккаунта.');}
