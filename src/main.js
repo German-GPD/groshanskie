@@ -474,7 +474,7 @@ function startGame(){
  function spawnZombie(force=false,forcedKind=null){
  const currentWave=campaignStage&&!campaignBoss?getCampaignWave(roundDuration-time,roundDuration):1;
   const waveScaling=campaignStage?getCampaignScaling(campaignStage,currentWave):null;
-  if(!force&&zombies.length>=Math.round((isBossMode?20:34)*mode.spawn*(waveScaling?.spawn||1)))return;
+  const spawnLimit=Math.min(lowPowerDevice?36:58,Math.round((isBossMode?20:34)*mode.spawn*(waveScaling?.spawn||1)));if(!force&&zombies.length>=spawnLimit)return;
  const spawn=findZombieSpawn();if(!spawn)return;
  const z=new THREE.Group();
  const roll=Math.random(),pressure=campaignProgression?.score||0;const kind=forcedKind||(isBossMode&&!bossSpawned?'boss':chooseCampaignZombieKind(pressure,roll));if(!['walker','runner','brute','boss','butcher','spitter','burrower','knight'].includes(kind))return;if(kind==='boss')bossSpawned=true;
