@@ -30,7 +30,7 @@
       <button class="nav-btn" data-view="records">Статистика</button>
       <button class="nav-btn" data-view="cheats">Чит-коды</button>
       <button class="nav-btn" data-view="settings" data-i18n="navSettings">Настройки</button>
-      <button class="nav-btn creator-only-nav" data-view="creator-admin" aria-label="Админ панель — только CREATOR"><span>Админ панель</span><i aria-hidden="true">×</i></button>
+      <button class="nav-btn admin-panel-nav" data-view="creator-admin" aria-label="Админ панель — ADMIN и CREATOR"><span>Админ панель</span><i aria-hidden="true">×</i></button>
       <button class="nav-btn creator-only-nav" data-view="map-editor" aria-label="Редактор карты — только CREATOR"><span>Редактор карты</span><i aria-hidden="true">×</i></button>
       <button class="nav-btn" data-view="custom-maps" aria-label="Пользовательские карты"><span>Кастомные карты</span></button>
     </nav>
@@ -89,7 +89,7 @@
         </div>
         <p class="settings-saved" id="settings-saved" role="status">Изменения сохраняются автоматически.</p>
       </section>
-      <section id="view-creator-admin" class="view creator-locked-view"><div class="page-heading"><p class="eyebrow">CREATOR ACCESS</p><h1>Админ панель</h1><p>Закрытый раздел управления проектом. Доступ разрешён только аккаунту CREATOR.</p></div><div class="admin-workspace">
+      <section id="view-creator-admin" class="view creator-locked-view"><div class="page-heading"><p class="eyebrow">CREATOR ACCESS</p><h1>Админ панель</h1><p>Раздел управления аккаунтами и игровыми данными. Доступ разрешён аккаунтам ADMIN и CREATOR.</p></div><div class="admin-workspace">
  <div class="admin-toolbar"><label>АККАУНТ <select id="admin-account-select"><option value="">Загрузка аккаунтов…</option></select></label><button class="small-btn" id="admin-refresh" type="button">Обновить список</button></div>
  <div class="admin-account-meta" id="admin-account-meta">Выбери аккаунт для просмотра и редактирования.</div>
  <div class="admin-editor-head"><div><b>ACCOUNT.JSON</b><span>Полная структура аккаунта · JSON</span></div><span id="admin-json-status">Только просмотр до выбора аккаунта</span></div>
