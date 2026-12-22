@@ -644,7 +644,7 @@ function darken(material){return material;}
  </div><footer><span id="admin-status">РЕЖИМ ПОЛНОГО КОНТРОЛЯ АКТИВЕН</span><button data-admin="close">ЗАКРЫТЬ МЕНЮ</button></footer>`;
  host.parentElement.appendChild(adminPanel);
  const adminStatus=msg=>{const el=adminPanel.querySelector('#admin-status');if(el)el.textContent=msg;};
- const openControlPanel=()=>{if(!state.fullControlUnlocked)return;adminWasPaused=paused;adminPanel.hidden=false;paused=true;releaseInputs();adminToggle.textContent='ЗАКРЫТЬ FULL CONTROL';};
+ const openControlPanel=()=>{if(!state.fullControlUnlocked)return;state.campaignCompleted=campaignLevels.length;state.campaignLevel=campaignLevels.length;save();renderCampaign();adminWasPaused=paused;adminPanel.hidden=false;paused=true;releaseInputs();adminToggle.textContent='ЗАКРЫТЬ FULL CONTROL';};
  let adminWasPaused=false;const closeControlPanel=()=>{adminPanel.hidden=true;adminToggle.textContent='FULL CONTROL';paused=adminWasPaused;if(!paused)last=performance.now();};
  adminToggle.addEventListener('click',()=>adminPanel.hidden?openControlPanel():closeControlPanel());
  adminPanel.addEventListener('click',e=>{const b=e.target.closest('[data-admin]');if(!b)return;const action=b.dataset.admin,wid=adminPanel.querySelector('#admin-weapon').value,fid=adminPanel.querySelector('#admin-fighter').value,kind=adminPanel.querySelector('#admin-zombie').value;
