@@ -150,7 +150,24 @@ const mapEditor = readFileSync(new URL('../src/map-editor.js', import.meta.url),
 assert.match(mapEditor, /export function initMapTools\(/, 'Map editor initializer must be exported for the main game module');
 
 assert.match(source, /const creatorViews=\['creator-admin','map-editor'\]/, 'Account administration and map editor must be CREATOR-only');
-assert.match(source, /button\.hidden=!unlocked/, 'CREATOR-only navigation must be hidden from guests and regular accounts');
+assert.match(source, /button\.hidden=false;button\.classList\.toggle\('creator-nav-locked',!unlocked\)/, 'Restricted navigation must remain visible and receive a locked state');
+assert.match(source, /button\.setAttribute\('aria-disabled',unlocked\?'false':'true'\);button\.tabIndex=unlocked\?0:-1/, 'Restricted navigation must be inaccessible to keyboard activation');
+const styles = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
+assert.match(styles, /\.creator-nav-locked[^{]*\{[^}]*pointer-events:none/s, 'Restricted navigation must not accept pointer activation');
+assert.match(styles, /\.creator-nav-locked[^{]*\{[^}]*opacity:\.48/s, 'Restricted navigation must be visually subdued');
+const catalog = JSON.parse(readFileSync(new URL('../maps/custom/manifest.json', import.meta.url), 'utf8'));
+assert.equal(catalog.format, 'groshanskie-custom-map-catalog', 'Custom map catalog format must be valid');
+assert.equal(catalog.version, 1, 'Custom map catalog version must be supported');
+assert.ok(Array.isArray(catalog.maps) && catalog.maps.length > 0, 'At least one custom map must be published');
+for (const entry of catalog.maps) {
+  assert.match(entry.id, /^[a-z0-9-]{2,48}$/, 'Custom map IDs must be safe slugs');
+  assert.equal(entry.file, entry.id + '.gmap.json', 'Custom map filenames must match their IDs');
+  const map = JSON.parse(readFileSync(new URL('../maps/custom/' + entry.file, import.meta.url), 'utf8'));
+  assert.equal(map.format, 'groshanskie-map', 'Published custom map must use the supported format');
+  assert.ok([24,32,40].includes(map.size), 'Published custom map must use a supported size');
+  assert.ok(Array.isArray(map.objects) && map.objects.length <= 1200, 'Published custom map objects must be bounded');
+  assert.ok(Array.isArray(map.spawnZones) && map.spawnZones.length > 0, 'Published custom map must define spawn zones');
+}
 assert.match(source, /if\(name==='custom-maps'\)renderMaps\(\)/, 'Public custom maps page must render the published catalog');
 assert.match(source, /mapDefinitions\.filter\(m=>m\.communityMap\)/, 'Public catalog must show only maps published in the repository');
 assert.match(html, /id="map-send-telegram"/, 'Map editor must provide a Telegram handoff link');
