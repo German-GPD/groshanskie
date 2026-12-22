@@ -4,8 +4,12 @@ const bosses={'2026-10-31':{id:'krivosheeva'},'2026-12-25':{id:'kosinets'},'2027
 const miniBosses=[{id:'loginova'},{id:'mazaleva'},{id:'kornaukhova'},{id:'dimdimych'},{id:'khimik'},{id:'chervyakova'}];
 const levels=buildCampaignLevels({start:Date.UTC(2026,8,1),end:Date.UTC(2027,4,31),bosses,miniBosses,miniBossLevels:{15:0,30:1,45:2,75:3,90:4,105:5}});
 assert.equal(levels[0].date,'2026-09-01');assert.equal(levels.at(-1).date,'2027-05-31');
+assert.equal(levels.length,176,'Campaign must include weekdays outside official holidays plus the four specified boss dates');
 assert.ok(levels.length<273,'Weekend dates must not become ordinary school levels');
-assert.ok(levels.some(x=>x.date==='2026-10-31'&&x.boss?.id==='krivosheeva'),'Special boss dates remain playable even on weekends');
+assert.ok(levels.some(x=>x.date==='2026-10-31'&&x.boss?.id==='krivosheeva'),'Autumn boss date remains playable on a weekend');
+assert.ok(levels.some(x=>x.date==='2026-12-25'&&x.boss?.id==='kosinets'),'Winter boss date overrides school holidays');
+assert.ok(levels.some(x=>x.date==='2027-04-01'&&x.boss?.id==='zhuravskaya'),'Spring boss date remains playable');
+assert.ok(levels.some(x=>x.date==='2027-05-31'&&x.boss?.id==='kohova'),'Final boss date remains playable');
 assert.ok(levels.every(x=>x.weekday!==0&&x.weekday!==6||x.boss),'Ordinary campaign levels must be weekdays');
 assert.ok(!levels.some(x=>x.date>='2026-11-01'&&x.date<='2026-11-08'),'Autumn school holidays must be excluded');
 assert.ok(!levels.some(x=>x.date>='2026-12-26'&&x.date<='2027-01-10'),'Winter school holidays must be excluded');
