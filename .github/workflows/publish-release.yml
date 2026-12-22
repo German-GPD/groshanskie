@@ -1,4 +1,4 @@
-name: Publish Groshanskie v2.5.0 release
+name: Publish Groshanskie v3.3.1 release
 
 on:
   workflow_dispatch:
@@ -8,22 +8,25 @@ permissions:
 
 jobs:
   release:
-    name: Publish v2.5.0
+    name: Publish v3.3.1
     runs-on: ubuntu-latest
     steps:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.5.0
-          target_commitish: cca7854c04b45410b69c38154f6337251166fe92
-          name: Groshanskie v2.5.0
+          tag_name: v3.3.1
+          target_commitish: 36b395059839bc940c60c6633b583ede3546c3e3
+          name: Groshanskie v3.3.1
           generate_release_notes: false
           body: |
-            ## Groshanskie v2.5.0 — CREATOR Update
+            ## Groshanskie v3.3.1 — Ultra Graphics & Community Maps
 
-            - CREATOR-only navigation: Admin Panel, Map Editor and Custom Maps.
-            - German is invulnerable and has the exclusive CREATOR Stick, which clears infected in a 12 m radius.
-            - Audio, language and graphics settings remain available.
+            - Ultra graphics preset, upgraded High/Medium profiles and improved GPU-aware auto quality.
+            - In-game FPS toggle.
+            - Boss horde spawn limits and campaign schedule/finale fixes.
+            - CREATOR-only map editor and public custom-map catalog for all players and guests.
+
+            **Game price: $39.98 USD.**
 
             See CHANGELOG.md for details and known limitations.
           draft: false
