@@ -40,7 +40,7 @@ assert.match(source, /if\(dist<9\.5\)\{z\.userData\.hp-=70/, 'Smolyakov shockwav
 assert.match(source, /teacherPalette=campaignBoss/, 'Main bosses must have distinct human teacher models');
 assert.match(source, /ConeGeometry\(\.085,\.42/, 'Butcher model must include visible back spikes');
 assert.match(source, /coinChance=reinforced\?\.65:\.90,fighterChance=reinforced\?\.15:\.05/, 'Field crate must have reduced fighter and weapon odds');
-assert.match(source, /worldLimit=selectedMap\.id==='school'\?25\.2/, 'School map must have expanded walkable bounds');
+assert.match(source, /worldLimit=selectedMap\.id==='school'\?19\.2/, 'School map must use the temporarily restored bounds until the reference photos arrive');
 
 console.log('Smoke checks passed: ' + selectors.length + ' UI selectors, unique HTML IDs, boss mode, abilities and Timofey melee.');
 
