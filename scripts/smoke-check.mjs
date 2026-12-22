@@ -133,3 +133,10 @@ assert.match(source, /stadium=new THREE\.Mesh/, 'Gymnasium map must include a st
 assert.match(source, /МЕДИЦИНСКИЙ ИМПУЛЬС/, 'Felix must have his own ability');
 assert.ok(idSet.has('campaign-map') && idSet.has('campaign-next'), 'Campaign UI must be present');
 assert.match(source, /const next=campaignLevels\[state\.campaignCompleted\]/, 'Campaign summary must show summer completion after all 176 levels');
+
+assert.match(html, /id="map-editor-canvas"/, 'CREATOR map editor must provide a map canvas');
+assert.match(html, /data-map-tool="player-zone"/, 'Map editor must support player spawn zones');
+assert.match(html, /data-map-tool="zombie-zone"/, 'Map editor must support zombie spawn zones');
+assert.match(html, /id="map-save-file"/, 'Map editor must export portable map files');
+assert.match(html, /id="custom-map-import"/, 'CREATOR custom maps page must accept map files for review');
+assert.match(source, /initMapTools\(\{isCreator:\(\)=>isCreatorAccount\(\)\}\)/, 'Map editor module must be initialized with the CREATOR permission check');
