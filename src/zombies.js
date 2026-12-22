@@ -1,6 +1,6 @@
 const ARCHETYPES=Object.freeze({
   butcher:{hp:250,speed:2,damage:25,armor:.20,scale:1.48},
-  spitter:{hp:120,speed:2.5,damage:15,rangedDamage:30,armor:.10,scale:.94},
+  spitter:{hp:120,speed:2.5,damage:15,rangedDamage:15,armor:.10,scale:.94},
   burrower:{hp:68,speed:2.8,damage:18,scale:.92},
   knight:{hp:250,speed:1.15,damage:50,scale:1.12},
   santa:{hp:240,speed:1.45,damage:28,armor:.12,scale:1.62},
