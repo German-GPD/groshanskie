@@ -5,6 +5,13 @@ const miniBosses=[{id:'loginova'},{id:'mazaleva'},{id:'kornaukhova'},{id:'dimdim
 const levels=buildCampaignLevels({start:Date.UTC(2026,8,1),end:Date.UTC(2027,4,31),bosses,miniBosses,miniBossLevels:{15:0,30:1,45:2,75:3,90:4,105:5}});
 assert.equal(levels[0].date,'2026-09-01');assert.equal(levels.at(-1).date,'2027-05-31');
 assert.equal(levels.length,176,'Campaign must include weekdays outside official holidays plus the four specified boss dates');
+assert.deepEqual(levels.map(x=>x.level),Array.from({length:176},(_,i)=>i+1),'All 176 campaign levels must have continuous numbering');
+assert.equal(new Set(levels.map(x=>x.date)).size,176,'Campaign must not contain duplicate calendar dates');
+assert.ok(levels.every((x,i)=>i===0||levels[i-1].date<x.date),'Campaign dates must remain strictly chronological');
+assert.ok(levels.every(x=>Number.isInteger(x.reward)&&x.reward>0),'Every campaign level must grant a positive coin reward');
+assert.ok(levels.every(x=>!(x.boss&&x.miniBoss)),'A level cannot accidentally combine a main boss and mini-boss');
+assert.deepEqual(levels.filter(x=>x.boss).map(x=>x.boss.id),['krivosheeva','kosinets','zhuravskaya','kohova'],'All four seasonal boss encounters must appear exactly once and in order');
+
 assert.ok(levels.length<273,'Weekend dates must not become ordinary school levels');
 assert.ok(levels.some(x=>x.date==='2026-10-31'&&x.boss?.id==='krivosheeva'),'Autumn boss date remains playable on a weekend');
 assert.ok(levels.some(x=>x.date==='2026-12-25'&&x.boss?.id==='kosinets'),'Winter boss date overrides school holidays');
