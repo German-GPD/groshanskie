@@ -268,7 +268,7 @@ function startGame(){
   const campaignProgression=campaignStage?getCampaignScaling(campaignStage):null;
   const seasonParticleColor=campaignStage?.season==='winter'?0xe5f2ff:campaignStage?.season==='autumn'?0xd68b42:campaignStage?.season==='spring'?0x9dcf9a:0xd6aaa0;
   const ashCount=190,ashPositions=new Float32Array(ashCount*3),ashSpeeds=new Float32Array(ashCount);for(let i=0;i<ashCount;i++){ashPositions[i*3]=(Math.random()-.5)*34;ashPositions[i*3+1]=Math.random()*5+.2;ashPositions[i*3+2]=(Math.random()-.5)*34;ashSpeeds[i]=.12+Math.random()*.28;}const ashGeometry=new THREE.BufferGeometry();ashGeometry.setAttribute('position',new THREE.BufferAttribute(ashPositions,3));const ash=new THREE.Points(ashGeometry,new THREE.PointsMaterial({color:seasonParticleColor,size:campaignStage?.season==='winter'?.065:.055,transparent:true,opacity:.48,depthWrite:false,sizeAttenuation:true}));scene.add(ash);
- const selectedMap=mapDefinitions.find(m=>m.id===state.map)||mapDefinitions[0];
+ const selectedMap=campaignStage?mapDefinitions.find(m=>m.id==='school'):mapDefinitions.find(m=>m.id===state.map)||mapDefinitions[0];
  const campaignBoss=campaignStage?.boss||campaignStage?.miniBoss||null;
  const isBossMode=state.gameMode==='boss'||Boolean(campaignBoss);
  $('#game-mode').textContent=campaignStage?(campaignBoss?'КАМПАНИЯ · БОСС':'КАМПАНИЯ · УРОВЕНЬ '+campaignStage.level):isBossMode?'БОСС-РЕЖИМ':'ВЫЖИВАНИЕ';
