@@ -24,3 +24,5 @@ jobs:
         run: node --check src/main.js
       - name: Run game smoke checks
         run: node scripts/smoke-check.mjs
+      - name: Run campaign unit checks
+        run: node scripts/campaign-check.mjs
