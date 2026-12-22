@@ -35,6 +35,17 @@ try {
   await page.locator('#guest-warning-ok').click();
   await page.locator('.nav-btn[data-view="armory"]').click();
   await page.waitForFunction(() => document.querySelector('#view-armory')?.classList.contains('active'));
+  for (const view of ['fighters','crates','missions','campaign','difficulty','records','cheats','settings']) {
+    await page.locator('.nav-btn[data-view="' + view + '"]').click();
+    await page.waitForFunction(name => document.querySelector('#view-' + name)?.classList.contains('active'), view);
+  }
+  await page.locator('#graphics-quality').selectOption('low');
+  await page.locator('#game-language').selectOption('ru');
+  await page.locator('.nav-btn[data-view="map-editor"]').click();
+  await page.waitForFunction(() => document.querySelector('#view-map-editor')?.classList.contains('active'));
+  await page.locator('#map-editor-canvas').click({ position:{ x:24, y:24 } });
+  assert.equal(Number(await page.locator('#map-object-count').textContent()), 1, 'Map editor should place an object');
+  await page.locator('#map-save-local').click();
   await page.locator('.nav-btn[data-view="home"]').click();
   await page.waitForFunction(() => document.querySelector('#view-home')?.classList.contains('active'));
   await page.locator('#start-game').click();
@@ -42,6 +53,15 @@ try {
   await page.waitForSelector('#game-root canvas', { state:'attached', timeout:30000 });
   await page.locator('#toggle-fps').click();
   assert.equal(await page.locator('#fps-counter').isVisible(), true, 'FPS overlay should become visible');
+  await page.locator('#leave-game').click();
+  await page.waitForFunction(() => document.querySelector('#view-home')?.classList.contains('active'));
+  await page.locator('#start-boss').click();
+  await page.waitForSelector('#game-root canvas', { state:'attached', timeout:30000 });
+  await page.locator('#leave-game').click();
+  await page.waitForFunction(() => document.querySelector('#view-home')?.classList.contains('active'));
+  await page.locator('.nav-btn[data-view="campaign"]').click();
+  await page.locator('[data-campaign-level="1"]').click();
+  await page.waitForSelector('#game-root canvas', { state:'attached', timeout:30000 });
   await page.locator('#leave-game').click();
   await page.waitForFunction(() => document.querySelector('#view-home')?.classList.contains('active'));
   assert.deepEqual(errors, [], 'Browser console/runtime/network errors detected');
