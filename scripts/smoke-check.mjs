@@ -23,7 +23,7 @@ assert.match(source, /if\(isBoss\)\{endGame\('Главарь повержен!'/
 assert.match(source, /if\(isBossMode&&!bossSpawned\)spawnZombie\(true,'boss'\)/, 'Boss encounters must spawn their boss before the player starts fighting');
 assert.match(source, /if\(isBlocked\(player\.position\.x,player\.position\.z,\.43\)\)\{player\.position\.x=lastSafePlayer\.x/, 'Player position must be restored if horde pressure pushes it into geometry');
 assert.match(source, /secondaryClock=id==='kohova'\?10:14/, 'Every campaign boss must use a secondary ability');
-assert.match(source, /campaignBoss\?\.hp\|\|1850\)\*1\.35/, 'Boss health must be increased for multi-ability fights');
+assert.match(source, /campaignBoss\?\.hp\|\|1850\)\*1\.8/, 'Boss health must be substantially increased for multi-ability fights');
 assert.match(source, /if\(isBossMode\)endGame\('Время вышло\.'/, 'Boss mode timeout must be a loss');
 assert.match(source, /boss-health-fill/, 'Boss mode must update its health bar');
 assert.ok(idSet.has('boss-hud'), 'Boss mode must expose a dedicated health HUD');
@@ -31,6 +31,16 @@ assert.match(source, /function hasSpecialAbility\(\)\{return selected\.id==='smo
 assert.match(source, /if\(selected\.id==='timofey'\)\{if\(now-lastShot<850\)/, 'Timofey must have a melee attack instead of firearm shooting');
 assert.match(source, /state\.pathProgress\+\+;/, 'Each victory must advance Path of Glory');
 assert.match(source, /pathReward=750/, 'Path of Glory milestone must grant its reward');
+
+
+assert.ok(source.indexOf("const campaignStage=") < source.indexOf("const floor="), 'Campaign stage must be initialized before floor geometry reads it');
+assert.match(source, /if\(a\.mag<=0\)\{if\(a\.reserve>0\)\{startReload\(\);return;\}if\(now-lastShot<700\)/, 'Empty reserve ammo must switch to melee');
+assert.match(source, /РУКОПАШНАЯ АТАКА/, 'Empty-ammo melee feedback must be visible');
+assert.match(source, /if\(dist<9\.5\)\{z\.userData\.hp-=70/, 'Smolyakov shockwave radius must be increased');
+assert.match(source, /teacherPalette=campaignBoss/, 'Main bosses must have distinct human teacher models');
+assert.match(source, /ConeGeometry\(\.085,\.42/, 'Butcher model must include visible back spikes');
+assert.match(source, /coinChance=reinforced\?\.65:\.90,fighterChance=reinforced\?\.15:\.05/, 'Field crate must have reduced fighter and weapon odds');
+assert.match(source, /worldLimit=selectedMap\.id==='school'\?25\.2/, 'School map must have expanded walkable bounds');
 
 console.log('Smoke checks passed: ' + selectors.length + ' UI selectors, unique HTML IDs, boss mode, abilities and Timofey melee.');
 
