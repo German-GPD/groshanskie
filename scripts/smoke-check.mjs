@@ -68,7 +68,7 @@ for (const name of ['Логинова','Мазалева','Корнаухова'
 assert.match(source, /coinChance=reinforced/, 'Crate odds must use the selected crate profile');
 assert.match(source, /rarity:'Легендарный',price:14500[^\n]*hp:132,speed:6\.22/, 'Felix must retain the latest 15% speed reduction');
 assert.match(source, /id:'matyuk',name:'Матюк'/, 'Matyuk must replace Shitikov');
-assert.match(source, /chooseCampaignZombieKind\(pressure,roll\)/, 'Campaign must select special zombie types by monthly pressure');
+assert.match(source, /chooseCampaignZombieKind\(pressure,roll,campaignStage\?\.date\)/, 'Campaign must select special zombie types by monthly pressure');
 assert.match(source, /ЩИТ ЗОМБИ-РЫЦАРЯ РАЗРУШЕН/, 'Knight shield must break before its health can be damaged');
 assert.match(source, /МЯСНИК · КРОВАВЫЙ РЁВ/, 'Butcher must enter its rage phase');
 assert.match(source, /ЯЩИК ПОМОЩИ · БОЕПРИПАСЫ ПОПОЛНЕНЫ/, 'Supply drops must include ammunition');
