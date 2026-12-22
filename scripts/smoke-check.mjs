@@ -82,6 +82,7 @@ assert.match(source,/function startGuestSession\(\)/,'Guest mode must be availab
 
 assert.match(source, /buildCampaignLevels\(/, 'School-year campaign must use the weekday calendar builder');
 assert.match(source, /'2026-10-31'.*'2026-12-25'.*'2027-04-01'.*'2027-05-31'/, 'Seasonal bosses must be scheduled on the requested dates');
+assert.match(source, /id:'krivosheeva',name:'Кривошеева'/, 'Krivosheeva must be displayed with the correct name');
 assert.match(source, /getCampaignWave\(roundDuration-time,roundDuration\)/, 'Campaign levels must advance through five waves');
 assert.match(source, /isDailyCampaign\?Math\.max\(\.38,1\.35\/\(mode\.spawn\*scale\)\)/, 'Later campaign waves must spawn faster than earlier waves');
 assert.match(source, /Math\.min\(lowPowerDevice\?36:58/, 'Zombie count must remain bounded on weak devices');
