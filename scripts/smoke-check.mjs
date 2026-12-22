@@ -23,6 +23,7 @@ assert.match(source, /if\(isBoss\)\{endGame\('Главарь повержен!'/
 assert.match(source, /if\(isBossMode&&!bossSpawned\)spawnZombie\(true,'boss'\)/, 'Boss encounters must spawn their boss before the player starts fighting');
 assert.match(source, /if\(isBlocked\(player\.position\.x,player\.position\.z,\.43\)\)\{player\.position\.x=lastSafePlayer\.x/, 'Player position must be restored if horde pressure pushes it into geometry');
 assert.match(source, /secondaryClock=id==='kohova'\?10:14/, 'Every campaign boss must use a secondary ability');
+assert.match(source, /campaignBoss\?\.hp\|\|1850\)\*1\.35/, 'Boss health must be increased for multi-ability fights');
 assert.match(source, /if\(isBossMode\)endGame\('Время вышло\.'/, 'Boss mode timeout must be a loss');
 assert.match(source, /boss-health-fill/, 'Boss mode must update its health bar');
 assert.ok(idSet.has('boss-hud'), 'Boss mode must expose a dedicated health HUD');
