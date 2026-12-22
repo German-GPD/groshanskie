@@ -1,0 +1,27 @@
+name: Publish game release
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/publish-release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Publish v2.1.1
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.1.1
+          target_commitish: ${{ github.sha }}
+          name: Groshanskie v2.1.1
+          generate_release_notes: true
+          draft: false
+          prerelease: false
