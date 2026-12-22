@@ -177,6 +177,7 @@ for (const entry of catalog.maps) {
   const map = JSON.parse(readFileSync(new URL('../maps/custom/' + entry.file, import.meta.url), 'utf8'));
   const { validateCommunityMap } = await import('../src/map-editor.js');
   assert.doesNotThrow(() => validateCommunityMap(map, { requirePlayable:true }), 'Published custom maps must pass the runtime validator');
+  assert.doesNotThrow(() => validateCommunityMap({ ...map, objects:[], spawnZones:[] }), 'Local map drafts may be incomplete while being edited');
   assert.throws(() => validateCommunityMap({ ...map, spawnZones: map.spawnZones.filter(zone => zone.type !== 'player') }, { requirePlayable:true }), /зоны появления игрока/i, 'Maps without a player spawn zone must be rejected');
   assert.equal(map.format, 'groshanskie-map', 'Published custom map must use the supported format');
   assert.ok([24,32,40].includes(map.size), 'Published custom map must use a supported size');
