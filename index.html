@@ -31,7 +31,7 @@
       <button class="nav-btn" data-view="cheats">Чит-коды</button>
       <button class="nav-btn" data-view="settings" data-i18n="navSettings">Настройки</button>
       <button class="nav-btn creator-only-nav" data-view="creator-admin" aria-label="Админ панель — только CREATOR"><span>Админ панель</span><i aria-hidden="true">×</i></button>
-      <button class="nav-btn creator-only-nav" data-view="map-editor" aria-label="Редактор карты — только CREATOR"><span>Редактор карты</span><i aria-hidden="true">×</i></button>
+      <button class="nav-btn" data-view="map-editor" aria-label="Редактор карты — только CREATOR"><span>Редактор карты</span><i aria-hidden="true">×</i></button>
       <button class="nav-btn creator-only-nav" data-view="custom-maps" aria-label="Кастомные карты — только CREATOR"><span>Кастомные карты</span><i aria-hidden="true">×</i></button>
     </nav>
     <main>
@@ -100,7 +100,7 @@
  <button class="small-btn admin-delete" id="admin-delete-account" type="button">Удалить выбранный локальный аккаунт</button>
  </div></section>
       <section id="view-map-editor" class="view creator-locked-view">
- <div class="page-heading"><p class="eyebrow">CREATOR ACCESS / WORLD BUILDER</p><h1>Редактор карты</h1><p>Собирай локацию на сетке, размещай объекты и зоны появления. Экспортируй готовую карту в .gmap.json.</p></div>
+ <div class="page-heading"><p class="eyebrow">COMMUNITY WORLD BUILDER</p><h1>Редактор карты</h1><p>Собирай локацию на сетке, размещай объекты и зоны появления. Экспортируй готовую карту в .gmap.json.</p></div>
  <div class="map-editor-workspace">
   <aside class="map-editor-sidebar">
    <label>НАЗВАНИЕ КАРТЫ<input id="map-name" maxlength="48" value="Новая локация" placeholder="Название карты"></label>
@@ -116,7 +116,7 @@
    <div class="map-editor-group"><b>ОПЕРАЦИИ</b><div class="map-editor-actions"><button class="small-btn" id="map-undo" type="button">Отменить</button><button class="small-btn" id="map-clear" type="button">Очистить поле</button></div></div>
    <div class="map-editor-stats"><span>Объектов <b id="map-object-count">0</b></span><span>Зон спавна <b id="map-zone-count">0</b></span></div>
    <p class="map-editor-hint">ЛКМ — размещение. Для зон спавна зажми кнопку мыши и протяни прямоугольник. Сетка — условные игровые метры.</p>
-   <div class="map-editor-actions"><button class="btn btn-primary" id="map-save-file" type="button">Сохранить .gmap.json ↗</button><button class="btn btn-quiet" id="map-save-local" type="button">Сохранить в браузере</button></div>
+   <div class="map-editor-actions"><button class="btn btn-primary" id="map-save-file" type="button">Скачать .gmap.json ↗</button><a class="btn btn-quiet" id="map-send-telegram" href="https://t.me/german_me" target="_blank" rel="noopener noreferrer">Отправить админу в Telegram ↗</a><button class="btn btn-quiet" id="map-save-local" type="button">Сохранить в браузере</button></div>
    <p id="map-editor-status" class="map-editor-status" role="status">Изменения ещё не сохранены.</p>
   </aside>
   <div class="map-editor-canvas-wrap"><div class="map-editor-canvas-head"><b>ПРЕДПРОСМОТР · TOP-DOWN</b><span id="map-canvas-size">32 × 32</span></div><canvas id="map-editor-canvas" width="768" height="768" aria-label="Поле редактора карты"></canvas><div class="map-editor-legend"><span>▦ Земля</span><span>━ Дорога</span><span>▤ Препятствие</span><span>P Игрок</span><span>Z Орда</span></div></div>
