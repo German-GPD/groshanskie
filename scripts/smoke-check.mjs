@@ -102,8 +102,8 @@ assert.match(source, /createBloodCloud\(/, 'Butcher blood clouds must be impleme
 assert.match(source, /acidArmorDebuff=8/, 'Spitter acid fan must weaken player armor');
 
 assert.match(source, /campaignBoss\?\.id==='krivosheeva'\?Math\.max\(1\.25,\(2\.4-time\*\.004\)\/mode\.spawn\)/, 'Krivosheeva encounter must have a reduced ambient spawn rate');
-assert.match(source, /else if\(id==='krivosheeva'\)\{spawnZombie\(true,'runner'\);toast/, 'Krivosheeva primary summon must create only one runner');
-assert.match(source, /if\(id==='krivosheeva'\)\{spawnZombie\(true,'runner'\);\}else\{spawnZombie\(true,'runner'\);spawnZombie\(true,'runner'\);\}/, 'Krivosheeva secondary summon must create only one runner');
+assert.match(source, /else if\(id==='krivosheeva'\)\{spawnZombie\(false,'runner'\);toast/, 'Krivosheeva primary summon must create only one runner');
+assert.match(source, /if\(id==='krivosheeva'\)\{spawnZombie\(false,'runner'\);\}else\{spawnZombie\(false,'runner'\);spawnZombie\(false,'runner'\);\}/, 'Krivosheeva secondary summon must create only one runner');
 assert.match(source, /acidPuddles\.push\(\{mesh,x,z,life:6,tick:2\}\)/, 'Acid puddle must tick once every two seconds');
 assert.match(source, /hp-=7\.5\*\(1-selected\.armor\/100\)/, 'Spitter close acid attack damage must be halved');
 assert.match(source, /damage:z\.userData\.rangedDamage\|\|15/, 'Spitter projectile default damage must be halved');
