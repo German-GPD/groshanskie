@@ -20,7 +20,7 @@ function downloadMap(map){
  a.href=url;a.download=(safeName(map.name).toLowerCase().replace(/\s+/g,'-')||'map')+'.gmap.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function loadDrafts(){try{const data=JSON.parse(localStorage.getItem(STORAGE)||'[]');return Array.isArray(data)?data.map(validateCommunityMap):[];}catch{return [];}}
-function initMapTools({isCreator=()=>false}={}){
+export function initMapTools({isCreator=()=>false}={}){
  const canvas=$('map-editor-canvas');if(!canvas)return;const ctx=canvas.getContext('2d');if(!ctx)return;
  let map=blankMap(),tool='ground',drag=null,undo=[];
  const status=message=>{$('map-editor-status').textContent=message;};
