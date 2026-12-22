@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { chromium } from 'playwright';
+
+const root = process.cwd();
+const mime = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.json':'application/json; charset=utf-8', '.svg':'image/svg+xml' };
+const server = http.createServer(async (req, res) => {
+  try {
+    const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    const target = path.resolve(root, '.' + pathname);
+    if (!target.startsWith(root + path.sep) && target !== path.join(root, 'index.html')) throw new Error('Invalid path');
+    const data = await readFile(target);
+    res.writeHead(200, { 'content-type': mime[path.extname(target)] || 'application/octet-stream', 'cache-control':'no-store' });
+    res.end(data);
+  } catch {
+    res.writeHead(404); res.end('Not found');
+  }
+});
+await new Promise(resolve => server.listen(4173, '127.0.0.1', resolve));
+
+const browser = await chromium.launch({ headless:true, args:['--enable-webgl','--ignore-gpu-blocklist','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
+const page = await browser.newPage({ viewport:{ width:1440, height:1000 } });
+const errors = [];
+page.on('pageerror', error => errors.push('pageerror: ' + error.message));
+page.on('console', message => { if (message.type() === 'error') errors.push('console: ' + message.text()); });
+page.on('requestfailed', request => errors.push('request failed: ' + request.url() + ' · ' + (request.failure()?.errorText || 'unknown')));
+try {
+  await page.goto('http://127.0.0.1:4173/', { waitUntil:'networkidle', timeout:60000 });
+  await page.waitForSelector('#account-gate', { state:'visible', timeout:30000 });
+  await page.locator('#play-as-guest').click();
+  await page.waitForFunction(() => document.querySelector('#account-gate')?.style.display === 'none', null, { timeout:10000 });
+  await page.locator('#guest-warning-ok').click();
+  await page.locator('.nav-btn[data-view="armory"]').click();
+  await page.waitForFunction(() => document.querySelector('#view-armory')?.classList.contains('active'));
+  await page.locator('#start-game').click();
+  await page.waitForFunction(() => document.querySelector('#view-game')?.classList.contains('active'));
+  await page.waitForSelector('#game-root canvas', { state:'attached', timeout:30000 });
+  await page.locator('#toggle-fps').click();
+  assert.equal(await page.locator('#fps-counter').isVisible(), true, 'FPS overlay should become visible');
+  await page.locator('#leave-game').click();
+  await page.waitForFunction(() => document.querySelector('#view-home')?.classList.contains('active'));
+  assert.deepEqual(errors, [], 'Browser console/runtime/network errors detected');
+  console.log('Browser smoke passed: account gate, guest session, navigation, WebGL game startup, FPS toggle, leave game.');
+} finally {
+  await browser.close();
+  await new Promise(resolve => server.close(resolve));
+}
