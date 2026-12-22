@@ -66,4 +66,4 @@ python -m http.server 8000
 - Автоматические проверки: `npm run check`.
 - GitHub Actions проверяет синтаксис, smoke checks, кампанию и профили заражённых.
 
-История изменений: [CHANGELOG.md](CHANGELOG.md).
+История изменений: [CHANGELOG.md](CHANGELOG.md). Подготовленные описания GitHub Releases: [RELEASE_NOTES.md](RELEASE_NOTES.md).
