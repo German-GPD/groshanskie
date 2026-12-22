@@ -1,13 +1,76 @@
 import * as THREE from 'three';
 import { buildCampaignLevels, getCampaignScaling, getCampaignWave } from './campaign.js';
 import { chooseCampaignZombieKind, getZombieArchetype } from './zombies.js';
-let audioContext=null;
+const SETTINGS_KEY='groshanskie_settings_v1';
+const SETTINGS_DEFAULTS={musicEnabled:true,musicVolume:22,sfxEnabled:true,sfxVolume:65,graphicsQuality:'auto',graphicsResolution:'auto',language:'ru'};
+let audioSettings={...SETTINGS_DEFAULTS};
+try{audioSettings={...SETTINGS_DEFAULTS,...JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}')};}catch{}
+let audioContext=null,musicMaster=null,musicStarted=false,musicInterval=null,musicOscillators=[];
+function startMusic(){
+ if(!audioSettings.musicEnabled||audioSettings.musicVolume<=0)return;
+ const AudioEngine=window.AudioContext||window.webkitAudioContext;if(!AudioEngine)return;
+ try{
+  if(!audioContext)audioContext=new AudioEngine();
+  if(audioContext.state==='suspended')audioContext.resume();
+  if(musicStarted){if(musicMaster)musicMaster.gain.setTargetAtTime(audioSettings.musicVolume/100*.55,audioContext.currentTime,.12);return;}
+  musicMaster=audioContext.createGain();musicMaster.gain.value=audioSettings.musicVolume/100*.55;musicMaster.connect(audioContext.destination);
+  const filter=audioContext.createBiquadFilter();filter.type='lowpass';filter.frequency.value=420;filter.Q.value=.7;filter.connect(musicMaster);
+  for(const [frequency,type,level] of [[55,'triangle',.12],[82.41,'sine',.055],[110,'sine',.025]]){
+   const oscillator=audioContext.createOscillator(),gain=audioContext.createGain();oscillator.type=type;oscillator.frequency.value=frequency;gain.gain.value=level;oscillator.connect(gain);gain.connect(filter);oscillator.start();musicOscillators.push(oscillator,gain);
+  }
+  const notes=[110,130.81,146.83,98,123.47,146.83,164.81,110];let step=0;
+  const playNote=()=>{if(!audioContext||!musicMaster)return;const now=audioContext.currentTime,osc=audioContext.createOscillator(),env=audioContext.createGain();osc.type='sine';osc.frequency.value=notes[step++%notes.length];env.gain.setValueAtTime(.0001,now);env.gain.exponentialRampToValueAtTime(.035,now+.18);env.gain.exponentialRampToValueAtTime(.0001,now+1.35);osc.connect(env);env.connect(filter);osc.start(now);osc.stop(now+1.4);};
+  playNote();musicInterval=setInterval(playNote,1450);musicStarted=true;
+ }catch(error){console.warn('Music engine unavailable:',error);}
+}
+function stopMusic(){
+ if(musicInterval){clearInterval(musicInterval);musicInterval=null;}
+ if(!musicStarted)return;
+ try{musicOscillators.forEach(node=>{if(node.stop)node.stop();node.disconnect();});musicOscillators=[];musicMaster?.disconnect();}catch{}
+ musicMaster=null;musicStarted=false;
+}
+function updateAudioSettings(){
+ if(audioSettings.musicEnabled&&audioSettings.musicVolume>0){if(musicStarted&&musicMaster)musicMaster.gain.setTargetAtTime(audioSettings.musicVolume/100*.55,audioContext.currentTime,.12);else startMusic();}
+ else stopMusic();
+}
 function playSfx(kind,weaponId='ak'){
  const AudioEngine=window.AudioContext||window.webkitAudioContext;if(!AudioEngine)return;
- try{if(!audioContext)audioContext=new AudioEngine();if(audioContext.state==='suspended')audioContext.resume();const profiles={ak:[145,58,.09,'sawtooth',.045],m4:[175,72,.075,'square',.04],shotgun:[95,38,.19,'sawtooth',.075],rifle:[82,32,.22,'triangle',.065],molotov:[135,62,.13,'sawtooth',.045],minigun:[205,88,.05,'square',.035],reload:[560,260,.14,'triangle',.035],pickup:[470,920,.17,'sine',.04],hit:[105,48,.12,'square',.055],boss:[92,34,.48,'sawtooth',.075],win:[420,880,.34,'sine',.045]};const p=kind==='shot'?profiles[weaponId]||profiles.ak:profiles[kind]||profiles.hit;const now=audioContext.currentTime,osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type=p[3];osc.frequency.setValueAtTime(p[0],now);osc.frequency.exponentialRampToValueAtTime(Math.max(20,p[1]),now+p[2]);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(p[4],now+.008);gain.gain.exponentialRampToValueAtTime(.0001,now+p[2]);osc.connect(gain);gain.connect(audioContext.destination);osc.start(now);osc.stop(now+p[2]+.01);}catch(error){/* Audio is optional; gameplay must continue if unavailable. */}
+ try{if(!audioContext)audioContext=new AudioEngine();if(audioContext.state==='suspended')audioContext.resume();const profiles={ak:[145,58,.09,'sawtooth',.045],m4:[175,72,.075,'square',.04],shotgun:[95,38,.19,'sawtooth',.075],rifle:[82,32,.22,'triangle',.065],molotov:[135,62,.13,'sawtooth',.045],minigun:[205,88,.05,'square',.035],reload:[560,260,.14,'triangle',.035],pickup:[470,920,.17,'sine',.04],hit:[105,48,.12,'square',.055],boss:[92,34,.48,'sawtooth',.075],win:[420,880,.34,'sine',.045]};const p=kind==='shot'?profiles[weaponId]||profiles.ak:profiles[kind]||profiles.hit;const now=audioContext.currentTime,osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type=p[3];osc.frequency.setValueAtTime(p[0],now);osc.frequency.exponentialRampToValueAtTime(Math.max(20,p[1]),now+p[2]);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(p[4]*audioSettings.sfxVolume/100,now+.008);gain.gain.exponentialRampToValueAtTime(.0001,now+p[2]);osc.connect(gain);gain.connect(audioContext.destination);osc.start(now);osc.stop(now+p[2]+.01);}catch(error){/* Audio is optional; gameplay must continue if unavailable. */}
 }
 
 const $ = (s) => document.querySelector(s);
+const languageCopy={
+ ru:{navHome:'Обзор',navArmory:'Арсенал',navFighters:'Бойцы',navCrates:'Ящики',navMissions:'Задания',navCampaign:'Карта уровней',navDifficulty:'Сложность',navRecords:'Статистика',navCheats:'Чит-коды',navSettings:'Настройки',settingsTitle:'Настройки',settingsDesc:'Настрой игру под своё устройство и предпочтения.',audioTitle:'Звук и музыка',musicEnabled:'Фоновая музыка',musicVolume:'Громкость музыки',sfxEnabled:'Звуковые эффекты',sfxVolume:'Громкость эффектов',testSound:'Проверить звук',graphicsTitle:'Графика',qualityLabel:'Качество графики',resolutionLabel:'Разрешение рендера',graphicsNote:'Настройки графики применяются при следующем запуске боя. Авто подбирает нагрузку по возможностям устройства.',languageTitle:'Язык',languageLabel:'Язык интерфейса',languageNote:'Язык сохраняется в этом браузере и применяется сразу к основным элементам интерфейса.',saved:'Изменения сохраняются автоматически.'},
+ en:{navHome:'Overview',navArmory:'Armory',navFighters:'Fighters',navCrates:'Crates',navMissions:'Missions',navCampaign:'Level map',navDifficulty:'Difficulty',navRecords:'Statistics',navCheats:'Cheats',navSettings:'Settings',settingsTitle:'Settings',settingsDesc:'Tune the game to your device and preferences.',audioTitle:'Audio',musicEnabled:'Background music',musicVolume:'Music volume',sfxEnabled:'Sound effects',sfxVolume:'Effects volume',testSound:'Test sound',graphicsTitle:'Graphics',qualityLabel:'Graphics quality',resolutionLabel:'Render resolution',graphicsNote:'Graphics changes apply when the next match starts. Auto adjusts load to your device.',languageTitle:'Language',languageLabel:'Interface language',languageNote:'Your language is saved in this browser and applied to key interface elements.',saved:'Changes are saved automatically.'},
+ be:{navHome:'Агляд',navArmory:'Арсенал',navFighters:'Байцы',navCrates:'Скрыні',navMissions:'Заданні',navCampaign:'Карта ўзроўняў',navDifficulty:'Складанасць',navRecords:'Статыстыка',navCheats:'Чыты',navSettings:'Налады',settingsTitle:'Налады',settingsDesc:'Наладзь гульню пад сваю прыладу і перавагі.',audioTitle:'Гук і музыка',musicEnabled:'Фонавая музыка',musicVolume:'Гучнасць музыкі',sfxEnabled:'Гукавыя эфекты',sfxVolume:'Гучнасць эфектаў',testSound:'Праверыць гук',graphicsTitle:'Графіка',qualityLabel:'Якасць графікі',resolutionLabel:'Разрозненне рэндэру',graphicsNote:'Налады графікі ўжываюцца пры наступным запуску бою. Аўта падбірае нагрузку пад магчымасці прылады.',languageTitle:'Мова',languageLabel:'Мова інтэрфейсу',languageNote:'Мова захоўваецца ў гэтым браўзеры і адразу ўжываецца да асноўных элементаў інтэрфейсу.',saved:'Змены захоўваюцца аўтаматычна.'}
+};
+function applyLanguage(){
+ const lang=languageCopy[audioSettings.language]?audioSettings.language:'ru',copy=languageCopy[lang];document.documentElement.lang=lang;
+ const navKeys=['navHome','navArmory','navFighters','navCrates','navMissions','navCampaign','navDifficulty','navRecords','navCheats','navSettings'];
+ const navViews=['home','armory','fighters','crates','missions','campaign','difficulty','records','cheats','settings'];
+ navViews.forEach((view,i)=>{const button=document.querySelector('.nav-btn[data-view="'+view+'"]');if(button)button.textContent=copy[navKeys[i]];});
+ document.querySelectorAll('[data-i18n]').forEach(node=>{const key=node.dataset.i18n;if(copy[key])node.textContent=copy[key];});
+ const quality=document.querySelector('#graphics-quality');if(quality){const labels=lang==='en'?['Auto','Low','Medium','High','Ultra']:lang==='be'?['Аўта','Нізкая','Сярэдняя','Высокая','Ультра']:['Авто','Низкое','Среднее','Высокое','Ультра'];[...quality.options].forEach((option,i)=>option.textContent=labels[i]);}
+ const resolution=document.querySelector('#graphics-resolution');if(resolution&&resolution.options[0])resolution.options[0].textContent=lang==='en'?'Auto':lang==='be'?'Аўта':'Авто';
+ const saved=document.querySelector('#settings-saved');if(saved)saved.textContent=copy.saved;
+}
+function persistSettings(){
+ try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(audioSettings));}catch{}
+ updateAudioSettings();applyLanguage();
+ const saved=document.querySelector('#settings-saved');if(saved)saved.textContent=languageCopy[audioSettings.language]?.saved||languageCopy.ru.saved;
+}
+function initSettings(){
+ const controls={'music-enabled':'musicEnabled','music-volume':'musicVolume','sfx-enabled':'sfxEnabled','sfx-volume':'sfxVolume','graphics-quality':'graphicsQuality','graphics-resolution':'graphicsResolution','game-language':'language'};
+ for(const [id,key] of Object.entries(controls)){const el=document.getElementById(id);if(!el)continue;const value=audioSettings[key];if(el.type==='checkbox')el.checked=Boolean(value);else el.value=String(value);}
+ const musicValue=document.getElementById('music-volume-value'),sfxValue=document.getElementById('sfx-volume-value');
+ const updateLabels=()=>{if(musicValue)musicValue.textContent=audioSettings.musicVolume+'%';if(sfxValue)sfxValue.textContent=audioSettings.sfxVolume+'%';};
+ updateLabels();
+ for(const [id,key] of Object.entries(controls)){const el=document.getElementById(id);if(!el)continue;el.addEventListener(el.type==='range'?'input':'change',()=>{audioSettings[key]=el.type==='checkbox'?el.checked:el.type==='range'?Number(el.value):el.value;updateLabels();persistSettings();if(key==='graphicsQuality'||key==='graphicsResolution')toast('Графика применится при следующем запуске боя.');});}
+ document.getElementById('test-sound')?.addEventListener('click',()=>{if(!audioSettings.sfxEnabled){toast('Сначала включи звуковые эффекты.');return;}playSfx('win');});
+ applyLanguage();
+}
+document.addEventListener('pointerdown',()=>{if(audioSettings.musicEnabled)startMusic();},{once:true});
+
 const STORAGE = 'groshanskie_survival_save_v2';
 const ACCOUNT_LIST_KEY='groshanskie_accounts_v1';
 let activeAccount=null;
@@ -88,7 +151,7 @@ $('#cheat-input').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const
  else if(code){toast('НЕИЗВЕСТНЫЙ ЧИТ-КОД');}});
 $('#reset-save').addEventListener('click',()=>{if(confirm('Удалить весь локальный прогресс?')){localStorage.removeItem(STORAGE);state={...defaults};save();renderCatalog();renderCampaign();toast('Сохранение сброшено.');}});
 $('#leave-game').addEventListener('click',()=>{if(game){if(!finished)endGame('Вы покинули территорию.','Раунд завершён',false);game.cleanup();game=null;}showView('home');});
-renderHeader();renderCatalog();renderMissions();renderDifficulty();renderMaps();renderCampaign();
+renderHeader();renderCatalog();renderMissions();renderDifficulty();renderMaps();renderCampaign();\ninitSettings();
 
 function normalizeAccountState(source){
  const next={...defaults,...(source&&typeof source==='object'&&!Array.isArray(source)?source:{})};
@@ -270,7 +333,7 @@ function startGame(){
  const campaignStage=state.gameMode==='campaign'?campaignLevels[state.campaignLevel-1]:null;
  const environmentCanvas=document.createElement('canvas');environmentCanvas.width=512;environmentCanvas.height=256;const envCtx=environmentCanvas.getContext('2d');const envGradient=envCtx.createLinearGradient(0,0,0,256);envGradient.addColorStop(0,'#26313b');envGradient.addColorStop(.42,'#687078');envGradient.addColorStop(.58,'#302b2d');envGradient.addColorStop(1,'#101316');envCtx.fillStyle=envGradient;envCtx.fillRect(0,0,512,256);for(let i=0;i<34;i++){const x=i*16+Math.random()*8,h=18+Math.random()*68;envCtx.fillStyle=i%4===0?'#b16b50':'#25272b';envCtx.fillRect(x,150-h,9,h);if(i%3===0){envCtx.fillStyle='#d5a477';envCtx.fillRect(x+3,158-h,2,3);}}envCtx.fillStyle='rgba(219,153,112,.18)';envCtx.fillRect(0,130,512,5);const environmentTexture=new THREE.CanvasTexture(environmentCanvas);environmentTexture.mapping=THREE.EquirectangularReflectionMapping;environmentTexture.colorSpace=THREE.SRGBColorSpace;scene.environment=environmentTexture;scene.environmentIntensity=.62;
  const camera=new THREE.PerspectiveCamera(45,1,.1,100);camera.position.set(0,18,16.5);
- const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});const hardwareCores=navigator.hardwareConcurrency||4,deviceRam=navigator.deviceMemory||4;const lowPowerDevice=hardwareCores<=4||deviceRam<=4,midPowerDevice=!lowPowerDevice&&(hardwareCores<=8||deviceRam<=8);const pixelRatioCap=lowPowerDevice?1:midPowerDevice?1.3:1.65;const shadowResolution=lowPowerDevice?512:midPowerDevice?1024:1536;const shadowRefreshFrames=lowPowerDevice?6:midPowerDevice?4:2;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,pixelRatioCap));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;renderer.domElement.style.display='block';renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';renderer.domElement.style.touchAction='none';host.appendChild(renderer.domElement);
+ const hardwareCores=navigator.hardwareConcurrency||4,deviceRam=navigator.deviceMemory||4;const lowPowerDevice=hardwareCores<=4||deviceRam<=4,midPowerDevice=!lowPowerDevice&&(hardwareCores<=8||deviceRam<=8);const detectedQuality=lowPowerDevice?'low':midPowerDevice?'medium':'high';const qualityPresets={low:{maxPixelRatio:.85,shadowResolution:256,shadows:false,shadowRefreshFrames:8,antialias:false},medium:{maxPixelRatio:1,shadowResolution:512,shadows:true,shadowRefreshFrames:6,antialias:false},high:{maxPixelRatio:1.35,shadowResolution:1024,shadows:true,shadowRefreshFrames:4,antialias:true},ultra:{maxPixelRatio:1.7,shadowResolution:2048,shadows:true,shadowRefreshFrames:2,antialias:true}};const quality=qualityPresets[audioSettings.graphicsQuality==='auto'?detectedQuality:audioSettings.graphicsQuality]||qualityPresets[detectedQuality];const resolutionScale=audioSettings.graphicsResolution==='720p'?.72:audioSettings.graphicsResolution==='1440p'?1.2:1;const renderer=new THREE.WebGLRenderer({antialias:quality.antialias,alpha:false,powerPreference:'high-performance'});const shadowResolution=quality.shadowResolution,shadowRefreshFrames=quality.shadowRefreshFrames;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,quality.maxPixelRatio)*resolutionScale);renderer.shadowMap.enabled=quality.shadows;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;renderer.domElement.style.display='block';renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';renderer.domElement.style.touchAction='none';host.appendChild(renderer.domElement);
  const ambient=new THREE.HemisphereLight(0xb3a0a0,0x100707,1.12);scene.add(ambient);
  const sun=new THREE.DirectionalLight(0xffc1a0,2.65);sun.position.set(-7,15,5);sun.castShadow=true;sun.shadow.mapSize.set(shadowResolution,shadowResolution);sun.shadow.camera.left=-17;sun.shadow.camera.right=17;sun.shadow.camera.top=17;sun.shadow.camera.bottom=-17;sun.shadow.bias=-.00012;sun.shadow.normalBias=.035;sun.shadow.radius=lowPowerDevice?3:4;scene.add(sun);
  const rimLight=new THREE.DirectionalLight(0x9c3037,.72);rimLight.position.set(8,7,-10);scene.add(rimLight);
