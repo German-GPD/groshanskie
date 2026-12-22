@@ -44,6 +44,9 @@ try {
   await page.waitForFunction(() => document.querySelector('#view-home')?.classList.contains('active'));
   assert.deepEqual(errors, [], 'Browser console/runtime/network errors detected');
   console.log('Browser smoke passed: account gate, guest session, navigation, WebGL game startup, FPS toggle, leave game.');
+} catch (error) {
+  console.error('BROWSER DIAGNOSTICS', JSON.stringify({ url:page.url(), title:await page.title().catch(()=>''), errors, body:(await page.locator('body').innerText().catch(()=>'' )).slice(0,5000) }, null, 2));
+  throw error;
 } finally {
   await browser.close();
   await new Promise(resolve => server.close(resolve));
