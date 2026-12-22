@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import { chooseCampaignZombieKind, getZombieArchetype } from '../src/zombies.js';
+assert.equal(chooseCampaignZombieKind(0,.01),'brute');
+assert.equal(chooseCampaignZombieKind(0,.99),'walker');
+assert.equal(chooseCampaignZombieKind(1,.01),'spitter');
+assert.equal(chooseCampaignZombieKind(2,.01),'knight');
+assert.equal(chooseCampaignZombieKind(4,.01),'butcher');
+assert.equal(chooseCampaignZombieKind(6,.25),'burrower');
+assert.deepEqual(getZombieArchetype('butcher'),{hp:250,speed:2,damage:25,armor:.20,scale:1.48});
+assert.equal(getZombieArchetype('spitter').rangedDamage,30);
+assert.equal(getZombieArchetype('knight').hp,250);
+assert.equal(getZombieArchetype('burrower').speed,2.8);
+console.log('Zombie checks passed: monthly archetype unlocks and special enemy profiles.');
