@@ -26,3 +26,5 @@ jobs:
         run: node scripts/smoke-check.mjs
       - name: Run campaign unit checks
         run: node scripts/campaign-check.mjs
+      - name: Run zombie archetype checks
+        run: node scripts/zombie-check.mjs
