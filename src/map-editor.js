@@ -10,9 +10,11 @@ export function validateCommunityMap(data){
  if(data.objects.length>1200||data.spawnZones.length>40)throw new Error('Слишком много объектов или зон.');
  const types=new Set(['ground','road','wall','tree','crate','car','player','zombie']);
  for(const o of data.objects){if(!o||!types.has(o.type)||!Number.isInteger(o.x)||!Number.isInteger(o.z)||o.x<0||o.z<0||o.x>=data.size||o.z>=data.size)throw new Error('Объект карты содержит недопустимые координаты или тип.');}
- for(const zone of data.spawnZones){if(!zone||!['player','zombie'].includes(zone.type)||![zone.x,zone.z,zone.w,zone.h].every(Number.isFinite)||zone.w<1||zone.h<1||zone.x<0||zone.z<0||zone.x+zone.w>data.size||zone.z+zone.h>data.size)throw new Error('Зона спавна выходит за границы карты или имеет неверный тип.');}
+ for(const zone of data.spawnZones){if(!zone||!['player','zombie'].includes(zone.type)||![zone.x,zone.z,zone.w,zone.h].every(Number.isInteger)||zone.w<1||zone.h<1||zone.x<0||zone.z<0||zone.x+zone.w>data.size||zone.z+zone.h>data.size)throw new Error('Зона спавна выходит за границы карты или имеет неверный тип.');}
  if(typeof data.name!=='string'||data.name.length>48||typeof data.description!=='string'||data.description.length>240)throw new Error('Название или описание карты слишком длинное.');
  if(data.objects.some(o=>o.rotation!==undefined&&(!Number.isFinite(o.rotation)||Math.abs(o.rotation)>Math.PI*2)))throw new Error('Недопустимый угол поворота объекта.');
+ if(!data.objects.some(o=>o.type==='ground'||o.type==='road'))throw new Error('На карте должно быть хотя бы одно покрытие: земля или дорога.');
+ if(!data.spawnZones.some(z=>z.type==='player')||!data.spawnZones.some(z=>z.type==='zombie'))throw new Error('На карте нужны зоны появления игрока и орды.');
  return {...data,id:String(data.id||'').slice(0,64),name:safeName(data.name),author:String(data.author||'').slice(0,32),description:data.description,objects:data.objects.map(o=>({...o})),spawnZones:data.spawnZones.map(z=>({...z}))};
 }
 function downloadMap(map){
