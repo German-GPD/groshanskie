@@ -141,13 +141,17 @@ assert.match(html, /id="map-editor-canvas"/, 'CREATOR map editor must provide a 
 assert.match(html, /data-map-tool="player-zone"/, 'Map editor must support player spawn zones');
 assert.match(html, /data-map-tool="zombie-zone"/, 'Map editor must support zombie spawn zones');
 assert.match(html, /id="map-save-file"/, 'Map editor must export portable map files');
-assert.match(html, /id="custom-map-import"/, 'CREATOR custom maps page must accept map files for review');
+assert.match(html, /id="published-custom-map-list"/, 'Custom maps tab must expose the published public catalog');
+assert.ok(!html.includes('id="custom-map-import"'), 'Public custom maps tab must not expose map upload or admin import controls');
+assert.match(html, /creator-only-nav" data-view="map-editor"/, 'Map editor navigation must be restricted to CREATOR');
+assert.match(html, /class="nav-btn" data-view="custom-maps"/, 'Published custom maps navigation must be public');
 assert.match(source, /initMapTools\(\{isCreator:\(\)=>isCreatorAccount\(\)\}\)/, 'Map editor module must be initialized with the CREATOR permission check');
 const mapEditor = readFileSync(new URL('../src/map-editor.js', import.meta.url), 'utf8');
 assert.match(mapEditor, /export function initMapTools\(/, 'Map editor initializer must be exported for the main game module');
 
-assert.ok(!html.includes('creator-only-nav" data-view="map-editor"'), 'Map editor must be available to community players, not only CREATOR');
-assert.match(source, /const creatorViews=\['creator-admin','custom-maps'\]/, 'Only account and custom-map administration must remain CREATOR-only');
+assert.match(source, /const creatorViews=\['creator-admin','map-editor'\]/, 'Account administration and map editor must be CREATOR-only');
+assert.match(source, /if\(name==='custom-maps'\)renderMaps\(\)/, 'Public custom maps page must render the published catalog');
+assert.match(source, /mapDefinitions\.filter\(m=>m\.communityMap\)/, 'Public catalog must show only maps published in the repository');
 assert.match(html, /id="map-send-telegram"/, 'Map editor must provide a Telegram handoff link');
 
 assert.match(source, /loadCommunityMaps\(\)/, 'Published community map catalog must load on startup');
