@@ -149,7 +149,8 @@ assert.match(source, /initMapTools\(\{isCreator:\(\)=>isCreatorAccount\(\)\}\)/,
 const mapEditor = readFileSync(new URL('../src/map-editor.js', import.meta.url), 'utf8');
 assert.match(mapEditor, /export function initMapTools\(/, 'Map editor initializer must be exported for the main game module');
 
-assert.match(source, /const creatorViews=\['creator-admin','map-editor'\]/, 'Account administration and map editor must be CREATOR-only');
+assert.match(source, /if\(name==='creator-admin'&&!canAccessAdminPanel\(\)\)/, 'Admin panel must be restricted to Admin and CREATOR');
+assert.match(source, /if\(name==='map-editor'&&!isCreatorAccount\(\)\)/, 'Map editor must remain CREATOR-only');
 assert.match(source, /button\.hidden=false;button\.classList\.toggle\('creator-nav-locked',!unlocked\)/, 'Restricted navigation must remain visible and receive a locked state');
 assert.match(source, /button\.setAttribute\('aria-disabled',unlocked\?'false':'true'\);button\.tabIndex=unlocked\?0:-1/, 'Restricted navigation must be inaccessible to keyboard activation');
 const styles = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
