@@ -113,7 +113,7 @@ const weapon=()=>state.weapon==='creator-stick'&&state.fighter==='german'?creato
 const fighter=()=>fighters.find(x=>x.id===state.fighter)||fighters[0];
 function toast(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2300);}
 function isCreatorAccount(){return activeAccount==='creator';}
-function updateCreatorNavigation(){document.querySelectorAll('.creator-only-nav').forEach(button=>{const unlocked=isCreatorAccount();button.classList.toggle('creator-nav-locked',!unlocked);button.setAttribute('aria-disabled',unlocked?'false':'true');const mark=button.querySelector('i');if(mark)mark.textContent=unlocked?'◆':'×';});}
+function updateCreatorNavigation(){document.querySelectorAll('.creator-only-nav').forEach(button=>{const unlocked=isCreatorAccount();button.hidden=!unlocked;button.classList.toggle('creator-nav-locked',!unlocked);button.setAttribute('aria-disabled',unlocked?'false':'true');const mark=button.querySelector('i');if(mark)mark.textContent=unlocked?'◆':'×';});}
 const ADMIN_LOCAL_KEY='groshanskie_accounts_v1';
 let adminSelectedId='';
 function readLocalAccounts(){try{return JSON.parse(localStorage.getItem(ADMIN_LOCAL_KEY)||'{}')||{};}catch{return {};}}
