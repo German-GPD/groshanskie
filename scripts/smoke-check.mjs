@@ -16,7 +16,7 @@ for (const id of ['start-game', 'start-boss', 'game-mode', 'game-root', 'overlay
   assert.ok(idSet.has(id), 'Missing required game control: #' + id);
 }
 
-assert.match(source, /state\.gameMode=\['boss','campaign'\]\.includes\(state\.gameMode\)\?state\.gameMode:'survival'/, 'Game mode must be validated on load, including campaign');
+assert.match(source, /if\(!\['survival','boss','campaign'\]\.includes\(next\.gameMode\)\)next\.gameMode='survival'/, 'Game mode must be validated by the shared save normalizer, including campaign');
 assert.match(source, /state=normalizeAccountState\(JSON\.parse\(localStorage\.getItem\(STORAGE\)\|\|'\{\}'\)\)/, 'Guest saves must be normalized before being trusted');
 assert.match(source, /next\.ownedWeapons\.filter\(id=>weapons\.some\(item=>item\.id===id\)\)/, 'Unknown weapon IDs in old or corrupted saves must be discarded');
 assert.match(source, /next\.ownedFighters\.map\(id=>id==='shitikov'\?'matyuk':id\)\.filter\(id=>fighters\.some\(item=>item\.id===id\)\)/, 'Fighter saves must migrate legacy IDs and discard invalid entries');
