@@ -244,6 +244,22 @@ function normalizeAccountState(source){
  return next;
 }
 function ensureAccountSwitch(){let badge=document.getElementById('account-switch');if(!badge){badge=document.createElement('button');badge.id='account-switch';badge.className='account-switch';badge.type='button';document.querySelector('.top-stats').appendChild(badge);}badge.textContent=activeAccount?'СМЕНИТЬ АККАУНТ':'ВЫБРАТЬ АККАУНТ';badge.onclick=()=>{save();activeAccount=null;showAccountGate();};}
+function renderAdminLevelLogs(){
+ const panel=document.getElementById('admin-level-logs');if(!panel)return;
+ const visible=activeAccount==='admin';panel.hidden=!visible;if(!visible)return;
+ const logs=Array.isArray(state.levelLogs)?state.levelLogs:[];
+ const count=document.getElementById('admin-level-log-count'),list=document.getElementById('admin-level-log-list');
+ if(count)count.textContent=logs.length+' ЗАПИСЕЙ';
+ if(!list)return;list.replaceChildren();
+ if(!logs.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Пока нет завершённых уровней.';list.appendChild(empty);return;}
+ for(const entry of logs.slice(0,50)){
+  const row=document.createElement('article');row.className='level-log-row';
+  const when=document.createElement('time');when.textContent=entry.at?new Date(entry.at).toLocaleString():'Дата неизвестна';
+  const title=document.createElement('strong');title.textContent=(entry.level?'Уровень '+entry.level:'Раунд')+' · '+(entry.result==='win'?'ПОБЕДА':'ПОРАЖЕНИЕ');
+  const details=document.createElement('span');details.textContent=[entry.mode||'режим неизвестен',entry.map||'карта неизвестна','убийств: '+(entry.kills??0),'время: '+(entry.duration??0)+' сек.'].join('  /  ');
+  row.append(when,title,details);list.appendChild(row);
+ }
+}
 function activateSession(username,profile,accountId=null){activeAccount=accountId;updateCreatorNavigation();state=normalizeAccountState(profile);save();renderCatalog();renderMissions();renderDifficulty();renderMaps();renderCampaign();renderAdminLevelLogs();const gate=document.getElementById('account-gate');if(gate)gate.style.display='none';const name=$('#active-account-name');if(name)name.textContent=username;ensureAccountSwitch();toast(accountId?'Добро пожаловать, '+username+'!':'Ты играешь без аккаунта.');}
 function showGuestWarning(){
  let notice=document.getElementById('guest-warning');if(!notice){notice=document.createElement('div');notice.id='guest-warning';notice.className='guest-warning';notice.innerHTML=`
