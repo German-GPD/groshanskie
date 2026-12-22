@@ -55,10 +55,14 @@ assert.match(source, /const arms=\[\],legs=\[\],wings=\[\]/, 'Character rig must
 
 assert.match(source,/function startGuestSession\(\)/,'Guest mode must be available');assert.match(source,/id="play-as-guest"/,'Account gate must include a play-as-guest button');assert.match(source,/groshanskie_account_save_\x27\+id/,'Each account must have its own browser save');assert.match(source,/state=normalizeAccountState\(profile\)/,'Account login must restore normalized progress');
 
-assert.match(source, /const campaignLevels=Array\.from\(/, 'School-year campaign must generate calendar levels');
+assert.match(source, /buildCampaignLevels\(/, 'School-year campaign must use the weekday calendar builder');
 assert.match(source, /'2026-10-31'.*'2026-12-25'.*'2027-04-01'.*'2027-05-31'/, 'Seasonal bosses must be scheduled on the requested dates');
+assert.match(source, /getCampaignWave\(roundDuration-time,roundDuration\)/, 'Campaign levels must advance through five waves');
+assert.match(source, /ability:'Кровавый натиск'/, 'Seasonal bosses must define their ability for the boss HUD');
+assert.match(source, /if\(!isBlocked\(nx,nz,.36\)\)/, 'Zombie crowd separation must respect map collision');
 for (const name of ['Логинова','Мазалева','Корнаухова','ДимДимыч','Химик','Червякова']) assert.ok(source.includes(name), 'Missing mini-boss: ' + name);
 assert.match(source, /if\(roll<\.65\)/, 'Field crates must favor coin rewards');
-assert.match(source, /rarity:'Легендарный',price:14500[^\n]*hp:132,speed:7\.32/, 'Felix must be legendary, more expensive, and upgraded');
+assert.match(source, /rarity:'Легендарный',price:14500[^\n]*hp:132,speed:6\.22/, 'Felix must retain the latest 15% speed reduction');
+assert.match(source, /id:'matyuk',name:'Матюк'/, 'Matyuk must replace Shitikov');
 assert.match(source, /МЕДИЦИНСКИЙ ИМПУЛЬС/, 'Felix must have his own ability');
 assert.ok(idSet.has('campaign-map') && idSet.has('campaign-next'), 'Campaign UI must be present');
