@@ -176,8 +176,8 @@ for (const entry of catalog.maps) {
   assert.equal(entry.file, entry.id + '.gmap.json', 'Custom map filenames must match their IDs');
   const map = JSON.parse(readFileSync(new URL('../maps/custom/' + entry.file, import.meta.url), 'utf8'));
   const { validateCommunityMap } = await import('../src/map-editor.js');
-  assert.doesNotThrow(() => validateCommunityMap(map), 'Published custom maps must pass the runtime validator');
-  assert.throws(() => validateCommunityMap({ ...map, spawnZones: map.spawnZones.filter(zone => zone.type !== 'player') }), /зоны появления игрока/i, 'Maps without a player spawn zone must be rejected');
+  assert.doesNotThrow(() => validateCommunityMap(map, { requirePlayable:true }), 'Published custom maps must pass the runtime validator');
+  assert.throws(() => validateCommunityMap({ ...map, spawnZones: map.spawnZones.filter(zone => zone.type !== 'player') }, { requirePlayable:true }), /зоны появления игрока/i, 'Maps without a player spawn zone must be rejected');
   assert.equal(map.format, 'groshanskie-map', 'Published custom map must use the supported format');
   assert.ok([24,32,40].includes(map.size), 'Published custom map must use a supported size');
   assert.ok(Array.isArray(map.objects) && map.objects.length <= 1200, 'Published custom map objects must be bounded');
