@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { buildCampaignLevels, getCampaignMonthDifficulty, getCampaignScaling, getCampaignWave } from '../src/campaign.js';
 const bosses={'2026-10-31':{id:'krivosheeva'},'2026-12-25':{id:'kosinets'},'2027-04-01':{id:'zhuravskaya'},'2027-05-31':{id:'kohova'}};
 const miniBosses=[{id:'loginova'},{id:'mazaleva'},{id:'kornaukhova'},{id:'dimdimych'},{id:'khimik'},{id:'chervyakova'}];
-const levels=buildCampaignLevels({start:Date.UTC(2026,8,1),end:Date.UTC(2027,4,31),bosses,miniBosses,miniBossLevels:{15:0,30:1,45:2,75:3,90:4,105:5}});
+const levels=buildCampaignLevels({start:Date.UTC(2026,8,1),end:Date.UTC(2027,4,31),bosses,miniBosses,miniBossLevels:{15:0,30:1,46:2,75:3,90:4,105:5}});
 assert.equal(levels[0].date,'2026-09-01');assert.equal(levels.at(-1).date,'2027-05-31');
 assert.equal(levels.length,176,'Campaign must include weekdays outside official holidays plus the four specified boss dates');
 assert.deepEqual(levels.map(x=>x.level),Array.from({length:176},(_,i)=>i+1),'All 176 campaign levels must have continuous numbering');
