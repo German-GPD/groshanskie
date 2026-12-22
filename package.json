@@ -1,0 +1,8 @@
+{
+  "name": "groshanskie",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/smoke-check.mjs && node scripts/campaign-check.mjs"
+  }
+}
