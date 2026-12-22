@@ -702,6 +702,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #f06a62;outline-offse
 
 
 /* CREATOR-only navigation tabs */
+.creator-only-nav[hidden]{display:none!important}
 .creator-only-nav{display:inline-flex;align-items:center;gap:8px;border-color:#875047!important;color:#f0c5b7!important;white-space:nowrap}
 .creator-only-nav i{display:inline-grid;place-items:center;width:17px;height:17px;border:1px solid currentColor;color:#e66b61;font:700 14px/1 monospace;font-style:normal}
 .creator-only-nav.creator-nav-locked{opacity:.58;filter:saturate(.45);cursor:not-allowed;background:#171314!important;border-style:dashed!important}
