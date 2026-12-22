@@ -49,6 +49,12 @@ assert.match(source, /worldLimit=selectedMap\.id==='school'\?19\.2/, 'School map
 
 
 assert.match(source, /function renderAdminLevelLogs\(\)/, 'Admin account must have a level log renderer');
+assert.match(source, /WEBGL_debug_renderer_info/, 'Automatic quality detection must inspect the GPU when browser privacy settings allow it');
+assert.match(source, /dedicatedGpu\?\x27high\x27/, 'A dedicated graphics card must receive the high automatic preset');
+assert.match(source, /high:\{maxPixelRatio:1\.5,shadowResolution:1536,shadows:true,shadowRefreshFrames:3,antialias:true\}/, 'High graphics must use improved render scale and shadow quality');
+assert.match(source, /groundCanvas\.width=groundCanvas\.height=1024/, 'Ground material must use a higher resolution texture');
+assert.match(source, /bumpMap:groundTexture,bumpScale:\.035/, 'Ground must include subtle surface relief');
+
 assert.match(source, /if\(activeAccount==='admin'\)\{const logs=Array\.isArray\(state\.levelLogs\)/, 'Only Admin account sessions must record level logs');
 assert.match(source, /state\.levelLogs=logs\.slice\(0,100\)/, 'Admin level log history must be bounded to 100 entries');
 assert.ok(idSet.has('admin-level-logs') && idSet.has('admin-level-log-list'), 'Admin level log panel must exist in statistics');
