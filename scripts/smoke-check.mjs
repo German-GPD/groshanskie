@@ -45,7 +45,7 @@ assert.match(source, /if\(dist<9\.5\)\{z\.userData\.hp-=70/, 'Smolyakov shockwav
 assert.match(source, /teacherPalette=campaignBoss/, 'Main bosses must have distinct human teacher models');
 assert.match(source, /ConeGeometry\(\.085,\.42/, 'Butcher model must include visible back spikes');
 assert.match(source, /coinChance=reinforced\?\.65:\.90,fighterChance=reinforced\?\.15:\.05/, 'Field crate must have reduced fighter and weapon odds');
-assert.match(source, /worldLimit=selectedMap\.id==='school'\?19\.2/, 'School map must use the temporarily restored bounds until the reference photos arrive');
+assert.match(source, /worldLimit=activeCommunityMap\?activeCommunityMap\.size\*\.4-\.4:selectedMap\.id==='school'\?19\.2:14\.45/, 'World bounds must scale for community maps while preserving the school map bounds');
 
 
 assert.match(source, /function renderAdminLevelLogs\(\)/, 'Admin account must have a level log renderer');
