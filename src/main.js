@@ -151,7 +151,8 @@ $('#cheat-input').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const
  else if(code){toast('НЕИЗВЕСТНЫЙ ЧИТ-КОД');}});
 $('#reset-save').addEventListener('click',()=>{if(confirm('Удалить весь локальный прогресс?')){localStorage.removeItem(STORAGE);state={...defaults};save();renderCatalog();renderCampaign();toast('Сохранение сброшено.');}});
 $('#leave-game').addEventListener('click',()=>{if(game){if(!finished)endGame('Вы покинули территорию.','Раунд завершён',false);game.cleanup();game=null;}showView('home');});
-renderHeader();renderCatalog();renderMissions();renderDifficulty();renderMaps();renderCampaign();\ninitSettings();
+renderHeader();renderCatalog();renderMissions();renderDifficulty();renderMaps();renderCampaign();
+initSettings();
 
 function normalizeAccountState(source){
  const next={...defaults,...(source&&typeof source==='object'&&!Array.isArray(source)?source:{})};
