@@ -2,6 +2,8 @@ const DAY=86400000;
 const MONTH_DIFFICULTY=Object.freeze({8:0,9:1,10:2,11:4,0:5,1:6,2:8,3:10,4:11});
 const SEASONS=Object.freeze({8:'autumn',9:'autumn',10:'autumn',11:'winter',0:'winter',1:'winter',2:'spring',3:'spring',4:'spring'});
 const dateKey=date=>date.toISOString().slice(0,10);
+const SCHOOL_HOLIDAYS=Object.freeze([['2026-11-01','2026-11-08'],['2026-12-26','2027-01-10'],['2027-03-21','2027-03-28']]);
+const isSchoolHoliday=key=>SCHOOL_HOLIDAYS.some(([start,end])=>key>=start&&key<=end);
 
 export function buildCampaignLevels({start,end,bosses={},miniBosses=[],miniBossLevels={}}){
   const bossDates=new Set(Object.keys(bosses));
@@ -10,7 +12,7 @@ export function buildCampaignLevels({start,end,bosses={},miniBosses=[],miniBossL
     const date=new Date(timestamp);
     const key=dateKey(date);
     const weekday=date.getUTCDay();
-    if((weekday===0||weekday===6)&&!bossDates.has(key))continue;
+    if((weekday===0||weekday===6||isSchoolHoliday(key))&&!bossDates.has(key))continue;
     const level=levels.length+1;
     const monthIndex=date.getUTCMonth();
     const miniIndex=miniBossLevels[level];
