@@ -10,6 +10,7 @@ assert.equal(new Set(levels.map(x=>x.date)).size,176,'Campaign must not contain 
 assert.ok(levels.every((x,i)=>i===0||levels[i-1].date<x.date),'Campaign dates must remain strictly chronological');
 assert.ok(levels.every(x=>Number.isInteger(x.reward)&&x.reward>0),'Every campaign level must grant a positive coin reward');
 assert.ok(levels.every(x=>!(x.boss&&x.miniBoss)),'A level cannot accidentally combine a main boss and mini-boss');
+assert.equal(levels.find(x=>x.miniBoss?.id==='kornaukhova')?.date,'2026-11-09','The third mini-boss must move to the next available school day after Krivosheeva');
 assert.deepEqual(levels.filter(x=>x.boss).map(x=>x.boss.id),['krivosheeva','kosinets','zhuravskaya','kohova'],'All four seasonal boss encounters must appear exactly once and in order');
 
 assert.ok(levels.length<273,'Weekend dates must not become ordinary school levels');
