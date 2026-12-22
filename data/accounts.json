@@ -1,8 +1,57 @@
 {
-  "version": 2,
+  "version": 3,
   "storage": "browser-local",
   "note": "Seed accounts for the static GitHub Pages build. Account saves remain local to each browser.",
   "accounts": [
+    {
+      "username": "CREATOR",
+      "password": "2026",
+      "role": "creator",
+      "profile": {
+        "profileRevision": 4,
+        "gameMode": "survival",
+        "pathProgress": 4,
+        "campaignCompleted": 176,
+        "campaignLevel": 176,
+        "map": "quarantine",
+        "nickname": "CREATOR",
+        "coins": 999999999,
+        "stars": 999999999,
+        "wins": 999999999,
+        "kills": 999999999,
+        "cratesOpened": 999999999,
+        "claimedMissions": [
+          "kills-25",
+          "wins-2",
+          "crates-3"
+        ],
+        "difficulty": "hard",
+        "ownedWeapons": [
+          "ak",
+          "m4",
+          "shotgun",
+          "rifle",
+          "molotov",
+          "minigun"
+        ],
+        "weapon": "minigun",
+        "ownedFighters": [
+          "klimov",
+          "tretyak",
+          "matyuk",
+          "smolyakov",
+          "felix",
+          "boris",
+          "timofey",
+          "german"
+        ],
+        "fighter": "german",
+        "freeCrates": 999999999,
+        "fullControlUnlocked": true,
+        "adminAccount": true,
+        "creatorAccount": true
+      }
+    },
     {
       "username": "Admin",
       "password": "Admin",
