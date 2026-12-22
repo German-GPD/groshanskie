@@ -47,7 +47,8 @@
         ],
         "fighter": "german",
         "freeCrates": 999999999,
-        "fullControlUnlocked": true
+        "fullControlUnlocked": true,
+        "adminAccount": true
       }
     },
     {
