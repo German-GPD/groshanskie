@@ -63,6 +63,7 @@ assert.match(source, /fpsEnabled=false,fpsFrames=0,fpsSampleStart=0/, 'FPS overl
 assert.match(source, /fpsButton\.addEventListener\('click',toggleFps\)/, 'In-game FPS button must toggle the overlay');
 assert.match(source, /fpsCounter\.textContent='FPS '\+Math\.round\(fpsFrames\*1000\/\(now-fpsSampleStart\)\)/, 'FPS counter must calculate frames per second from render samples');
 assert.match(source, /fpsButton\.removeEventListener\('click',toggleFps\)/, 'FPS button listener must be cleaned up when the match ends');
+assert.match(source, /fpsCounter\.hidden=true;fpsButton\.textContent='FPS: ВЫКЛ';fpsButton\.setAttribute\('aria-pressed','false'\)/, 'FPS controls must reset when a match starts and when it is cleaned up');
 
 assert.match(source, /if\(activeAccount==='admin'\)\{const logs=Array\.isArray\(state\.levelLogs\)/, 'Only Admin account sessions must record level logs');
 assert.match(source, /state\.levelLogs=logs\.slice\(0,100\)/, 'Admin level log history must be bounded to 100 entries');
