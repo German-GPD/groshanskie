@@ -4,8 +4,9 @@ import { chooseCampaignZombieKind, getZombieArchetype } from './zombies.js';
 import { initMapTools, validateCommunityMap } from './map-editor.js';
 const SETTINGS_KEY='groshanskie_settings_v1';
 const SETTINGS_DEFAULTS={musicEnabled:true,musicVolume:22,sfxEnabled:true,sfxVolume:65,graphicsQuality:'auto',graphicsResolution:'auto',language:'ru'};
-let audioSettings={...SETTINGS_DEFAULTS};
-try{audioSettings={...SETTINGS_DEFAULTS,...JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}')};}catch{}
+const clampSetting=value=>Math.max(0,Math.min(100,Math.round(Number(value)||0)));
+function loadSettings(){let saved={};try{const parsed=JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}');if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))saved=parsed;}catch{}return {...SETTINGS_DEFAULTS,musicEnabled:typeof saved.musicEnabled==='boolean'?saved.musicEnabled:SETTINGS_DEFAULTS.musicEnabled,musicVolume:clampSetting(saved.musicVolume??SETTINGS_DEFAULTS.musicVolume),sfxEnabled:typeof saved.sfxEnabled==='boolean'?saved.sfxEnabled:SETTINGS_DEFAULTS.sfxEnabled,sfxVolume:clampSetting(saved.sfxVolume??SETTINGS_DEFAULTS.sfxVolume),graphicsQuality:['auto','low','medium','high','ultra'].includes(saved.graphicsQuality)?saved.graphicsQuality:SETTINGS_DEFAULTS.graphicsQuality,graphicsResolution:['auto','720p','1080p','1440p'].includes(saved.graphicsResolution)?saved.graphicsResolution:SETTINGS_DEFAULTS.graphicsResolution,language:['ru','en','be'].includes(saved.language)?saved.language:SETTINGS_DEFAULTS.language};}
+let audioSettings=loadSettings();
 let audioContext=null,musicMaster=null,musicStarted=false,musicInterval=null,musicOscillators=[];
 function startMusic(){
  if(!audioSettings.musicEnabled||audioSettings.musicVolume<=0)return;
@@ -124,7 +125,7 @@ function adminAccountObject(id){const user=allAdminAccounts()[id];return user?{u
 function adminRenderAccountList(keep=true){
  const select=$('#admin-account-select');if(!select)return;
  const previous=keep?select.value:'';const accounts=allAdminAccounts();
- select.innerHTML=Object.keys(accounts).sort((a,b)=>a.localeCompare(b)).map(id=>'<option value="'+id.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+(accounts[id].username||id)+' · '+(accounts[id].role||'player')+'</option>').join('');
+ select.replaceChildren();for(const id of Object.keys(accounts).sort((a,b)=>a.localeCompare(b))){const option=document.createElement('option');option.value=id;option.textContent=(accounts[id].username||id)+' · '+(accounts[id].role||'player');select.appendChild(option);}
  if(previous&&accounts[previous])select.value=previous;else if(accounts[adminSelectedId])select.value=adminSelectedId;else select.selectedIndex=0;
  adminLoadSelected();
 }
