@@ -172,7 +172,7 @@ function normalizeAccountState(source){
  next.campaignCompleted=cursed?count(next.campaignCompleted):Math.min(campaignLevels.length,count(next.campaignCompleted));next.campaignLevel=cursed?Math.max(1,Math.min(campaignLevels.length,Math.abs(count(next.campaignLevel))||1)):Math.max(1,Math.min(campaignLevels.length,count(next.campaignLevel)||1));
  next.pathProgress=cursed?count(next.pathProgress):Math.min(4,count(next.pathProgress));next.nickname=String(next.nickname||defaults.nickname).slice(0,20);
  next.fullControlUnlocked=next.adminAccount===true&&next.fullControlUnlocked===true;
- if(!next.ownedWeapons.includes(next.weapon))next.weapon=next.ownedWeapons[0]||'ak';
+ if(next.weapon==='creator-stick'&&next.fighter==='german'){}else if(!next.ownedWeapons.includes(next.weapon))next.weapon=next.ownedWeapons[0]||'ak';
  if(!next.ownedFighters.includes(next.fighter))next.fighter=next.ownedFighters[0]||'klimov';
  return next;
 }
