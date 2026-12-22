@@ -1,8 +1,6 @@
 name: Publish game release
 
 on:
-  schedule:
-    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -17,7 +15,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v2.1.1
-          target_commitish: ${{ github.sha }}
+          target_commitish: 4fc642496fcd57eb94d1199669cd4bf963047c04
           name: Groshanskie v2.1.1
           generate_release_notes: true
           draft: false
