@@ -10,4 +10,9 @@ assert.deepEqual(getZombieArchetype('butcher'),{hp:250,speed:2,damage:25,armor:.
 assert.equal(getZombieArchetype('spitter').rangedDamage,30);
 assert.equal(getZombieArchetype('knight').hp,250);
 assert.equal(getZombieArchetype('burrower').speed,2.8);
+assert.equal(chooseCampaignZombieKind(0,.01,'2026-12-18'),'santa');
+assert.equal(chooseCampaignZombieKind(0,.99,'2026-12-18'),'walker');
+assert.equal(chooseCampaignZombieKind(5,.01,'2027-01-15'),'screamer');
+assert.equal(getZombieArchetype('santa').hp,240);
+assert.equal(getZombieArchetype('screamer').hp,80);
 console.log('Zombie checks passed: monthly archetype unlocks and special enemy profiles.');
