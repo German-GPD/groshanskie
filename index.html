@@ -31,8 +31,8 @@
       <button class="nav-btn" data-view="cheats">Чит-коды</button>
       <button class="nav-btn" data-view="settings" data-i18n="navSettings">Настройки</button>
       <button class="nav-btn creator-only-nav" data-view="creator-admin" aria-label="Админ панель — только CREATOR"><span>Админ панель</span><i aria-hidden="true">×</i></button>
-      <button class="nav-btn" data-view="map-editor" aria-label="Редактор карты — только CREATOR"><span>Редактор карты</span><i aria-hidden="true">×</i></button>
-      <button class="nav-btn creator-only-nav" data-view="custom-maps" aria-label="Кастомные карты — только CREATOR"><span>Кастомные карты</span><i aria-hidden="true">×</i></button>
+      <button class="nav-btn creator-only-nav" data-view="map-editor" aria-label="Редактор карты — только CREATOR"><span>Редактор карты</span><i aria-hidden="true">×</i></button>
+      <button class="nav-btn" data-view="custom-maps" aria-label="Пользовательские карты"><span>Кастомные карты</span></button>
     </nav>
     <main>
       <aside class="release-banner" aria-label="Релиз игры">
@@ -122,13 +122,11 @@
   <div class="map-editor-canvas-wrap"><div class="map-editor-canvas-head"><b>ПРЕДПРОСМОТР · TOP-DOWN</b><span id="map-canvas-size">32 × 32</span></div><canvas id="map-editor-canvas" width="768" height="768" aria-label="Поле редактора карты"></canvas><div class="map-editor-legend"><span>▦ Земля</span><span>━ Дорога</span><span>▤ Препятствие</span><span>P Игрок</span><span>Z Орда</span></div></div>
  </div>
 </section>
-      <section id="view-custom-maps" class="view creator-locked-view">
- <div class="page-heading"><p class="eyebrow">CREATOR ACCESS / COMMUNITY</p><h1>Пользовательские карты</h1><p>Проверяй присланные файлы и добавляй одобренные карты в каталог игры.</p></div>
- <div class="custom-map-admin">
-  <div class="custom-map-drop"><b>ПРИЁМ ФАЙЛА КАРТЫ</b><p>Загрузи файл .gmap.json от игрока. Проверка формата выполняется в браузере; загрузка в GitHub автоматически не происходит.</p><label class="btn btn-primary" for="custom-map-import">Выбрать файл карты</label><input id="custom-map-import" type="file" accept=".json,.gmap.json,application/json" hidden><span id="custom-map-import-status" role="status">Файл не выбран.</span></div>
-  <div class="custom-map-admin-list"><div class="map-editor-canvas-head"><b>ЛОКАЛЬНО СОХРАНЁННЫЕ / ИМПОРТИРОВАННЫЕ</b><span id="custom-map-count">0</span></div><div id="custom-map-list" class="custom-map-list"><p class="muted">Пока нет загруженных карт.</p></div></div>
-  <div class="admin-warning">Публикация: проверь карту, затем добавь её JSON в <code>maps/custom/</code> и пропиши файл в <code>maps/custom/manifest.json</code>. Не загружай файлы напрямую с непроверенных источников в игровой код.</div>
- </div>
+      <section id="view-custom-maps" class="view">
+ <div class="page-heading"><p class="eyebrow">COMMUNITY MAPS</p><h1>Пользовательские карты</h1><p>Карты, проверенные и опубликованные администрацией игры. Выбери локацию, чтобы использовать её в следующем бою.</p></div>
+ <div class="section-head"><div><p class="eyebrow">ОФИЦИАЛЬНЫЙ КАТАЛОГ</p><h2>Карты сообщества</h2></div><span class="muted" id="published-custom-map-count">0 КАРТ</span></div>
+ <div id="published-custom-map-list" class="map-grid"><p class="muted">Загружаем каталог карт…</p></div>
+ <p class="muted custom-map-catalog-note">Новые карты появляются здесь после проверки и публикации администрацией.</p>
 </section>
       <section id="view-records" class="view"><div class="page-heading"><h1>Статистика</h1><p>Каждая ночь оставляет след.</p></div><div class="record-grid"><article class="record-card"><span>ПОБЕДЫ</span><strong id="record-wins">0</strong></article><article class="record-card"><span>УБИЙСТВА</span><strong id="record-kills">0</strong></article><article class="record-card"><span>ЗВЁЗДЫ</span><strong id="record-stars">0</strong></article><article class="record-card"><span>МОНЕТЫ</span><strong id="record-coins">200</strong></article></div><div class="profile-panel"><div><h2 id="record-name">Боец Грошанских</h2><p class="muted">Прогресс сохраняется в этом браузере.</p></div><label class="name-field">Имя бойца<input id="nickname" maxlength="20" placeholder="Твой позывной"><button class="btn btn-primary" id="save-name">Сохранить</button></label></div><section class="level-log-panel" id="admin-level-logs" hidden><div class="level-log-heading"><div><span>ADMIN SYSTEM</span><h2>Логи уровней</h2></div><b id="admin-level-log-count">0 ЗАПИСЕЙ</b></div><div class="level-log-list" id="admin-level-log-list"><p class="muted">Пока нет завершённых уровней.</p></div></section><button class="btn btn-danger" id="reset-save">Сбросить сохранение</button></section>
     </main>
