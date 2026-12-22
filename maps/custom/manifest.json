@@ -7,6 +7,12 @@
       "file": "beta.gmap.json",
       "name": "beta",
       "author": ""
+    },
+    {
+      "id": "du-beta",
+      "file": "du-beta.gmap.json",
+      "name": "du-beta",
+      "author": ""
     }
   ]
 }
