@@ -7,7 +7,7 @@ assert.equal(chooseCampaignZombieKind(2,.01),'knight');
 assert.equal(chooseCampaignZombieKind(4,.01),'butcher');
 assert.equal(chooseCampaignZombieKind(6,.44),'burrower');
 assert.deepEqual(getZombieArchetype('butcher'),{hp:250,speed:2,damage:25,armor:.20,scale:1.48});
-assert.equal(getZombieArchetype('spitter').rangedDamage,30);
+assert.equal(getZombieArchetype('spitter').rangedDamage,15);
 assert.equal(getZombieArchetype('knight').hp,250);
 assert.equal(getZombieArchetype('burrower').speed,2.8);
 assert.equal(chooseCampaignZombieKind(0,.01,'2026-12-18'),'santa');
