@@ -84,7 +84,7 @@ $('#cheat-input').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const
  else if(code==='LUKOVSKI'){if(!state.ownedFighters.includes('timofey')){state.ownedFighters.push('timofey');state.fighter='timofey';save();renderCatalog();toast('СЕКРЕТНЫЙ БОЕЦ РАЗБЛОКИРОВАН: ТИМОФЕЙ ЛУКОВСКИЙ');}else toast('ТИМОФЕЙ УЖЕ В ТВОЕЙ КОМАНДЕ');}
  else if(code==='56Ю'){if(!state.ownedFighters.includes('german')){state.ownedFighters.push('german');}state.fighter='german';save();renderCatalog();toast('СЕКРЕТНЫЙ БОЕЦ РАЗБЛОКИРОВАН: ГЕРМАН — ОРЁЛ ГРОШАНСКИХ!');}
  else if(code==='MIKRUHA'){state.freeCrates+=2;save();toast('МИКРУХА: +2 БЕСПЛАТНЫХ ЯЩИКА');}
- else if(code==='100% FULL CONTROL'){state.fullControlUnlocked=true;save();if(game&&game.openControlPanel)game.openControlPanel();toast('FULL CONTROL АКТИВИРОВАН · ДОСТУП К ПАНЕЛИ УПРАВЛЕНИЯ');}
+ else if(code==='100% FULL CONTROL'){if(activeAccount!=='admin'||state.adminAccount!==true){toast('FULL CONTROL ДОСТУПЕН ТОЛЬКО АККАУНТУ ADMIN.');return;}state.fullControlUnlocked=true;save();if(game&&game.openControlPanel)game.openControlPanel();toast('FULL CONTROL АКТИВИРОВАН · ДОСТУП К ПАНЕЛИ УПРАВЛЕНИЯ');}
  else if(code){toast('НЕИЗВЕСТНЫЙ ЧИТ-КОД');}});
 $('#reset-save').addEventListener('click',()=>{if(confirm('Удалить весь локальный прогресс?')){localStorage.removeItem(STORAGE);state={...defaults};save();renderCatalog();renderCampaign();toast('Сохранение сброшено.');}});
 $('#leave-game').addEventListener('click',()=>{if(game){if(!finished)endGame('Вы покинули территорию.','Раунд завершён',false);game.cleanup();game=null;}showView('home');});
@@ -106,7 +106,7 @@ function normalizeAccountState(source){
  next.coins=count(next.coins);next.stars=count(next.stars);next.wins=count(next.wins);next.kills=count(next.kills);next.cratesOpened=count(next.cratesOpened);next.freeCrates=count(next.freeCrates);
  next.campaignCompleted=cursed?count(next.campaignCompleted):Math.min(campaignLevels.length,count(next.campaignCompleted));next.campaignLevel=cursed?Math.max(1,Math.min(campaignLevels.length,Math.abs(count(next.campaignLevel))||1)):Math.max(1,Math.min(campaignLevels.length,count(next.campaignLevel)||1));
  next.pathProgress=cursed?count(next.pathProgress):Math.min(4,count(next.pathProgress));next.nickname=String(next.nickname||defaults.nickname).slice(0,20);
- next.fullControlUnlocked=next.fullControlUnlocked===true;
+ next.fullControlUnlocked=next.adminAccount===true&&next.fullControlUnlocked===true;
  if(!next.ownedWeapons.includes(next.weapon))next.weapon=next.ownedWeapons[0]||'ak';
  if(!next.ownedFighters.includes(next.fighter))next.fighter=next.ownedFighters[0]||'klimov';
  return next;
