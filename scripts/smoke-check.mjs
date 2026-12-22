@@ -114,3 +114,4 @@ assert.match(source, /Math\.ceil\(item\.price\*1\.2\/100\)\*100/, 'Paid fighter 
 assert.match(source, /stadium=new THREE\.Mesh/, 'Gymnasium map must include a stadium');
 assert.match(source, /МЕДИЦИНСКИЙ ИМПУЛЬС/, 'Felix must have his own ability');
 assert.ok(idSet.has('campaign-map') && idSet.has('campaign-next'), 'Campaign UI must be present');
+assert.match(source, /const next=campaignLevels\[state\.campaignCompleted\]/, 'Campaign summary must show summer completion after all 176 levels');
