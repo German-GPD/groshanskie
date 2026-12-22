@@ -17,6 +17,9 @@ for (const id of ['start-game', 'start-boss', 'game-mode', 'game-root', 'overlay
 }
 
 assert.match(source, /state\.gameMode=\['boss','campaign'\]\.includes\(state\.gameMode\)\?state\.gameMode:'survival'/, 'Game mode must be validated on load, including campaign');
+assert.match(source, /state=normalizeAccountState\(JSON\.parse\(localStorage\.getItem\(STORAGE\)\|\|'\{\}'\)\)/, 'Guest saves must be normalized before being trusted');
+assert.match(source, /next\.ownedWeapons\.filter\(id=>weapons\.some\(item=>item\.id===id\)\)/, 'Unknown weapon IDs in old or corrupted saves must be discarded');
+assert.match(source, /next\.ownedFighters\.map\(id=>id==='shitikov'\?'matyuk':id\)\.filter\(id=>fighters\.some\(item=>item\.id===id\)\)/, 'Fighter saves must migrate legacy IDs and discard invalid entries');
 assert.match(source, /const roundDuration=campaignStage&&!campaignBoss\?100:campaignBoss\?\(campaignBoss\.id==='kohova'\?240:120\):isBossMode\?90:59;let running=false,paused=false,finished=false,time=roundDuration/, 'Campaign normal levels use five waves while bosses keep their timed rounds');
 assert.match(source, /kind=forcedKind\|\|\(isBossMode&&!bossSpawned\?'boss'/, 'Boss mode must spawn a boss unless admin forces another zombie type');
 assert.match(source, /if\(isBoss\)\{endGame\('Главарь повержен!'/, 'Defeating the boss must finish the round');
