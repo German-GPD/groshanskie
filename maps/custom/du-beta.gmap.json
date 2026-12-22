@@ -1,0 +1,883 @@
+{
+  "format": "groshanskie-map",
+  "version": 1,
+  "id": "community-mxyzghrq",
+  "name": "du-beta",
+  "author": "",
+  "createdAt": "2026-12-22T17:33:53.270Z",
+  "size": 40,
+  "description": "Карта сообщества для игры «Грошанские».",
+  "objects": [
+    {
+      "type": "player",
+      "x": 19,
+      "z": 21,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 1,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 2,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 3,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 4,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 5,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 6,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 7,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 8,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 9,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 10,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 11,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 12,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 13,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 14,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 15,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 16,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 17,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 18,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 19,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 20,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 21,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 22,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 23,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 24,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 25,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 26,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 27,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 28,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 29,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 30,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 31,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 32,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 33,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 34,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "road",
+      "x": 35,
+      "z": 6,
+      "rotation": 0
+    },
+    {
+      "type": "car",
+      "x": 7,
+      "z": 25,
+      "rotation": 0
+    },
+    {
+      "type": "car",
+      "x": 23,
+      "z": 13,
+      "rotation": 0
+    },
+    {
+      "type": "car",
+      "x": 30,
+      "z": 23,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 9,
+      "z": 19,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 9,
+      "z": 18,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 9,
+      "z": 17,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 10,
+      "z": 17,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 11,
+      "z": 17,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 13,
+      "z": 22,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 13,
+      "z": 23,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 13,
+      "z": 24,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 14,
+      "z": 24,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 15,
+      "z": 24,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 16,
+      "z": 24,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 17,
+      "z": 24,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 18,
+      "z": 24,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 19,
+      "z": 24,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 20,
+      "z": 24,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 20,
+      "z": 23,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 18,
+      "z": 17,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 19,
+      "z": 17,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 20,
+      "z": 17,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 21,
+      "z": 17,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 22,
+      "z": 17,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 23,
+      "z": 17,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 24,
+      "z": 17,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 25,
+      "z": 17,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 25,
+      "z": 18,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 25,
+      "z": 19,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 25,
+      "z": 20,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 25,
+      "z": 21,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 8,
+      "z": 30,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 8,
+      "z": 29,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 8,
+      "z": 28,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 8,
+      "z": 27,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 8,
+      "z": 26,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 10,
+      "z": 9,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 11,
+      "z": 9,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 12,
+      "z": 9,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 13,
+      "z": 9,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 14,
+      "z": 9,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 15,
+      "z": 9,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 16,
+      "z": 9,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 17,
+      "z": 9,
+      "rotation": 0
+    },
+    {
+      "type": "car",
+      "x": 10,
+      "z": 29,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 26,
+      "z": 31,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 26,
+      "z": 30,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 26,
+      "z": 29,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 26,
+      "z": 28,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 26,
+      "z": 27,
+      "rotation": 0
+    },
+    {
+      "type": "crate",
+      "x": 26,
+      "z": 26,
+      "rotation": 0
+    },
+    {
+      "type": "wall",
+      "x": 2,
+      "z": 12,
+      "rotation": 0
+    },
+    {
+      "type": "wall",
+      "x": 2,
+      "z": 13,
+      "rotation": 0
+    },
+    {
+      "type": "wall",
+      "x": 2,
+      "z": 14,
+      "rotation": 0
+    },
+    {
+      "type": "wall",
+      "x": 3,
+      "z": 15,
+      "rotation": 0
+    },
+    {
+      "type": "wall",
+      "x": 3,
+      "z": 16,
+      "rotation": 0
+    },
+    {
+      "type": "wall",
+      "x": 3,
+      "z": 17,
+      "rotation": 0
+    },
+    {
+      "type": "wall",
+      "x": 3,
+      "z": 18,
+      "rotation": 0
+    },
+    {
+      "type": "wall",
+      "x": 3,
+      "z": 19,
+      "rotation": 0
+    },
+    {
+      "type": "wall",
+      "x": 3,
+      "z": 20,
+      "rotation": 0
+    },
+    {
+      "type": "wall",
+      "x": 3,
+      "z": 21,
+      "rotation": 0
+    },
+    {
+      "type": "wall",
+      "x": 3,
+      "z": 22,
+      "rotation": 0
+    },
+    {
+      "type": "wall",
+      "x": 3,
+      "z": 23,
+      "rotation": 0
+    },
+    {
+      "type": "wall",
+      "x": 3,
+      "z": 24,
+      "rotation": 0
+    },
+    {
+      "type": "wall",
+      "x": 3,
+      "z": 25,
+      "rotation": 0
+    },
+    {
+      "type": "wall",
+      "x": 3,
+      "z": 26,
+      "rotation": 0
+    },
+    {
+      "type": "wall",
+      "x": 3,
+      "z": 27,
+      "rotation": 0
+    },
+    {
+      "type": "wall",
+      "x": 3,
+      "z": 28,
+      "rotation": 0
+    },
+    {
+      "type": "wall",
+      "x": 3,
+      "z": 29,
+      "rotation": 0
+    },
+    {
+      "type": "wall",
+      "x": 3,
+      "z": 30,
+      "rotation": 0
+    },
+    {
+      "type": "tree",
+      "x": 14,
+      "z": 17,
+      "rotation": 0
+    },
+    {
+      "type": "tree",
+      "x": 37,
+      "z": 19,
+      "rotation": 0
+    },
+    {
+      "type": "tree",
+      "x": 36,
+      "z": 28,
+      "rotation": 0
+    },
+    {
+      "type": "tree",
+      "x": 18,
+      "z": 30,
+      "rotation": 0
+    },
+    {
+      "type": "tree",
+      "x": 0,
+      "z": 32,
+      "rotation": 0
+    }
+  ],
+  "spawnZones": [
+    {
+      "type": "player",
+      "x": 5,
+      "z": 5,
+      "w": 30,
+      "h": 31
+    },
+    {
+      "type": "zombie",
+      "x": 0,
+      "z": 0,
+      "w": 40,
+      "h": 16
+    },
+    {
+      "type": "zombie",
+      "x": 27,
+      "z": 0,
+      "w": 13,
+      "h": 40
+    },
+    {
+      "type": "zombie",
+      "x": 0,
+      "z": 26,
+      "w": 40,
+      "h": 14
+    },
+    {
+      "type": "zombie",
+      "x": 0,
+      "z": 3,
+      "w": 11,
+      "h": 36
+    },
+    {
+      "type": "zombie",
+      "x": 3,
+      "z": 2,
+      "w": 12,
+      "h": 9
+    },
+    {
+      "type": "zombie",
+      "x": 14,
+      "z": 4,
+      "w": 14,
+      "h": 7
+    },
+    {
+      "type": "zombie",
+      "x": 30,
+      "z": 6,
+      "w": 7,
+      "h": 7
+    },
+    {
+      "type": "zombie",
+      "x": 34,
+      "z": 9,
+      "w": 1,
+      "h": 11
+    },
+    {
+      "type": "zombie",
+      "x": 32,
+      "z": 23,
+      "w": 3,
+      "h": 5
+    },
+    {
+      "type": "zombie",
+      "x": 32,
+      "z": 26,
+      "w": 2,
+      "h": 6
+    },
+    {
+      "type": "zombie",
+      "x": 28,
+      "z": 31,
+      "w": 4,
+      "h": 4
+    },
+    {
+      "type": "zombie",
+      "x": 5,
+      "z": 28,
+      "w": 8,
+      "h": 6
+    },
+    {
+      "type": "zombie",
+      "x": 10,
+      "z": 29,
+      "w": 1,
+      "h": 4
+    },
+    {
+      "type": "zombie",
+      "x": 7,
+      "z": 17,
+      "w": 2,
+      "h": 4
+    },
+    {
+      "type": "zombie",
+      "x": 4,
+      "z": 11,
+      "w": 5,
+      "h": 6
+    },
+    {
+      "type": "zombie",
+      "x": 10,
+      "z": 10,
+      "w": 3,
+      "h": 1
+    },
+    {
+      "type": "zombie",
+      "x": 16,
+      "z": 9,
+      "w": 4,
+      "h": 2
+    },
+    {
+      "type": "zombie",
+      "x": 22,
+      "z": 9,
+      "w": 4,
+      "h": 6
+    },
+    {
+      "type": "zombie",
+      "x": 26,
+      "z": 13,
+      "w": 3,
+      "h": 3
+    },
+    {
+      "type": "zombie",
+      "x": 28,
+      "z": 15,
+      "w": 2,
+      "h": 6
+    },
+    {
+      "type": "zombie",
+      "x": 29,
+      "z": 21,
+      "w": 2,
+      "h": 6
+    },
+    {
+      "type": "zombie",
+      "x": 24,
+      "z": 27,
+      "w": 3,
+      "h": 4
+    },
+    {
+      "type": "zombie",
+      "x": 19,
+      "z": 28,
+      "w": 2,
+      "h": 4
+    },
+    {
+      "type": "zombie",
+      "x": 14,
+      "z": 28,
+      "w": 4,
+      "h": 3
+    },
+    {
+      "type": "zombie",
+      "x": 8,
+      "z": 24,
+      "w": 1,
+      "h": 5
+    },
+    {
+      "type": "zombie",
+      "x": 4,
+      "z": 13,
+      "w": 4,
+      "h": 1
+    },
+    {
+      "type": "zombie",
+      "x": 12,
+      "z": 8,
+      "w": 4,
+      "h": 5
+    },
+    {
+      "type": "zombie",
+      "x": 17,
+      "z": 13,
+      "w": 2,
+      "h": 1
+    }
+  ]
+}
