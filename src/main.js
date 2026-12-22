@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { buildCampaignLevels, getCampaignScaling, getCampaignWave } from './campaign.js';
 import { chooseCampaignZombieKind, getZombieArchetype } from './zombies.js';
+import { initMapTools } from './map-editor.js';
 const SETTINGS_KEY='groshanskie_settings_v1';
 const SETTINGS_DEFAULTS={musicEnabled:true,musicVolume:22,sfxEnabled:true,sfxVolume:65,graphicsQuality:'auto',graphicsResolution:'auto',language:'ru'};
 let audioSettings={...SETTINGS_DEFAULTS};
@@ -277,6 +278,7 @@ async function initializeAccounts(){
  showAccountGate();
 }
 initCreatorAdmin();
+initMapTools({isCreator:()=>isCreatorAccount()});
 initializeAccounts();
 
 let game=null;
