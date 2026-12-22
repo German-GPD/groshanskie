@@ -41,11 +41,14 @@ try {
   }
   await page.locator('#graphics-quality').selectOption('low');
   await page.locator('#game-language').selectOption('ru');
-  await page.locator('.nav-btn[data-view="map-editor"]').click();
-  await page.waitForFunction(() => document.querySelector('#view-map-editor')?.classList.contains('active'));
-  await page.locator('#map-editor-canvas').click({ position:{ x:24, y:24 } });
-  assert.equal(Number(await page.locator('#map-object-count').textContent()), 1, 'Map editor should place an object');
-  await page.locator('#map-save-local').click();
+  const editorNav = page.locator('.nav-btn[data-view="map-editor"]');
+  assert.equal(await editorNav.getAttribute('aria-disabled'), 'true', 'Guest must not be allowed to open the map editor');
+  await editorNav.click();
+  assert.equal(await page.locator('#view-map-editor').evaluate(el => el.classList.contains('active')), false, 'Guest map-editor navigation must be blocked');
+  await page.locator('.nav-btn[data-view="custom-maps"]').click();
+  await page.waitForFunction(() => document.querySelector('#view-custom-maps')?.classList.contains('active'));
+  assert.equal(await page.locator('#published-custom-map-list').count(), 1, 'Guest must see the public custom maps catalog');
+  assert.equal(await page.locator('#custom-map-import').count(), 0, 'Public custom maps page must not expose admin import controls');
   await page.locator('.nav-btn[data-view="home"]').click();
   await page.waitForFunction(() => document.querySelector('#view-home')?.classList.contains('active'));
   await page.locator('#start-game').click();
@@ -64,6 +67,19 @@ try {
   await page.waitForSelector('#game-root canvas', { state:'attached', timeout:30000 });
   await page.locator('#leave-game').click();
   await page.waitForFunction(() => document.querySelector('#view-home')?.classList.contains('active'));
+  await page.reload({ waitUntil:'domcontentloaded' });
+  await page.waitForSelector('#account-gate', { state:'visible', timeout:30000 });
+  await page.locator('#account-login').fill('CREATOR');
+  await page.locator('#account-password').fill('2026');
+  await page.locator('#account-submit').click();
+  await page.waitForFunction(() => document.querySelector('#account-gate')?.style.display === 'none');
+  const creatorEditorNav = page.locator('.nav-btn[data-view="map-editor"]');
+  assert.equal(await creatorEditorNav.getAttribute('aria-disabled'), 'false', 'CREATOR must be allowed to open the map editor');
+  await creatorEditorNav.click();
+  await page.waitForFunction(() => document.querySelector('#view-map-editor')?.classList.contains('active'));
+  await page.locator('#map-editor-canvas').click({ position:{ x:24, y:24 } });
+  assert.equal(Number(await page.locator('#map-object-count').textContent()), 1, 'CREATOR map editor should place an object');
+  await page.locator('#map-save-local').click();
   assert.deepEqual(errors, [], 'Browser console/runtime/network errors detected');
   console.log('Browser smoke passed: account gate, guest session, navigation, WebGL game startup, FPS toggle, leave game.');
 } catch (error) {
