@@ -133,7 +133,18 @@ function showAccountGate(){
  gate.querySelectorAll('[data-auth-mode]').forEach(btn=>btn.onclick=()=>{const isLogin=btn.dataset.authMode==='login';gate.querySelectorAll('[data-auth-mode]').forEach(x=>x.classList.toggle('active',x===btn));form.hidden=!isLogin;request.hidden=isLogin;hint.textContent=isLogin?'Войди в свой аккаунт, чтобы загрузить прогресс.':'Аккаунты выдаются администратором в Telegram.';});
  form.onsubmit=e=>{e.preventDefault();const username=gate.querySelector('#account-login').value.trim(),password=gate.querySelector('#account-password').value;if(!username||!password){hint.textContent='Заполни логин и пароль.';return;}const id=username.toLowerCase();let localUsers={};try{localUsers=JSON.parse(localStorage.getItem(ACCOUNT_LIST_KEY)||'{}')||{};}catch{}const user={...accountDatabase,...localUsers}[id];if(!user||user.password!==password){hint.textContent='Защищённый сервер аккаунтов пока не подключён. Используй гостевой режим.';return;}let profile=user.profile||defaults,saved=null;try{saved=localStorage.getItem('groshanskie_account_save_'+id);}catch{}if(saved){try{profile=JSON.parse(saved);}catch{profile=user.profile||defaults;}}activateSession(username,profile,id);};
 }
-async function initializeAccounts(){showAccountGate();}
+async function initializeAccounts(){
+ try{
+  const response=await fetch(new URL('../data/accounts.json',import.meta.url),{cache:'no-store'});
+  if(response.ok){
+   const payload=await response.json();
+   accountDatabase=Object.fromEntries((Array.isArray(payload.accounts)?payload.accounts:[])
+    .filter(user=>user&&typeof user.username==='string'&&typeof user.password==='string')
+    .map(user=>[user.username.trim().toLowerCase(),{password:user.password,profile:normalizeAccountState(user.profile)}]));
+  }
+ }catch(error){console.warn('Не удалось загрузить базу аккаунтов:',error);}
+ showAccountGate();
+}
 initializeAccounts();
 
 let game=null;
