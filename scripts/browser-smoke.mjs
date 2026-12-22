@@ -35,6 +35,8 @@ try {
   await page.locator('#guest-warning-ok').click();
   await page.locator('.nav-btn[data-view="armory"]').click();
   await page.waitForFunction(() => document.querySelector('#view-armory')?.classList.contains('active'));
+  await page.locator('.nav-btn[data-view="home"]').click();
+  await page.waitForFunction(() => document.querySelector('#view-home')?.classList.contains('active'));
   await page.locator('#start-game').click();
   await page.waitForFunction(() => document.querySelector('#view-game')?.classList.contains('active'));
   await page.waitForSelector('#game-root canvas', { state:'attached', timeout:30000 });
