@@ -768,3 +768,5 @@ button:focus-visible,input:focus-visible{outline:2px solid #f06a62;outline-offse
 .custom-map-admin-list{padding:14px}.custom-map-list{display:grid;gap:8px}.custom-map-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;background:#0e1217;border:1px solid #303a44}.custom-map-row strong{display:block;font-size:12px}.custom-map-row small{color:#929eaa;font-size:10px}.custom-map-row button{flex-shrink:0}
 @media(max-width:900px){.map-editor-workspace{grid-template-columns:1fr}.map-editor-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}.map-editor-sidebar>label,.map-editor-stats,.map-editor-hint,.map-editor-status{grid-column:1/-1}}
 @media(max-width:600px){.map-editor-sidebar{grid-template-columns:1fr}.map-editor-canvas-wrap{padding:7px}.map-editor-legend{gap:8px}.custom-map-row{align-items:flex-start;flex-direction:column}}
+
+.map-editor-sidebar select{width:100%;padding:10px;background:#0d1116;border:1px solid #3b4651;color:#eef1f4;font:11px Manrope}
