@@ -94,6 +94,8 @@ assert.ok(source.indexOf('const weaponParts=[],minigunParts=[];') < source.index
 assert.match(source, /const arms=\[\],legs=\[\],wings=\[\]/, 'Character rig must initialize the eagle wing collection');
 
 assert.match(source,/function startGuestSession\(\)/,'Guest mode must be available');assert.match(source,/id="play-as-guest"/,'Account gate must include a play-as-guest button');assert.match(source,/groshanskie_account_save_\x27\+id/,'Each account must have its own browser save');assert.match(source,/state=normalizeAccountState\(profile\)/,'Account login must restore normalized progress');
+assert.match(source, /game=\{cleanup,scene,renderer,player,selectWeapon,adminApi,openControlPanel,leave\(\)\{if\(!finished\)endGame\(/, 'The active game session must expose a scoped leave action');
+assert.match(source, /\$\('#leave-game'\)\.addEventListener\('click',\(\)=>\{if\(game\)\{game\.leave\(\);game=null;\}showView\('home'\);\}\)/, 'Leaving a match must use the scoped game-session API');
 
 assert.match(source, /buildCampaignLevels\(/, 'School-year campaign must use the weekday calendar builder');
 assert.match(source, /'2026-10-31'.*'2026-12-25'.*'2027-04-01'.*'2027-05-31'/, 'Seasonal bosses must be scheduled on the requested dates');
