@@ -1,52 +1,175 @@
 {
-  "version": 1,
+  "version": 2,
   "storage": "browser-local",
-  "note": "Seed accounts for the static GitHub Pages build. New accounts are stored in the player's browser.",
+  "note": "Seed accounts for the static GitHub Pages build. Account saves remain local to each browser.",
   "accounts": [
+    {
+      "username": "Admin",
+      "password": "Admin",
+      "role": "admin",
+      "profile": {
+        "profileRevision": 2,
+        "gameMode": "survival",
+        "pathProgress": 4,
+        "campaignCompleted": 176,
+        "campaignLevel": 176,
+        "map": "quarantine",
+        "nickname": "Admin",
+        "coins": 999999999,
+        "stars": 999999999,
+        "wins": 999999999,
+        "kills": 999999999,
+        "cratesOpened": 999999999,
+        "claimedMissions": [
+          "kills-25",
+          "wins-2",
+          "crates-3"
+        ],
+        "difficulty": "hard",
+        "ownedWeapons": [
+          "ak",
+          "m4",
+          "shotgun",
+          "rifle",
+          "molotov",
+          "minigun"
+        ],
+        "weapon": "minigun",
+        "ownedFighters": [
+          "klimov",
+          "tretyak",
+          "matyuk",
+          "smolyakov",
+          "felix",
+          "boris",
+          "timofey",
+          "german"
+        ],
+        "fighter": "german",
+        "freeCrates": 999999999,
+        "fullControlUnlocked": true
+      }
+    },
     {
       "username": "german-gpd",
       "password": "2027",
+      "role": "player",
       "profile": {
+        "profileRevision": 2,
         "gameMode": "survival",
         "pathProgress": 4,
+        "campaignCompleted": 176,
+        "campaignLevel": 176,
         "map": "quarantine",
         "nickname": "German",
         "coins": 999999999,
-        "stars": 999999,
-        "wins": 999999,
-        "kills": 9999999,
-        "cratesOpened": 999999,
-        "claimedMissions": ["kills-25", "wins-2", "crates-3"],
-        "difficulty": "normal",
-        "ownedWeapons": ["ak", "m4", "shotgun", "rifle", "molotov", "minigun"],
+        "stars": 999999999,
+        "wins": 999999999,
+        "kills": 999999999,
+        "cratesOpened": 999999999,
+        "claimedMissions": [
+          "kills-25",
+          "wins-2",
+          "crates-3"
+        ],
+        "difficulty": "hard",
+        "ownedWeapons": [
+          "ak",
+          "m4",
+          "shotgun",
+          "rifle",
+          "molotov",
+          "minigun"
+        ],
         "weapon": "minigun",
-        "ownedFighters": ["klimov", "tretyak", "shitikov", "smolyakov", "felix", "boris", "timofey", "german"],
+        "ownedFighters": [
+          "klimov",
+          "tretyak",
+          "matyuk",
+          "smolyakov",
+          "felix",
+          "boris",
+          "timofey",
+          "german"
+        ],
         "fighter": "german",
-        "freeCrates": 9999,
-        "fullControlUnlocked": true
+        "freeCrates": 999999999,
+        "fullControlUnlocked": false
       }
     },
     {
       "username": "klimovvvegor",
       "password": "1234567890",
+      "role": "player",
       "profile": {
+        "profileRevision": 2,
         "gameMode": "survival",
         "pathProgress": 4,
+        "campaignCompleted": 176,
+        "campaignLevel": 176,
         "map": "quarantine",
         "nickname": "Klimov",
         "coins": 999999999,
-        "stars": 999999,
-        "wins": 999999,
-        "kills": 9999999,
-        "cratesOpened": 999999,
-        "claimedMissions": ["kills-25", "wins-2", "crates-3"],
-        "difficulty": "normal",
-        "ownedWeapons": ["ak", "m4", "shotgun", "rifle", "molotov", "minigun"],
+        "stars": 999999999,
+        "wins": 999999999,
+        "kills": 999999999,
+        "cratesOpened": 999999999,
+        "claimedMissions": [
+          "kills-25",
+          "wins-2",
+          "crates-3"
+        ],
+        "difficulty": "hard",
+        "ownedWeapons": [
+          "ak",
+          "m4",
+          "shotgun",
+          "rifle",
+          "molotov",
+          "minigun"
+        ],
         "weapon": "minigun",
-        "ownedFighters": ["klimov", "tretyak", "shitikov", "smolyakov", "felix", "boris", "timofey"],
+        "ownedFighters": [
+          "klimov",
+          "tretyak",
+          "matyuk",
+          "smolyakov",
+          "felix",
+          "boris",
+          "timofey",
+          "german"
+        ],
         "fighter": "klimov",
-        "freeCrates": 9999,
-        "fullControlUnlocked": true
+        "freeCrates": 999999999,
+        "fullControlUnlocked": false
+      }
+    },
+    {
+      "username": "damn",
+      "password": "1",
+      "role": "cursed",
+      "profile": {
+        "profileRevision": 2,
+        "cursedAccount": true,
+        "gameMode": "survival",
+        "pathProgress": -999999999,
+        "campaignCompleted": -999999999,
+        "campaignLevel": 1,
+        "map": "quarantine",
+        "nickname": "damn",
+        "coins": -999999999,
+        "stars": -999999999,
+        "wins": -999999999,
+        "kills": -999999999,
+        "cratesOpened": -999999999,
+        "claimedMissions": [],
+        "difficulty": "hard",
+        "ownedWeapons": [],
+        "weapon": "ak",
+        "ownedFighters": [],
+        "fighter": "klimov",
+        "freeCrates": -999999999,
+        "fullControlUnlocked": false
       }
     }
   ]
