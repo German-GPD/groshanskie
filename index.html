@@ -30,6 +30,9 @@
       <button class="nav-btn" data-view="records">Статистика</button>
       <button class="nav-btn" data-view="cheats">Чит-коды</button>
       <button class="nav-btn" data-view="settings" data-i18n="navSettings">Настройки</button>
+      <button class="nav-btn creator-only-nav" data-view="creator-admin" aria-label="Админ панель — только CREATOR"><span>Админ панель</span><i aria-hidden="true">×</i></button>
+      <button class="nav-btn creator-only-nav" data-view="map-editor" aria-label="Редактор карты — только CREATOR"><span>Редактор карты</span><i aria-hidden="true">×</i></button>
+      <button class="nav-btn creator-only-nav" data-view="custom-maps" aria-label="Кастомные карты — только CREATOR"><span>Кастомные карты</span><i aria-hidden="true">×</i></button>
     </nav>
     <main>
       <aside class="release-banner" aria-label="Релиз игры">
@@ -86,6 +89,9 @@
         </div>
         <p class="settings-saved" id="settings-saved" role="status">Изменения сохраняются автоматически.</p>
       </section>
+      <section id="view-creator-admin" class="view creator-locked-view"><div class="page-heading"><p class="eyebrow">CREATOR ACCESS</p><h1>Админ панель</h1><p>Закрытый раздел управления проектом. Доступ разрешён только аккаунту CREATOR.</p></div><div class="creator-placeholder"><b>CREATOR CONTROL</b><span>Панель управления будет размещена здесь.</span></div></section>
+      <section id="view-map-editor" class="view creator-locked-view"><div class="page-heading"><p class="eyebrow">CREATOR ACCESS</p><h1>Редактор карты</h1><p>Инструменты создания и редактирования игровых локаций.</p></div><div class="creator-placeholder"><b>MAP EDITOR</b><span>Редактор карты доступен только аккаунту CREATOR.</span></div></section>
+      <section id="view-custom-maps" class="view creator-locked-view"><div class="page-heading"><p class="eyebrow">CREATOR ACCESS</p><h1>Кастомные карты</h1><p>Управление пользовательскими картами и сохранёнными локациями.</p></div><div class="creator-placeholder"><b>CUSTOM MAPS</b><span>Раздел доступен только аккаунту CREATOR.</span></div></section>
       <section id="view-records" class="view"><div class="page-heading"><h1>Статистика</h1><p>Каждая ночь оставляет след.</p></div><div class="record-grid"><article class="record-card"><span>ПОБЕДЫ</span><strong id="record-wins">0</strong></article><article class="record-card"><span>УБИЙСТВА</span><strong id="record-kills">0</strong></article><article class="record-card"><span>ЗВЁЗДЫ</span><strong id="record-stars">0</strong></article><article class="record-card"><span>МОНЕТЫ</span><strong id="record-coins">200</strong></article></div><div class="profile-panel"><div><h2 id="record-name">Боец Грошанских</h2><p class="muted">Прогресс сохраняется в этом браузере.</p></div><label class="name-field">Имя бойца<input id="nickname" maxlength="20" placeholder="Твой позывной"><button class="btn btn-primary" id="save-name">Сохранить</button></label></div><button class="btn btn-danger" id="reset-save">Сбросить сохранение</button></section>
     </main>
     
