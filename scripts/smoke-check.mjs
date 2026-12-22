@@ -51,9 +51,17 @@ assert.match(source, /worldLimit=selectedMap\.id==='school'\?19\.2/, 'School map
 assert.match(source, /function renderAdminLevelLogs\(\)/, 'Admin account must have a level log renderer');
 assert.match(source, /WEBGL_debug_renderer_info/, 'Automatic quality detection must inspect the GPU when browser privacy settings allow it');
 assert.match(source, /dedicatedGpu\?\x27high\x27/, 'A dedicated graphics card must receive the high automatic preset');
-assert.match(source, /high:\{maxPixelRatio:1\.5,shadowResolution:1536,shadows:true,shadowRefreshFrames:3,antialias:true\}/, 'High graphics must use improved render scale and shadow quality');
-assert.match(source, /groundCanvas\.width=groundCanvas\.height=1024/, 'Ground material must use a higher resolution texture');
+assert.match(source, /high:\{maxPixelRatio:1\.5,shadowResolution:2048,shadows:true,shadowRefreshFrames:3,antialias:true,anisotropy:8\}/, 'High graphics must use improved render scale and shadow quality');
+assert.match(source, /ultra:\{maxPixelRatio:2,shadowResolution:4096,shadows:true,shadowRefreshFrames:1,antialias:true,anisotropy:16,shadowType:THREE\.VSMShadowMap\}/, 'Ultra graphics must enable 4K shadows, VSM, maximum anisotropy and 2x render scale');
+assert.match(source, /groundResolution=quality===qualityPresets\.ultra\?2048:1024/, 'Ultra graphics must use 2K ground textures');
+assert.match(source, /renderer\.shadowMap\.type=quality\.shadowType\|\|THREE\.PCFSoftShadowMap/, 'Shadow filtering must follow the selected quality preset');
+assert.match(source, /Math\.min\(quality\.shadowResolution,renderer\.capabilities\.maxTextureSize\)/, 'Shadow map resolution must respect the GPU texture limit');
+assert.match(source, /groundCanvas\.width=groundCanvas\.height=groundResolution/, 'Ground material must use a quality-scaled texture resolution');
 assert.match(source, /bumpMap:groundTexture,bumpScale:\.035/, 'Ground must include subtle surface relief');
+assert.match(source, /fpsEnabled=false,fpsFrames=0,fpsSampleStart=0/, 'FPS overlay must be disabled until requested and track rendered frames');
+assert.match(source, /fpsButton\.addEventListener\('click',toggleFps\)/, 'In-game FPS button must toggle the overlay');
+assert.match(source, /fpsCounter\.textContent='FPS '\+Math\.round\(fpsFrames\*1000\/\(now-fpsSampleStart\)\)/, 'FPS counter must calculate frames per second from render samples');
+assert.match(source, /fpsButton\.removeEventListener\('click',toggleFps\)/, 'FPS button listener must be cleaned up when the match ends');
 
 assert.match(source, /if\(activeAccount==='admin'\)\{const logs=Array\.isArray\(state\.levelLogs\)/, 'Only Admin account sessions must record level logs');
 assert.match(source, /state\.levelLogs=logs\.slice\(0,100\)/, 'Admin level log history must be bounded to 100 entries');
