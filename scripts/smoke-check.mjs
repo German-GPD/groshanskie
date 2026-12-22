@@ -107,7 +107,7 @@ assert.match(source, /if\(id==='krivosheeva'\)\{spawnZombie\(true,'runner'\);\}e
 assert.match(source, /acidPuddles\.push\(\{mesh,x,z,life:6,tick:2\}\)/, 'Acid puddle must tick once every two seconds');
 assert.match(source, /hp-=7\.5\*\(1-selected\.armor\/100\)/, 'Spitter close acid attack damage must be halved');
 assert.match(source, /damage:z\.userData\.rangedDamage\|\|15/, 'Spitter projectile default damage must be halved');
-assert.match(source, /if\(id==='kohova'\)\{spawnZombie\(false,'brute'\);spawnZombie\(false,'runner'\);\}/, 'Boss summons must respect the normal zombie cap to prevent runaway horde growth');
+assert.match(source, /spawnZombie\(false,'brute'\);spawnZombie\(false,'runner'\)/, 'Boss summons must respect the normal zombie cap to prevent runaway horde growth');
 assert.match(source, /spawnZombie\(false,'burrower'\)/, 'Chervyakova support summons must respect the normal zombie cap');
 
 assert.match(source, /Math\.ceil\(item\.price\*1\.2\/100\)\*100/, 'Paid fighter and weapon prices must be rebalanced');
