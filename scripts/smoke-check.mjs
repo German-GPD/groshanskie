@@ -150,6 +150,7 @@ const mapEditor = readFileSync(new URL('../src/map-editor.js', import.meta.url),
 assert.match(mapEditor, /export function initMapTools\(/, 'Map editor initializer must be exported for the main game module');
 
 assert.match(source, /const creatorViews=\['creator-admin','map-editor'\]/, 'Account administration and map editor must be CREATOR-only');
+assert.match(source, /button\.hidden=!unlocked/, 'CREATOR-only navigation must be hidden from guests and regular accounts');
 assert.match(source, /if\(name==='custom-maps'\)renderMaps\(\)/, 'Public custom maps page must render the published catalog');
 assert.match(source, /mapDefinitions\.filter\(m=>m\.communityMap\)/, 'Public catalog must show only maps published in the repository');
 assert.match(html, /id="map-send-telegram"/, 'Map editor must provide a Telegram handoff link');
