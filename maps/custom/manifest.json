@@ -1,5 +1,12 @@
 {
   "format": "groshanskie-custom-map-catalog",
   "version": 1,
-  "maps": []
+  "maps": [
+    {
+      "id": "beta",
+      "file": "beta.gmap.json",
+      "name": "beta",
+      "author": ""
+    }
+  ]
 }
