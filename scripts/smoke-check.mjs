@@ -144,3 +144,8 @@ assert.match(source, /initMapTools\(\{isCreator:\(\)=>isCreatorAccount\(\)\}\)/,
 assert.ok(!html.includes('creator-only-nav" data-view="map-editor"'), 'Map editor must be available to community players, not only CREATOR');
 assert.match(source, /const creatorViews=\['creator-admin','custom-maps'\]/, 'Only account and custom-map administration must remain CREATOR-only');
 assert.match(html, /id="map-send-telegram"/, 'Map editor must provide a Telegram handoff link');
+
+assert.match(source, /loadCommunityMaps\(\)/, 'Published community map catalog must load on startup');
+assert.match(source, /activeCommunityMap\.spawnZones\.filter\(z=>z\.type==='player'\)/, 'Custom map player spawn zones must drive player spawn');
+assert.match(source, /activeCommunityMap\.spawnZones\.filter\(z=>z\.type==='zombie'\)/, 'Custom map zombie spawn zones must drive zombie spawn');
+assert.match(source, /else if\(activeCommunityMap\)/, 'Custom map objects must be built into the 3D scene');
