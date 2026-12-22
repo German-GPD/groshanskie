@@ -76,6 +76,14 @@ try {
   await page.waitForFunction(() => document.querySelector('#view-home')?.classList.contains('active'));
   await page.reload({ waitUntil:'domcontentloaded' });
   await page.waitForSelector('#account-gate', { state:'visible', timeout:30000 });
+  await page.locator('#play-as-guest').click();
+  await page.waitForFunction(() => document.querySelector('#account-gate')?.style.display === 'none');
+  await page.locator('#guest-warning-ok').click();
+  await page.locator('.nav-btn[data-view="custom-maps"]').click();
+  await page.waitForSelector('#published-custom-map-list [data-map="custom:beta"]', { timeout:10000 });
+  await page.waitForFunction(() => document.querySelector('#published-custom-map-list [data-map="custom:beta"]')?.classList.contains('selected'), null, { timeout:10000 });
+  await page.reload({ waitUntil:'domcontentloaded' });
+  await page.waitForSelector('#account-gate', { state:'visible', timeout:30000 });
   await page.locator('#account-login').fill('Admin');
   await page.locator('#account-password').fill('Admin');
   await page.locator('#account-submit').click();
