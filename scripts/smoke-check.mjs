@@ -62,6 +62,8 @@ assert.match(source, /isDailyCampaign\?Math\.max\(\.38,1\.35\/\(mode\.spawn\*sca
 assert.match(source, /Math\.min\(lowPowerDevice\?36:58/, 'Zombie count must remain bounded on weak devices');
 assert.match(source, /ability:'Кровавый натиск'/, 'Seasonal bosses must define their ability for the boss HUD');
 assert.match(source, /if\(!isBlocked\(nx,nz,.36\)\)/, 'Zombie crowd separation must respect map collision');
+assert.match(source, /campaignBoss\?\.id==='loginova'/, 'Mini-bosses must have their own visual model details');
+assert.match(source, /campaignBoss\?\.id==='khimik'/, 'Khimik must have a distinct visual model');
 for (const name of ['Логинова','Мазалева','Корнаухова','ДимДимыч','Химик','Червякова']) assert.ok(source.includes(name), 'Missing mini-boss: ' + name);
 assert.match(source, /coinChance=reinforced/, 'Crate odds must use the selected crate profile');
 assert.match(source, /rarity:'Легендарный',price:14500[^\n]*hp:132,speed:6\.22/, 'Felix must retain the latest 15% speed reduction');
