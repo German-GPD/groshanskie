@@ -5,7 +5,7 @@ const COLORS={ground:'#59634d',road:'#77736a',wall:'#555b60',tree:'#31523a',crat
 const $=id=>document.getElementById(id);
 const safeName=value=>String(value||'').trim().replace(/[<>:"/\\|?*\x00-\x1f]/g,'').slice(0,48)||'Новая локация';
 const blankMap=(name='Новая локация',size=32)=>({format:SCHEMA,version:VERSION,id:'community-'+Date.now().toString(36),name:safeName(name),author:'',createdAt:new Date().toISOString(),size,description:'Карта сообщества для игры «Грошанские».',objects:[],spawnZones:[]});
-export function validateCommunityMap(data){
+export function validateCommunityMap(data,{requirePlayable=false}={}){
  if(!data||data.format!==SCHEMA||data.version!==VERSION||!Number.isInteger(data.size)||![24,32,40].includes(data.size)||!Array.isArray(data.objects)||!Array.isArray(data.spawnZones))throw new Error('Неверная структура карты или версия файла.');
  if(data.objects.length>1200||data.spawnZones.length>40)throw new Error('Слишком много объектов или зон.');
  const types=new Set(['ground','road','wall','tree','crate','car','player','zombie']);
@@ -13,8 +13,7 @@ export function validateCommunityMap(data){
  for(const zone of data.spawnZones){if(!zone||!['player','zombie'].includes(zone.type)||![zone.x,zone.z,zone.w,zone.h].every(Number.isInteger)||zone.w<1||zone.h<1||zone.x<0||zone.z<0||zone.x+zone.w>data.size||zone.z+zone.h>data.size)throw new Error('Зона спавна выходит за границы карты или имеет неверный тип.');}
  if(typeof data.name!=='string'||data.name.length>48||typeof data.description!=='string'||data.description.length>240)throw new Error('Название или описание карты слишком длинное.');
  if(data.objects.some(o=>o.rotation!==undefined&&(!Number.isFinite(o.rotation)||Math.abs(o.rotation)>Math.PI*2)))throw new Error('Недопустимый угол поворота объекта.');
- if(!data.objects.some(o=>o.type==='ground'||o.type==='road'))throw new Error('На карте должно быть хотя бы одно покрытие: земля или дорога.');
- if(!data.spawnZones.some(z=>z.type==='player')||!data.spawnZones.some(z=>z.type==='zombie'))throw new Error('На карте нужны зоны появления игрока и орды.');
+ if(requirePlayable&&(!data.objects.some(o=>o.type==='ground'||o.type==='road')||!data.spawnZones.some(z=>z.type==='player')||!data.spawnZones.some(z=>z.type==='zombie')))throw new Error('На карте нужны покрытие, зона появления игрока и зона орды.');
  return {...data,id:String(data.id||'').slice(0,64),name:safeName(data.name),author:String(data.author||'').slice(0,32),description:data.description,objects:data.objects.map(o=>({...o})),spawnZones:data.spawnZones.map(z=>({...z}))};
 }
 function downloadMap(map){
