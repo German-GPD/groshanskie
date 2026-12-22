@@ -4,5 +4,6 @@
   "type": "module",
   "scripts": {
     "check": "node scripts/smoke-check.mjs && node scripts/campaign-check.mjs && node scripts/zombie-check.mjs"
-  }
+  },
+  "version": "2.0.0"
 }
