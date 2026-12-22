@@ -7,9 +7,13 @@ assert.equal(levels[0].date,'2026-09-01');assert.equal(levels.at(-1).date,'2027-
 assert.ok(levels.length<273,'Weekend dates must not become ordinary school levels');
 assert.ok(levels.some(x=>x.date==='2026-10-31'&&x.boss?.id==='krivosheeva'),'Special boss dates remain playable even on weekends');
 assert.ok(levels.every(x=>x.weekday!==0&&x.weekday!==6||x.boss),'Ordinary campaign levels must be weekdays');
+assert.ok(!levels.some(x=>x.date>='2026-11-01'&&x.date<='2026-11-08'),'Autumn school holidays must be excluded');
+assert.ok(!levels.some(x=>x.date>='2026-12-26'&&x.date<='2027-01-10'),'Winter school holidays must be excluded');
+assert.ok(!levels.some(x=>x.date>='2027-03-21'&&x.date<='2027-03-28'),'Spring school holidays must be excluded');
+assert.ok(levels.some(x=>x.date==='2026-12-25'&&x.boss?.id==='kosinets'),'Explicit winter boss date overrides holiday calendar');
 assert.deepEqual(levels.filter(x=>x.miniBoss).map(x=>x.miniBoss.id),miniBosses.map(x=>x.id));
 assert.deepEqual([8,9,10,11,0,1,2,3,4].map(monthIndex=>getCampaignMonthDifficulty({monthIndex})),[0,1,2,4,5,6,8,10,11]);
 assert.deepEqual([0,20,40,60,80,100].map(t=>getCampaignWave(t,100)),[1,2,3,4,5,5]);
 const september={monthIndex:8},may={monthIndex:4};
-for(const key of ['hp','damage','speed','spawn'])assert.ok(getCampaignScaling(may,5)[key]>getCampaignScaling(september,1)[key],key+' must scale through the school year');
+for(const key of ['hp','damage','speed','spawn','intelligence'])assert.ok(getCampaignScaling(may,5)[key]>getCampaignScaling(september,1)[key],key+' must scale through the school year');
 console.log('Campaign checks passed: weekday calendar, event bosses, mini-boss placement, monthly scaling and five waves.');
