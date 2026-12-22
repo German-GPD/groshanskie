@@ -9,7 +9,8 @@ const mime = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; chars
 const server = http.createServer(async (req, res) => {
   try {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-    const target = path.resolve(root, '.' + pathname);
+    const relative = pathname === '/' ? '/index.html' : pathname;
+    const target = path.resolve(root, '.' + relative);
     if (!target.startsWith(root + path.sep) && target !== path.join(root, 'index.html')) throw new Error('Invalid path');
     const data = await readFile(target);
     res.writeHead(200, { 'content-type': mime[path.extname(target)] || 'application/octet-stream', 'cache-control':'no-store' });
