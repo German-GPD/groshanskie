@@ -28,7 +28,7 @@ page.on('pageerror', error => errors.push('pageerror: ' + error.message));
 page.on('console', message => { if (message.type() === 'error') errors.push('console: ' + message.text()); });
 page.on('requestfailed', request => errors.push('request failed: ' + request.url() + ' · ' + (request.failure()?.errorText || 'unknown')));
 try {
-  await page.goto('http://127.0.0.1:4173/', { waitUntil:'networkidle', timeout:60000 });
+  await page.goto('http://127.0.0.1:4173/', { waitUntil:'domcontentloaded', timeout:60000 });
   await page.waitForSelector('#account-gate', { state:'visible', timeout:30000 });
   await page.locator('#play-as-guest').click();
   await page.waitForFunction(() => document.querySelector('#account-gate')?.style.display === 'none', null, { timeout:10000 });
