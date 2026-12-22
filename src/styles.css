@@ -682,3 +682,20 @@ button:focus-visible,input:focus-visible{outline:2px solid #f06a62;outline-offse
 @media(max-width:760px){.crate-feature{grid-template-columns:1fr}.crate-visual{min-height:150px}.campaign-level-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .valerich-offer{display:grid;grid-template-columns:190px minmax(0,1fr);gap:22px;align-items:center;margin:0 0 18px;padding:18px;background:var(--panel);border:1px solid var(--line)}.valerich-photo-placeholder{min-height:145px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#202328;border:1px dashed #69717d;color:#d0d5dc;font:700 19px 'Space Grotesk';letter-spacing:2px}.valerich-photo-placeholder small{font-size:9px;color:var(--muted);letter-spacing:1px}.valerich-offer h2{margin:8px 0;font:700 24px 'Space Grotesk'}.valerich-offer p{max-width:680px;color:var(--muted);font-size:12px;line-height:1.6}.valerich-status{display:inline-block;margin-top:8px;color:#d4ad72;font:700 9px 'Space Grotesk';letter-spacing:1px}@media(max-width:600px){.valerich-offer{grid-template-columns:1fr}.valerich-photo-placeholder{min-height:110px}}
+
+/* Settings screen */
+.settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;align-items:start}
+.settings-card{background:var(--panel);border:1px solid var(--line);padding:24px;min-height:250px}
+.settings-card h2{font:700 23px Oswald,'Roboto Condensed',sans-serif;margin:7px 0 24px;color:var(--text)}
+.setting-toggle,.setting-range,.setting-select{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid var(--line);font-size:13px;color:var(--text)}
+.setting-toggle input{width:19px;height:19px;accent-color:var(--accent)}
+.setting-range{display:block}
+.setting-range>span{display:flex;justify-content:space-between;gap:12px;margin-bottom:12px}
+.setting-range output{color:var(--accent);font-weight:800;font-variant-numeric:tabular-nums}
+.setting-range input{width:100%;accent-color:var(--accent);cursor:pointer}
+.setting-select{align-items:center;flex-wrap:wrap}
+.setting-select select{min-width:150px;background:#11100f;border:1px solid var(--line);padding:10px 12px;color:var(--text);font:600 12px 'Roboto Condensed',sans-serif}
+.setting-note{font-size:11px;line-height:1.7;color:var(--muted);margin:18px 0 0}
+.settings-saved{color:var(--muted);font-size:11px;margin:18px 0}
+.settings-card .small-btn{margin-top:10px}
+@media(max-width:520px){.settings-card{padding:18px}.setting-select select{width:100%}}
