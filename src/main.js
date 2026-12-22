@@ -92,22 +92,23 @@ renderHeader();renderCatalog();renderMissions();renderDifficulty();renderMaps();
 
 function normalizeAccountState(source){
  const next={...defaults,...(source&&typeof source==='object'&&!Array.isArray(source)?source:{})};
- const count=value=>Math.max(0,Math.min(999999999,Math.floor(Number(value)||0)));
+ const cursed=next.cursedAccount===true;
+ const count=value=>cursed?Math.max(-999999999,Math.min(999999999,Math.floor(Number(value)||0))):Math.max(0,Math.min(999999999,Math.floor(Number(value)||0)));
  next.ownedWeapons=Array.isArray(next.ownedWeapons)?[...new Set(next.ownedWeapons.filter(id=>weapons.some(item=>item.id===id)))]:['ak'];
- if(!next.ownedWeapons.includes('ak'))next.ownedWeapons.unshift('ak');
+ if(!cursed&&!next.ownedWeapons.includes('ak'))next.ownedWeapons.unshift('ak');
  next.ownedFighters=Array.isArray(next.ownedFighters)?[...new Set(next.ownedFighters.map(id=>id==='shitikov'?'matyuk':id).filter(id=>fighters.some(item=>item.id===id)))]:['klimov'];
- if(!next.ownedFighters.includes('klimov'))next.ownedFighters.unshift('klimov');
+ if(!cursed&&!next.ownedFighters.includes('klimov'))next.ownedFighters.unshift('klimov');
  if(next.fighter==='shitikov')next.fighter='matyuk';
  next.claimedMissions=Array.isArray(next.claimedMissions)?[...new Set(next.claimedMissions.filter(id=>missions.some(item=>item.id===id)))]:[];
  if(!difficultyModes[next.difficulty])next.difficulty='normal';
  if(!mapDefinitions.some(m=>m.id===next.map))next.map='quarantine';
  if(!['survival','boss','campaign'].includes(next.gameMode))next.gameMode='survival';
  next.coins=count(next.coins);next.stars=count(next.stars);next.wins=count(next.wins);next.kills=count(next.kills);next.cratesOpened=count(next.cratesOpened);next.freeCrates=count(next.freeCrates);
- next.campaignCompleted=Math.min(campaignLevels.length,count(next.campaignCompleted));next.campaignLevel=Math.max(1,Math.min(campaignLevels.length,count(next.campaignLevel)||1));
- next.pathProgress=Math.min(4,count(next.pathProgress));next.nickname=String(next.nickname||defaults.nickname).slice(0,20);
+ next.campaignCompleted=cursed?count(next.campaignCompleted):Math.min(campaignLevels.length,count(next.campaignCompleted));next.campaignLevel=cursed?Math.max(1,Math.min(campaignLevels.length,Math.abs(count(next.campaignLevel))||1)):Math.max(1,Math.min(campaignLevels.length,count(next.campaignLevel)||1));
+ next.pathProgress=cursed?count(next.pathProgress):Math.min(4,count(next.pathProgress));next.nickname=String(next.nickname||defaults.nickname).slice(0,20);
  next.fullControlUnlocked=next.fullControlUnlocked===true;
- if(!next.ownedWeapons.includes(next.weapon))next.weapon=next.ownedWeapons[0];
- if(!next.ownedFighters.includes(next.fighter))next.fighter=next.ownedFighters[0];
+ if(!next.ownedWeapons.includes(next.weapon))next.weapon=next.ownedWeapons[0]||'ak';
+ if(!next.ownedFighters.includes(next.fighter))next.fighter=next.ownedFighters[0]||'klimov';
  return next;
 }
 function ensureAccountSwitch(){let badge=document.getElementById('account-switch');if(!badge){badge=document.createElement('button');badge.id='account-switch';badge.className='account-switch';badge.type='button';document.querySelector('.top-stats').appendChild(badge);}badge.textContent=activeAccount?'СМЕНИТЬ АККАУНТ':'ВЫБРАТЬ АККАУНТ';badge.onclick=()=>{save();activeAccount=null;showAccountGate();};}
@@ -131,7 +132,7 @@ function showAccountGate(){
  <div class="account-foot">Без аккаунта прогресс хранится только локально и может потеряться при очистке данных браузера или смене устройства.</div></section>`;document.body.appendChild(gate);}
  gate.style.display='grid';const form=gate.querySelector('#account-form'),hint=gate.querySelector('#account-hint'),request=gate.querySelector('#account-request');gate.querySelector('#play-as-guest').onclick=startGuestSession;
  gate.querySelectorAll('[data-auth-mode]').forEach(btn=>btn.onclick=()=>{const isLogin=btn.dataset.authMode==='login';gate.querySelectorAll('[data-auth-mode]').forEach(x=>x.classList.toggle('active',x===btn));form.hidden=!isLogin;request.hidden=isLogin;hint.textContent=isLogin?'Войди в свой аккаунт, чтобы загрузить прогресс.':'Аккаунты выдаются администратором в Telegram.';});
- form.onsubmit=e=>{e.preventDefault();const username=gate.querySelector('#account-login').value.trim(),password=gate.querySelector('#account-password').value;if(!username||!password){hint.textContent='Заполни логин и пароль.';return;}const id=username.toLowerCase();let localUsers={};try{localUsers=JSON.parse(localStorage.getItem(ACCOUNT_LIST_KEY)||'{}')||{};}catch{}const user={...accountDatabase,...localUsers}[id];if(!user||user.password!==password){hint.textContent='Защищённый сервер аккаунтов пока не подключён. Используй гостевой режим.';return;}let profile=user.profile||defaults,saved=null;try{saved=localStorage.getItem('groshanskie_account_save_'+id);}catch{}if(saved){try{profile=JSON.parse(saved);}catch{profile=user.profile||defaults;}}activateSession(username,profile,id);};
+ form.onsubmit=e=>{e.preventDefault();const username=gate.querySelector('#account-login').value.trim(),password=gate.querySelector('#account-password').value;if(!username||!password){hint.textContent='Заполни логин и пароль.';return;}const id=username.toLowerCase();let localUsers={};try{localUsers=JSON.parse(localStorage.getItem(ACCOUNT_LIST_KEY)||'{}')||{};}catch{}const user={...accountDatabase,...localUsers}[id];if(!user||user.password!==password){hint.textContent='Защищённый сервер аккаунтов пока не подключён. Используй гостевой режим.';return;}let profile=user.profile||defaults,saved=null;try{saved=localStorage.getItem('groshanskie_account_save_'+id);}catch{}if(saved){try{const localProfile=JSON.parse(saved);profile=Number(localProfile?.profileRevision||0)>=Number(user.profile?.profileRevision||0)?localProfile:(user.profile||defaults);}catch{profile=user.profile||defaults;}}activateSession(username,profile,id);};
 }
 async function initializeAccounts(){
  try{
