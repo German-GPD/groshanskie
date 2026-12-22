@@ -111,9 +111,9 @@
     <button type="button" class="map-tool" data-map-tool="crate">▣ Ящик</button><button type="button" class="map-tool" data-map-tool="car">▰ Машина</button>
     <button type="button" class="map-tool" data-map-tool="player">P Игрок</button><button type="button" class="map-tool" data-map-tool="zombie">Z Зомби</button>
     <button type="button" class="map-tool" data-map-tool="erase">⌫ Ластик</button><button type="button" class="map-tool" data-map-tool="player-zone">P Зона игрока</button>
-    <button type="button" class="map-tool" data-map-tool="zombie-zone">Z Зона орды</button>
+    <button type="button" class="map-tool" data-map-tool="zombie-zone">Z Зона орды</button><button type="button" class="map-tool" data-map-tool="zone-erase">⌫ Удалить зону</button>
    </div></div>
-   <div class="map-editor-group"><b>ОПЕРАЦИИ</b><div class="map-editor-actions"><button class="small-btn" id="map-undo" type="button">Отменить</button><button class="small-btn" id="map-clear" type="button">Очистить поле</button></div></div>
+   <div class="map-editor-group"><b>ЧЕРНОВИКИ</b><select id="map-draft-select"><option value="">Нет сохранённых карт</option></select><div class="map-editor-actions"><button class="small-btn" id="map-load-draft" type="button">Открыть</button><button class="small-btn" id="map-delete-draft" type="button">Удалить</button></div></div><div class="map-editor-group"><b>ОПЕРАЦИИ</b><div class="map-editor-actions"><button class="small-btn" id="map-undo" type="button">Отменить</button><button class="small-btn" id="map-clear" type="button">Очистить поле</button></div></div>
    <div class="map-editor-stats"><span>Объектов <b id="map-object-count">0</b></span><span>Зон спавна <b id="map-zone-count">0</b></span></div>
    <p class="map-editor-hint">ЛКМ — размещение. Для зон спавна зажми кнопку мыши и протяни прямоугольник. Сетка — условные игровые метры.</p>
    <div class="map-editor-actions"><button class="btn btn-primary" id="map-save-file" type="button">Скачать .gmap.json ↗</button><a class="btn btn-quiet" id="map-send-telegram" href="https://t.me/german_me" target="_blank" rel="noopener noreferrer">Отправить админу в Telegram ↗</a><button class="btn btn-quiet" id="map-save-local" type="button">Сохранить в браузере</button></div>
