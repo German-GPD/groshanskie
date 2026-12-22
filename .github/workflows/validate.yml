@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: 22
       - name: Check game source syntax
-        run: node --check src/main.js && node --check src/campaign.js
+        run: node --check src/main.js && node --check src/campaign.js && node --check src/zombies.js
       - name: Run game smoke checks
         run: node scripts/smoke-check.mjs
       - name: Run campaign unit checks
