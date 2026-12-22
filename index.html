@@ -99,8 +99,37 @@
  <div class="admin-create-row"><input id="admin-new-username" placeholder="Новый логин" maxlength="32"><input id="admin-new-password" placeholder="Пароль" maxlength="128"><button class="small-btn" id="admin-create-account" type="button">Создать аккаунт</button></div>
  <button class="small-btn admin-delete" id="admin-delete-account" type="button">Удалить выбранный локальный аккаунт</button>
  </div></section>
-      <section id="view-map-editor" class="view creator-locked-view"><div class="page-heading"><p class="eyebrow">CREATOR ACCESS</p><h1>Редактор карты</h1><p>Инструменты создания и редактирования игровых локаций.</p></div><div class="creator-placeholder"><b>MAP EDITOR</b><span>Редактор карты доступен только аккаунту CREATOR.</span></div></section>
-      <section id="view-custom-maps" class="view creator-locked-view"><div class="page-heading"><p class="eyebrow">CREATOR ACCESS</p><h1>Кастомные карты</h1><p>Управление пользовательскими картами и сохранёнными локациями.</p></div><div class="creator-placeholder"><b>CUSTOM MAPS</b><span>Раздел доступен только аккаунту CREATOR.</span></div></section>
+      <section id="view-map-editor" class="view creator-locked-view">
+ <div class="page-heading"><p class="eyebrow">CREATOR ACCESS / WORLD BUILDER</p><h1>Редактор карты</h1><p>Собирай локацию на сетке, размещай объекты и зоны появления. Экспортируй готовую карту в .gmap.json.</p></div>
+ <div class="map-editor-workspace">
+  <aside class="map-editor-sidebar">
+   <label>НАЗВАНИЕ КАРТЫ<input id="map-name" maxlength="48" value="Новая локация" placeholder="Название карты"></label>
+   <label>РАЗМЕР ПОЛЯ<select id="map-size"><option value="24">24 × 24 · компактная</option><option value="32" selected>32 × 32 · стандартная</option><option value="40">40 × 40 · большая</option></select></label>
+   <div class="map-editor-group"><b>ИНСТРУМЕНТЫ</b><div class="map-tool-grid">
+    <button type="button" class="map-tool active" data-map-tool="ground">▦ Земля</button><button type="button" class="map-tool" data-map-tool="road">━ Дорога</button>
+    <button type="button" class="map-tool" data-map-tool="wall">▤ Стена</button><button type="button" class="map-tool" data-map-tool="tree">♣ Дерево</button>
+    <button type="button" class="map-tool" data-map-tool="crate">▣ Ящик</button><button type="button" class="map-tool" data-map-tool="car">▰ Машина</button>
+    <button type="button" class="map-tool" data-map-tool="player">P Игрок</button><button type="button" class="map-tool" data-map-tool="zombie">Z Зомби</button>
+    <button type="button" class="map-tool" data-map-tool="erase">⌫ Ластик</button><button type="button" class="map-tool" data-map-tool="player-zone">P Зона игрока</button>
+    <button type="button" class="map-tool" data-map-tool="zombie-zone">Z Зона орды</button>
+   </div></div>
+   <div class="map-editor-group"><b>ОПЕРАЦИИ</b><div class="map-editor-actions"><button class="small-btn" id="map-undo" type="button">Отменить</button><button class="small-btn" id="map-clear" type="button">Очистить поле</button></div></div>
+   <div class="map-editor-stats"><span>Объектов <b id="map-object-count">0</b></span><span>Зон спавна <b id="map-zone-count">0</b></span></div>
+   <p class="map-editor-hint">ЛКМ — размещение. Для зон спавна зажми кнопку мыши и протяни прямоугольник. Сетка — условные игровые метры.</p>
+   <div class="map-editor-actions"><button class="btn btn-primary" id="map-save-file" type="button">Сохранить .gmap.json ↗</button><button class="btn btn-quiet" id="map-save-local" type="button">Сохранить в браузере</button></div>
+   <p id="map-editor-status" class="map-editor-status" role="status">Изменения ещё не сохранены.</p>
+  </aside>
+  <div class="map-editor-canvas-wrap"><div class="map-editor-canvas-head"><b>ПРЕДПРОСМОТР · TOP-DOWN</b><span id="map-canvas-size">32 × 32</span></div><canvas id="map-editor-canvas" width="768" height="768" aria-label="Поле редактора карты"></canvas><div class="map-editor-legend"><span>▦ Земля</span><span>━ Дорога</span><span>▤ Препятствие</span><span>P Игрок</span><span>Z Орда</span></div></div>
+ </div>
+</section>
+      <section id="view-custom-maps" class="view creator-locked-view">
+ <div class="page-heading"><p class="eyebrow">CREATOR ACCESS / COMMUNITY</p><h1>Пользовательские карты</h1><p>Проверяй присланные файлы и добавляй одобренные карты в каталог игры.</p></div>
+ <div class="custom-map-admin">
+  <div class="custom-map-drop"><b>ПРИЁМ ФАЙЛА КАРТЫ</b><p>Загрузи файл .gmap.json от игрока. Проверка формата выполняется в браузере; загрузка в GitHub автоматически не происходит.</p><label class="btn btn-primary" for="custom-map-import">Выбрать файл карты</label><input id="custom-map-import" type="file" accept=".json,.gmap.json,application/json" hidden><span id="custom-map-import-status" role="status">Файл не выбран.</span></div>
+  <div class="custom-map-admin-list"><div class="map-editor-canvas-head"><b>ЛОКАЛЬНО СОХРАНЁННЫЕ / ИМПОРТИРОВАННЫЕ</b><span id="custom-map-count">0</span></div><div id="custom-map-list" class="custom-map-list"><p class="muted">Пока нет загруженных карт.</p></div></div>
+  <div class="admin-warning">Публикация: проверь карту, затем добавь её JSON в <code>maps/custom/</code> и пропиши файл в <code>maps/custom/manifest.json</code>. Не загружай файлы напрямую с непроверенных источников в игровой код.</div>
+ </div>
+</section>
       <section id="view-records" class="view"><div class="page-heading"><h1>Статистика</h1><p>Каждая ночь оставляет след.</p></div><div class="record-grid"><article class="record-card"><span>ПОБЕДЫ</span><strong id="record-wins">0</strong></article><article class="record-card"><span>УБИЙСТВА</span><strong id="record-kills">0</strong></article><article class="record-card"><span>ЗВЁЗДЫ</span><strong id="record-stars">0</strong></article><article class="record-card"><span>МОНЕТЫ</span><strong id="record-coins">200</strong></article></div><div class="profile-panel"><div><h2 id="record-name">Боец Грошанских</h2><p class="muted">Прогресс сохраняется в этом браузере.</p></div><label class="name-field">Имя бойца<input id="nickname" maxlength="20" placeholder="Твой позывной"><button class="btn btn-primary" id="save-name">Сохранить</button></label></div><section class="level-log-panel" id="admin-level-logs" hidden><div class="level-log-heading"><div><span>ADMIN SYSTEM</span><h2>Логи уровней</h2></div><b id="admin-level-log-count">0 ЗАПИСЕЙ</b></div><div class="level-log-list" id="admin-level-log-list"><p class="muted">Пока нет завершённых уровней.</p></div></section><button class="btn btn-danger" id="reset-save">Сбросить сохранение</button></section>
     </main>
     
