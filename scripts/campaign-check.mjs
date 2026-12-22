@@ -15,5 +15,7 @@ assert.deepEqual(levels.filter(x=>x.miniBoss).map(x=>x.miniBoss.id),miniBosses.m
 assert.deepEqual([8,9,10,11,0,1,2,3,4].map(monthIndex=>getCampaignMonthDifficulty({monthIndex})),[0,1,2,4,5,6,8,10,11]);
 assert.deepEqual([0,20,40,60,80,100].map(t=>getCampaignWave(t,100)),[1,2,3,4,5,5]);
 const september={monthIndex:8},may={monthIndex:4};
-for(const key of ['hp','damage','speed','spawn','intelligence'])assert.ok(getCampaignScaling(may,5)[key]>getCampaignScaling(september,1)[key],key+' must scale through the school year');
+for(const key of ['hp','damage','speed','spawn','intelligence'])assert.ok(getCampaignScaling(may,1)[key]>getCampaignScaling(september,1)[key],key+' must scale through the school year');
+for(const key of ['hp','damage','speed','intelligence'])assert.equal(getCampaignScaling(may,5)[key],getCampaignScaling(may,1)[key],key+' must not increase between waves');
+assert.ok(getCampaignScaling(may,5).spawn>getCampaignScaling(may,1).spawn,'Later waves must increase horde volume only');
 console.log('Campaign checks passed: weekday calendar, event bosses, mini-boss placement, monthly scaling and five waves.');
