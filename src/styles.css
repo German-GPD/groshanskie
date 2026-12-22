@@ -728,3 +728,15 @@ button:focus-visible,input:focus-visible{outline:2px solid #f06a62;outline-offse
 .admin-create-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;padding:14px;background:#17191d;border:1px solid #343941}
 .admin-delete{justify-self:start;border-color:#78413c!important;color:#e7a69a!important}
 @media(max-width:650px){.admin-json-editor{min-height:420px;font-size:11px;padding:12px}.admin-create-row{grid-template-columns:1fr}.admin-toolbar{align-items:stretch}.admin-toolbar label{min-width:100%}.admin-editor-head{align-items:flex-start;flex-direction:column}}
+
+.level-log-panel{margin:22px 0;padding:18px;background:#15181d;border:1px solid #414852;border-top:2px solid #b86d5d}
+.level-log-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.level-log-heading div>span{color:#d18b7c;font:700 9px 'JetBrains Mono',monospace;letter-spacing:2px}
+.level-log-heading h2{margin:5px 0 0;font:700 20px 'Space Grotesk',sans-serif;color:#eef0f2}
+.level-log-heading>b{color:#9ca5b0;font:11px 'JetBrains Mono',monospace}
+.level-log-list{display:grid;gap:7px;max-height:420px;overflow:auto}
+.level-log-row{display:grid;grid-template-columns:minmax(145px,.7fr) minmax(160px,1fr) minmax(220px,1.6fr);gap:10px;align-items:center;padding:10px 12px;background:#0d1014;border:1px solid #303740}
+.level-log-row time{color:#8e98a5;font:10px 'JetBrains Mono',monospace}
+.level-log-row strong{color:#e5e8eb;font:700 11px 'JetBrains Mono',monospace}
+.level-log-row span{color:#aeb6c0;font:10px/1.5 'JetBrains Mono',monospace}
+@media(max-width:680px){.level-log-row{grid-template-columns:1fr;gap:5px}.level-log-heading h2{font-size:17px}}
