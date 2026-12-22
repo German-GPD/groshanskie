@@ -17,6 +17,7 @@ const miniBosses=[{id:'loginova',name:'Логинова',ability:'Рывок о�
 const seasonBosses={'2026-10-31':{id:'krivosheeva',name:'Кривошейна',ability:'Кровавый натиск',season:'autumn',hp:2600,damage:27,speed:1.05,difficulty:'4/10'},'2026-12-25':{id:'kosinets',name:'Косинецкий',ability:'Ледяной порыв',season:'winter',hp:3600,damage:31,speed:1.12,difficulty:'6/10'},'2027-04-01':{id:'zhuravskaya',name:'Журавлёва',ability:'Ядовитое облако',season:'spring',hp:4900,damage:36,speed:1.2,difficulty:'8/10'},'2027-05-31':{id:'kohova',name:'Коховская',ability:'Последний натиск',season:'final',hp:18500,damage:48,speed:1.42,difficulty:'11/10'}};
 const miniBossLevels={15:0,30:1,45:2,75:3,90:4,105:5},campaignStart=Date.UTC(2026,8,1),campaignEnd=Date.UTC(2027,4,31);
 const campaignLevels=buildCampaignLevels({start:campaignStart,end:campaignEnd,bosses:seasonBosses,miniBosses,miniBossLevels});
+for(const item of [...fighters,...weapons])if(item.price>0)item.price=Math.ceil(item.price*1.2/100)*100;
 
 const weapons = [
   {id:'ak',name:'АК-74М',rarity:'Обычный',price:0,damage:27,rate:145,spread:.035,mag:30,reserve:120,reload:1.55,speed:22,mark:'АК'},
