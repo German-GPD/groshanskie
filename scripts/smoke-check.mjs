@@ -140,3 +140,7 @@ assert.match(html, /data-map-tool="zombie-zone"/, 'Map editor must support zombi
 assert.match(html, /id="map-save-file"/, 'Map editor must export portable map files');
 assert.match(html, /id="custom-map-import"/, 'CREATOR custom maps page must accept map files for review');
 assert.match(source, /initMapTools\(\{isCreator:\(\)=>isCreatorAccount\(\)\}\)/, 'Map editor module must be initialized with the CREATOR permission check');
+
+assert.ok(!html.includes('creator-only-nav" data-view="map-editor"'), 'Map editor must be available to community players, not only CREATOR');
+assert.match(source, /const creatorViews=\['creator-admin','custom-maps'\]/, 'Only account and custom-map administration must remain CREATOR-only');
+assert.match(source, /map-send-telegram/, 'Map editor must provide a Telegram handoff link');
