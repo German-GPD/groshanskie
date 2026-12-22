@@ -151,6 +151,11 @@ assert.match(mapEditor, /export function initMapTools\(/, 'Map editor initialize
 
 assert.match(source, /if\(name==='creator-admin'&&!canAccessAdminPanel\(\)\)/, 'Admin panel must be restricted to Admin and CREATOR');
 assert.match(source, /if\(name==='map-editor'&&!isCreatorAccount\(\)\)/, 'Map editor must remain CREATOR-only');
+assert.match(source, /typeof next\.map==='string'&&\/\^custom:\[a-z0-9-\]\{2,48\}\$\/\.test\(next\.map\)/, 'Saved custom map IDs must survive account-state normalization');
+assert.match(source, /if\(!mapDefinitions\.some\(item=>item\.id===state\.map\)\)\{state\.map='quarantine';save\(\);\}/, 'Missing custom maps must safely fall back to a built-in map after catalog loading');
+const controlPanelBody = source.match(/const openControlPanel=\(\)=>\{([^}]*)\}/)?.[1] || '';
+assert.ok(controlPanelBody, 'Admin control panel opener must exist');
+assert.doesNotMatch(controlPanelBody, /campaignCompleted|campaignLevel|save\(/, 'Opening the admin control panel must not alter campaign progress');
 assert.match(source, /button\.hidden=false;button\.classList\.toggle\('creator-nav-locked',!unlocked\)/, 'Restricted navigation must remain visible and receive a locked state');
 assert.match(source, /button\.setAttribute\('aria-disabled',unlocked\?'false':'true'\);button\.tabIndex=unlocked\?0:-1/, 'Restricted navigation must be inaccessible to keyboard activation');
 const styles = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
@@ -164,6 +169,9 @@ for (const entry of catalog.maps) {
   assert.match(entry.id, /^[a-z0-9-]{2,48}$/, 'Custom map IDs must be safe slugs');
   assert.equal(entry.file, entry.id + '.gmap.json', 'Custom map filenames must match their IDs');
   const map = JSON.parse(readFileSync(new URL('../maps/custom/' + entry.file, import.meta.url), 'utf8'));
+  const { validateCommunityMap } = await import('../src/map-editor.js');
+  assert.doesNotThrow(() => validateCommunityMap(map), 'Published custom maps must pass the runtime validator');
+  assert.throws(() => validateCommunityMap({ ...map, spawnZones: map.spawnZones.filter(zone => zone.type !== 'player') }), /зоны появления игрока/i, 'Maps without a player spawn zone must be rejected');
   assert.equal(map.format, 'groshanskie-map', 'Published custom map must use the supported format');
   assert.ok([24,32,40].includes(map.size), 'Published custom map must use a supported size');
   assert.ok(Array.isArray(map.objects) && map.objects.length <= 1200, 'Published custom map objects must be bounded');
