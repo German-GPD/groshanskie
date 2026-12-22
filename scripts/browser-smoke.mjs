@@ -43,8 +43,8 @@ try {
   await page.locator('#game-language').selectOption('ru');
   const editorNav = page.locator('.nav-btn[data-view="map-editor"]');
   assert.equal(await editorNav.getAttribute('aria-disabled'), 'true', 'Guest must not be allowed to open the map editor');
-  await editorNav.click();
-  assert.equal(await page.locator('#view-map-editor').evaluate(el => el.classList.contains('active')), false, 'Guest map-editor navigation must be blocked');
+  assert.equal(await editorNav.isVisible(), false, 'Map editor tab must be hidden from guests');
+  assert.equal(await page.locator('#view-map-editor').evaluate(el => el.classList.contains('active')), false, 'Guest map-editor view must remain closed');
   await page.locator('.nav-btn[data-view="custom-maps"]').click();
   await page.waitForFunction(() => document.querySelector('#view-custom-maps')?.classList.contains('active'));
   assert.equal(await page.locator('#published-custom-map-list').count(), 1, 'Guest must see the public custom maps catalog');
@@ -75,6 +75,7 @@ try {
   await page.waitForFunction(() => document.querySelector('#account-gate')?.style.display === 'none');
   const creatorEditorNav = page.locator('.nav-btn[data-view="map-editor"]');
   assert.equal(await creatorEditorNav.getAttribute('aria-disabled'), 'false', 'CREATOR must be allowed to open the map editor');
+  assert.equal(await creatorEditorNav.isVisible(), true, 'Map editor tab must be visible to CREATOR');
   await creatorEditorNav.click();
   await page.waitForFunction(() => document.querySelector('#view-map-editor')?.classList.contains('active'));
   await page.locator('#map-editor-canvas').click({ position:{ x:24, y:24 } });
