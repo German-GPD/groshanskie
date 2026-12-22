@@ -218,7 +218,7 @@ $('#cheat-input').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const
  else if(code==='100% FULL CONTROL'){if(activeAccount!=='admin'||state.adminAccount!==true){toast('FULL CONTROL ДОСТУПЕН ТОЛЬКО АККАУНТУ ADMIN.');return;}state.fullControlUnlocked=true;save();if(game&&game.openControlPanel)game.openControlPanel();toast('FULL CONTROL АКТИВИРОВАН · ДОСТУП К ПАНЕЛИ УПРАВЛЕНИЯ');}
  else if(code){toast('НЕИЗВЕСТНЫЙ ЧИТ-КОД');}});
 $('#reset-save').addEventListener('click',()=>{if(confirm('Удалить весь локальный прогресс?')){localStorage.removeItem(STORAGE);state={...defaults};save();renderCatalog();renderCampaign();toast('Сохранение сброшено.');}});
-$('#leave-game').addEventListener('click',()=>{if(game){if(!finished)endGame('Вы покинули территорию.','Раунд завершён',false);game.cleanup();game=null;}showView('home');});
+$('#leave-game').addEventListener('click',()=>{if(game){game.leave();game=null;}showView('home');});
 renderHeader();renderCatalog();renderMissions();renderDifficulty();renderMaps();loadCommunityMaps();renderCampaign();
 initSettings();
 
@@ -874,7 +874,7 @@ function endGame(title,desc,win){
  save();renderCatalog();renderCampaign();updateHud();renderWeaponDock();adminPanel.querySelector('#admin-coins').value=state.coins;adminStatus('ВЫПОЛНЕНО: '+action.toUpperCase().replaceAll('-',' '));
  });
  const adminApi={setCoins(value){state.coins=Math.max(0,Math.floor(Number(value)||0));save();},spawnZombie:(kind='walker',count=1)=>{for(let n=0;n<Math.min(30,count);n++)spawnZombie(true,kind);},clearZombies(){zombies.forEach(z=>{scene.remove(z);disposeObject(z);});zombies.length=0;bossSpawned=false;},heal(){hp=maxHp;updateHud();},openControlPanel,closeControlPanel};
- game={cleanup,scene,renderer,player,selectWeapon,adminApi,openControlPanel};
+ game={cleanup,scene,renderer,player,selectWeapon,adminApi,openControlPanel,leave(){if(!finished)endGame('Вы покинули территорию.','Раунд завершён',false);cleanup();}};
  if(isBossMode&&!bossSpawned)spawnZombie(true,'boss');
  $('#overlay-action').onclick=()=>{if(finished){cleanup();game=null;startGame();return;}if(paused){paused=false;$('#game-overlay').classList.add('hidden');return;}$('#game-overlay').classList.add('hidden');running=true;last=performance.now();};
  $('#game-overlay').classList.remove('hidden');overlay(isBossMode?'Охота на главаря':'Ночь начинается.',isBossMode?'Уничтожь главаря орды за 90 секунд. Сложность определяет размер орды.':'Продержись 59 секунд. Двигайся, держи дистанцию и стреляй по приближающейся орде.','MISSION READY','В бой');
