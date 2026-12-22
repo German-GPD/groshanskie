@@ -143,4 +143,4 @@ assert.match(source, /initMapTools\(\{isCreator:\(\)=>isCreatorAccount\(\)\}\)/,
 
 assert.ok(!html.includes('creator-only-nav" data-view="map-editor"'), 'Map editor must be available to community players, not only CREATOR');
 assert.match(source, /const creatorViews=\['creator-admin','custom-maps'\]/, 'Only account and custom-map administration must remain CREATOR-only');
-assert.match(source, /map-send-telegram/, 'Map editor must provide a Telegram handoff link');
+assert.match(html, /id="map-send-telegram"/, 'Map editor must provide a Telegram handoff link');
