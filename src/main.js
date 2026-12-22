@@ -113,7 +113,70 @@ const fighter=()=>fighters.find(x=>x.id===state.fighter)||fighters[0];
 function toast(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2300);}
 function isCreatorAccount(){return activeAccount==='creator';}
 function updateCreatorNavigation(){document.querySelectorAll('.creator-only-nav').forEach(button=>{const unlocked=isCreatorAccount();button.classList.toggle('creator-nav-locked',!unlocked);button.setAttribute('aria-disabled',unlocked?'false':'true');const mark=button.querySelector('i');if(mark)mark.textContent=unlocked?'◆':'×';});}
-function showView(name){const creatorViews=['creator-admin','map-editor','custom-maps'];if(creatorViews.includes(name)&&!isCreatorAccount()){toast('ЗАКРЫТЫЙ РАЗДЕЛ · ДОСТУП ТОЛЬКО ДЛЯ CREATOR');return;}document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+name));document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.view===name));if(name==='game'&&!game)startGame();}
+const ADMIN_LOCAL_KEY='groshanskie_accounts_v1';
+let adminSelectedId='';
+function readLocalAccounts(){try{return JSON.parse(localStorage.getItem(ADMIN_LOCAL_KEY)||'{}')||{};}catch{return {};}}
+function allAdminAccounts(){return {...accountDatabase,...readLocalAccounts()};}
+function adminAccountObject(id){const user=allAdminAccounts()[id];return user?{username:user.username||id,password:user.password||'',role:user.role||'player',profile:user.profile||{}}:null;}
+function adminRenderAccountList(keep=true){
+ const select=$('#admin-account-select');if(!select)return;
+ const previous=keep?select.value:'';const accounts=allAdminAccounts();
+ select.innerHTML=Object.keys(accounts).sort((a,b)=>a.localeCompare(b)).map(id=>'<option value="'+id.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+(accounts[id].username||id)+' · '+(accounts[id].role||'player')+'</option>').join('');
+ if(previous&&accounts[previous])select.value=previous;else if(accounts[adminSelectedId])select.value=adminSelectedId;else select.selectedIndex=0;
+ adminLoadSelected();
+}
+function adminLoadSelected(){
+ const select=$('#admin-account-select'),editor=$('#admin-json-editor'),meta=$('#admin-account-meta'),status=$('#admin-json-status');if(!select||!editor)return;
+ adminSelectedId=select.value;const data=adminAccountObject(adminSelectedId);
+ if(!data){editor.value='';meta.textContent='Нет выбранного аккаунта.';status.textContent='';return;}
+ editor.value=JSON.stringify(data,null,2);
+ const local=Object.prototype.hasOwnProperty.call(readLocalAccounts(),adminSelectedId);
+ meta.textContent='Логин: '+data.username+' · Роль: '+data.role+' · Источник: '+(local?'локальные изменения':'база проекта')+' · Полей профиля: '+Object.keys(data.profile||{}).length;
+ status.textContent='Загружено · '+new Date().toLocaleTimeString();
+}
+function adminSaveSelected(){
+ if(!isCreatorAccount()){toast('Доступ только для CREATOR.');return;}
+ const editor=$('#admin-json-editor');let parsed;
+ try{parsed=JSON.parse(editor.value);}catch(error){$('#admin-json-status').textContent='Ошибка JSON: '+error.message;toast('JSON содержит ошибку.');return;}
+ if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||typeof parsed.username!=='string'||!parsed.username.trim()||typeof parsed.password!=='string'||!parsed.profile||typeof parsed.profile!=='object'||Array.isArray(parsed.profile)){toast('Нужны username, password и объект profile.');return;}
+ const id=parsed.username.trim().toLowerCase();if(id!==adminSelectedId){toast('Нельзя менять логин существующей записи. Создай отдельный аккаунт.');return;}
+ const record={username:parsed.username.trim(),password:parsed.password,role:String(parsed.role||'player'),profile:parsed.profile};
+ const local=readLocalAccounts();local[id]=record;
+ try{localStorage.setItem(ADMIN_LOCAL_KEY,JSON.stringify(local));localStorage.setItem('groshanskie_account_save_'+id,JSON.stringify(record.profile));}
+ catch(error){toast('Не удалось сохранить: память браузера недоступна.');return;}
+ accountDatabase[id]={...record,profile:normalizeAccountState(record.profile)};
+ if(activeAccount===id){state=normalizeAccountState(record.profile);save();renderCatalog();renderMissions();renderDifficulty();renderMaps();renderCampaign();}
+ adminRenderAccountList();$('#admin-json-status').textContent='Сохранено локально · '+new Date().toLocaleTimeString();toast('Данные аккаунта сохранены.');
+}
+function initCreatorAdmin(){
+ const select=$('#admin-account-select');if(!select)return;
+ select.addEventListener('change',adminLoadSelected);
+ $('#admin-refresh')?.addEventListener('click',()=>adminRenderAccountList());
+ $('#admin-save-account')?.addEventListener('click',adminSaveSelected);
+ $('#admin-format-json')?.addEventListener('click',()=>{try{$('#admin-json-editor').value=JSON.stringify(JSON.parse($('#admin-json-editor').value),null,2);$('#admin-json-status').textContent='JSON отформатирован';}catch(error){toast('Невозможно форматировать: '+error.message);}});
+ $('#admin-reset-editor')?.addEventListener('click',adminLoadSelected);
+ $('#admin-create-account')?.addEventListener('click',()=>{
+  if(!isCreatorAccount()){toast('Доступ только для CREATOR.');return;}
+  const username=$('#admin-new-username').value.trim(),password=$('#admin-new-password').value;
+  if(!/^[a-zA-Z0-9_-]{3,32}$/.test(username)||password.length<1){toast('Логин: 3–32 символа (латиница, цифры, _ или -); укажи пароль.');return;}
+  const id=username.toLowerCase();if(allAdminAccounts()[id]){toast('Такой логин уже существует.');return;}
+  const record={username,password,role:'player',profile:{...defaults,nickname:username}};
+  const local=readLocalAccounts();local[id]=record;
+  try{localStorage.setItem(ADMIN_LOCAL_KEY,JSON.stringify(local));}catch{toast('Не удалось создать аккаунт.');return;}
+  $('#admin-new-username').value='';$('#admin-new-password').value='';adminSelectedId=id;adminRenderAccountList(false);toast('Аккаунт создан локально.');
+ });
+ $('#admin-delete-account')?.addEventListener('click',()=>{
+  if(!isCreatorAccount())return;
+  const id=$('#admin-account-select').value;if(!id)return;
+  if(Object.prototype.hasOwnProperty.call(accountDatabase,id)){toast('Встроенные аккаунты нельзя удалить из локального редактора.');return;}
+  if(!confirm('Удалить локальный аккаунт '+id+'?'))return;
+  const local=readLocalAccounts();delete local[id];
+  try{localStorage.setItem(ADMIN_LOCAL_KEY,JSON.stringify(local));localStorage.removeItem('groshanskie_account_save_'+id);}catch{}
+  adminSelectedId='';adminRenderAccountList(false);toast('Локальный аккаунт удалён.');
+ });
+}
+
+function showView(name){const creatorViews=['creator-admin','map-editor','custom-maps'];if(creatorViews.includes(name)&&!isCreatorAccount()){toast('ЗАКРЫТЫЙ РАЗДЕЛ · ДОСТУП ТОЛЬКО ДЛЯ CREATOR');return;}document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+name));document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.view===name));if(name==='creator-admin')adminRenderAccountList();if(name==='game'&&!game)startGame();}
 function renderHeader(){$('#coins').textContent=state.coins.toLocaleString('ru-RU');$('#stars').textContent=state.stars;$('#player-name').textContent=state.nickname;$('#home-fighter').textContent=fighter().name+' · '+fighter().rarity;$('#home-weapon').textContent=weapon().name+' · '+weapon().rarity;$('#home-progress').textContent=state.pathProgress+' / 5 звёзд до награды';$('#home-progress-bar').style.width=(state.pathProgress*20)+'%';$('#record-wins').textContent=state.wins;$('#record-kills').textContent=state.kills;$('#record-stars').textContent=state.stars;$('#record-coins').textContent=state.coins.toLocaleString('ru-RU');const freeCrates=$('#free-crates');if(freeCrates)freeCrates.textContent='БЕСПЛАТНЫХ ЯЩИКОВ: '+state.freeCrates;document.querySelectorAll('[data-open-crate]').forEach(crateButton=>{const cost=crateButton.dataset.openCrate==='reinforced'?700:350;crateButton.textContent=state.freeCrates>0?'Открыть бесплатно · '+state.freeCrates+' шт.':'Открыть за '+cost+' ◈';});$('#record-name').textContent=state.nickname;$('#nickname').value=state.nickname;const accountLabel=$('#active-account-name');if(accountLabel)accountLabel.textContent=activeAccount||'Гость';const chip=$('#home-difficulty');if(chip)chip.textContent=difficultySettings().label;const gameMode=$('#game-difficulty');if(gameMode)gameMode.textContent=difficultySettings().label.toUpperCase();}
 function renderCatalog(){
   $('#weapon-list').innerHTML=weapons.map(w=>{const owned=state.ownedWeapons.includes(w.id),active=state.weapon===w.id;return '<article class="catalog-card"><div class="item-mark">'+w.mark+'</div><h3>'+w.name+'</h3><p>'+w.rarity+' · Урон '+w.damage+' · '+(w.pellets||1)+' снаряд(а)</p><div class="item-foot"><span class="price">'+(owned?'В СОБСТВЕННОСТИ':w.price.toLocaleString('ru-RU')+' ◈')+'</span><button class="small-btn '+(active?'equipped':'')+'" data-weapon="'+w.id+'">'+(active?'Выбрано':owned?'Экипировать':'Купить')+'</button></div></article>';}).join('');
@@ -208,11 +271,12 @@ async function initializeAccounts(){
    const payload=await response.json();
    accountDatabase=Object.fromEntries((Array.isArray(payload.accounts)?payload.accounts:[])
     .filter(user=>user&&typeof user.username==='string'&&typeof user.password==='string')
-    .map(user=>[user.username.trim().toLowerCase(),{password:user.password,profile:normalizeAccountState(user.profile)}]));
+    .map(user=>[user.username.trim().toLowerCase(),{username:user.username,password:user.password,role:user.role||'player',profile:normalizeAccountState(user.profile)}]));
   }
  }catch(error){console.warn('Не удалось загрузить базу аккаунтов:',error);}
  showAccountGate();
 }
+initCreatorAdmin();
 initializeAccounts();
 
 let game=null;
