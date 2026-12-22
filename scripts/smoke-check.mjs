@@ -47,6 +47,12 @@ assert.match(source, /ConeGeometry\(\.085,\.42/, 'Butcher model must include vis
 assert.match(source, /coinChance=reinforced\?\.65:\.90,fighterChance=reinforced\?\.15:\.05/, 'Field crate must have reduced fighter and weapon odds');
 assert.match(source, /worldLimit=selectedMap\.id==='school'\?19\.2/, 'School map must use the temporarily restored bounds until the reference photos arrive');
 
+
+assert.match(source, /function renderAdminLevelLogs\(\)/, 'Admin account must have a level log renderer');
+assert.match(source, /if\(activeAccount==='admin'\)\{const logs=Array\.isArray\(state\.levelLogs\)/, 'Only Admin account sessions must record level logs');
+assert.match(source, /state\.levelLogs=logs\.slice\(0,100\)/, 'Admin level log history must be bounded to 100 entries');
+assert.ok(idSet.has('admin-level-logs') && idSet.has('admin-level-log-list'), 'Admin level log panel must exist in statistics');
+
 console.log('Smoke checks passed: ' + selectors.length + ' UI selectors, unique HTML IDs, boss mode, abilities and Timofey melee.');
 
 assert.match(source, /id:'felix',name:'Феликс'/, 'Felix fighter must be in the roster');
