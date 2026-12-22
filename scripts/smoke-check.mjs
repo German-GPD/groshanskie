@@ -119,6 +119,9 @@ assert.match(source, /ЩИТ ЗОМБИ-РЫЦАРЯ РАЗРУШЕН/, 'Knight 
 assert.match(source, /МЯСНИК · КРОВАВЫЙ РЁВ/, 'Butcher must enter its rage phase');
 assert.match(source, /ЯЩИК ПОМОЩИ · БОЕПРИПАСЫ ПОПОЛНЕНЫ/, 'Supply drops must include ammunition');
 assert.match(source, /function playSfx\(/, 'Gameplay must have a lightweight sound system');
+assert.match(source, /function playSfx\(kind,weaponId='ak'\)\{\s*if\(!audioSettings\.sfxEnabled\|\|audioSettings\.sfxVolume<=0\)return;/, 'Gameplay sound effects must respect the SFX toggle and volume');
+assert.match(source, /const textureScale=groundResolution\/1024;[\s\S]*groundCtx\.fillRect\(Math\.random\(\)\*groundResolution,Math\.random\(\)\*groundResolution/, 'Ultra ground texture detail must cover the full 2K canvas');
+assert.match(source, /map:selectedMap\.id,result:win\?'win':'loss'/, 'Admin level logs must record the actual map used by the match');
 assert.match(source, /createBloodCloud\(/, 'Butcher blood clouds must be implemented');
 assert.match(source, /acidArmorDebuff=8/, 'Spitter acid fan must weaken player armor');
 
