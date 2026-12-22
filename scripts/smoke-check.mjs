@@ -49,6 +49,7 @@ assert.match(source, /worldLimit=activeCommunityMap\?activeCommunityMap\.size\*\
 
 
 assert.match(source, /function renderAdminLevelLogs\(\)/, 'Admin account must have a level log renderer');
+assert.ok(source.indexOf('function renderAdminLevelLogs()') < source.indexOf('function activateSession('), 'Admin level log renderer must be available during account activation');
 assert.match(source, /WEBGL_debug_renderer_info/, 'Automatic quality detection must inspect the GPU when browser privacy settings allow it');
 assert.match(source, /dedicatedGpu\?\x27high\x27/, 'A dedicated graphics card must receive the high automatic preset');
 assert.match(source, /high:\{maxPixelRatio:1\.5,shadowResolution:2048,shadows:true,shadowRefreshFrames:3,antialias:true,anisotropy:8\}/, 'High graphics must use improved render scale and shadow quality');
