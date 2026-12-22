@@ -51,6 +51,10 @@ try {
   await page.locator('.nav-btn[data-view="custom-maps"]').click();
   await page.waitForFunction(() => document.querySelector('#view-custom-maps')?.classList.contains('active'));
   await page.waitForSelector('#published-custom-map-list [data-map="custom:beta"]', { timeout:10000 });
+  await page.waitForSelector('#published-custom-map-list [data-map="custom:du-beta"]', { timeout:10000 });
+  const secondPublishedMap = page.locator('#published-custom-map-list [data-map="custom:du-beta"]');
+  assert.equal(await secondPublishedMap.isVisible(), true, 'Guest must see the second published custom map');
+  await secondPublishedMap.click();
   const publishedMap = page.locator('#published-custom-map-list [data-map="custom:beta"]');
   assert.equal(await publishedMap.isVisible(), true, 'Guest must see the published beta map');
   await publishedMap.click();
