@@ -68,5 +68,10 @@ assert.match(source, /chooseCampaignZombieKind\(pressure,roll\)/, 'Campaign must
 assert.match(source, /ЩИТ ЗОМБИ-РЫЦАРЯ РАЗРУШЕН/, 'Knight shield must break before its health can be damaged');
 assert.match(source, /МЯСНИК · КРОВАВЫЙ РЁВ/, 'Butcher must enter its rage phase');
 assert.match(source, /ЯЩИК ПОМОЩИ · БОЕПРИПАСЫ ПОПОЛНЕНЫ/, 'Supply drops must include ammunition');
+assert.match(source, /function playSfx\(/, 'Gameplay must have a lightweight sound system');
+assert.match(source, /createBloodCloud\(/, 'Butcher blood clouds must be implemented');
+assert.match(source, /acidArmorDebuff=8/, 'Spitter acid fan must weaken player armor');
+assert.match(source, /Math\.ceil\(item\.price\*1\.2\/100\)\*100/, 'Paid fighter and weapon prices must be rebalanced');
+assert.match(source, /stadium=new THREE\.Mesh/, 'Gymnasium map must include a stadium');
 assert.match(source, /МЕДИЦИНСКИЙ ИМПУЛЬС/, 'Felix must have his own ability');
 assert.ok(idSet.has('campaign-map') && idSet.has('campaign-next'), 'Campaign UI must be present');
