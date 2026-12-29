@@ -123,7 +123,7 @@ assert.match(source, /ability:'Кровавый натиск'/, 'Seasonal bosses
 assert.match(source, /if\(!isBlocked\(nx,nz,.36\)\)/, 'Zombie crowd separation must respect map collision');
 assert.match(source, /campaignBoss\?\.id==='loginova'/, 'Mini-bosses must have their own visual model details');
 assert.match(source, /campaignBoss\?\.id==='khimik'/, 'Khimik must have a distinct visual model');
-for (const name of ['Логинова','Мазалева','Корнаухова','ДимДимыч','Химик','Червякова']) assert.ok(source.includes(name), 'Missing mini-boss: ' + name);
+for (const name of ['Логинатор','Мазелина','Корноух','ДымДымыч','Химозавр','Червяшкина']) assert.ok(source.includes(name), 'Missing mini-boss: ' + name);
 assert.match(source, /coinChance=reinforced/, 'Crate odds must use the selected crate profile');
 assert.match(source, /rarity:'Легендарный',price:14500[^\n]*hp:132,speed:6\.22/, 'Felix must retain the latest 15% speed reduction');
 assert.match(source, /id:'matyuk',name:'Матюк'/, 'Matyuk must replace Shitikov');
