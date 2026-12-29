@@ -13,7 +13,7 @@ export const UPGRADE_COSTS=Object.freeze({
  legendary:Object.freeze([260,460,720,1050,1500])
 });
 export const AWAKENING_COST=Object.freeze({rare:{dust:150,coins:1000},epic:{dust:220,coins:1500},legendary:{dust:300,coins:2200}});
-export function rarityKey(rarity){return rarity==='Легендарный'?'legendary':rarity==='Эпический'?'epic':'rare';}
+export function rarityKey(rarity){return rarity==='Легендарный'?'legendary':rarity==='Эпический'||rarity==='Эпик'?'epic':'rare';}
 export function upgradeWeaponProgress(progress,rarity,coins,dust=0){
  const level=Math.max(1,Math.min(6,Number(progress)||1)),key=rarityKey(rarity);
  if(level>=6)return {ok:false,reason:'max',level,coins,dust};
