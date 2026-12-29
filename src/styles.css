@@ -776,3 +776,17 @@ button:focus-visible,input:focus-visible{outline:2px solid #f06a62;outline-offse
 .summer-campaign>p{color:var(--muted,#a0a5ad);margin:8px 0 16px}
 .summer-campaign .campaign-level.boss{border-color:rgba(135,226,220,.65);background:rgba(22,87,90,.22)}
 .summer-campaign .campaign-level.locked{opacity:.52}
+
+.crate-opening{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(5,8,11,.88);backdrop-filter:blur(5px)}
+.crate-opening[hidden]{display:none}
+.crate-opening-panel{position:relative;width:min(620px,100%);padding:30px;border:1px solid rgba(135,226,220,.35);background:#121a20;box-shadow:0 24px 90px rgba(0,0,0,.55);text-align:center}
+.crate-close{position:absolute;right:14px;top:10px;border:0;background:transparent;color:#d9e3e3;font-size:28px;cursor:pointer}
+.crate-opening-title{margin:12px 0 24px;font-size:clamp(22px,4vw,34px);letter-spacing:.08em}
+.crate-reel{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:7px;overflow:hidden;padding:12px 0}
+.crate-reel-item{display:grid;place-items:center;min-height:76px;border:1px solid #35444a;background:#1a2930;color:#9be8dd;font-size:clamp(18px,4vw,30px)}
+.crate-opening.opening .crate-reel-item{animation:crate-shuffle .32s ease-in-out infinite alternate}
+.crate-opening.revealed .crate-reel-item{opacity:.42}
+.crate-result{display:block;min-height:34px;margin-top:18px;color:#a6f1df;font-size:18px}
+.crate-opening-hint{margin:12px 0 0;color:#85949a;font-size:12px}
+@keyframes crate-shuffle{from{transform:translateY(-5px);filter:brightness(.7)}to{transform:translateY(5px);filter:brightness(1.5)}}
+@media(max-width:520px){.crate-opening-panel{padding:24px 14px}.crate-reel{gap:3px}.crate-reel-item{min-height:54px}}
