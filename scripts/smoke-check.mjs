@@ -103,6 +103,12 @@ assert.match(source, /game=\{cleanup,scene,renderer,player,selectWeapon,adminApi
 assert.match(source, /\$\('#leave-game'\)\.addEventListener\('click',\(\)=>\{if\(game\)\{game\.leave\(\);game=null;\}showView\('home'\);\}\)/, 'Leaving a match must use the scoped game-session API');
 
 assert.match(source, /buildCampaignLevels\(/, 'School-year campaign must use the weekday calendar builder');
+assert.match(source, /if\(campaignBoss&&forcedKind!=='boss'\)return/, 'Boss encounters must not spawn ordinary zombie crowds');
+assert.match(source, /data-summer-level/, 'Summer campaign must expose its own unlockable level map');
+assert.match(source, /upgradeWeaponProgress\(/, 'Fighter weapon upgrades must use the checked progression economy');
+assert.match(source, /function showCrateAnimation\(/, 'Crate rewards must be revealed through the opening animation');
+assert.match(source, /setInterval\(refreshDailyMissions,30000\)/, 'Daily missions must refresh automatically at Moscow noon');
+assert.match(source, /const legacyLoadouts=/, 'Legacy fighters must also use personal weapon loadouts');
 assert.match(source, /'2026-10-31'.*'2026-12-25'.*'2027-04-01'.*'2027-05-31'/, 'Seasonal bosses must be scheduled on the requested dates');
 assert.match(source, /id:'krivosheeva',name:'Кривошеева'/, 'Krivosheeva must be displayed with the correct name');
 assert.match(source, /id:'kosinets',name:'Косинец'/, 'Kosinets must be displayed with the correct name');
