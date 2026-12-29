@@ -106,6 +106,8 @@ assert.match(source, /buildCampaignLevels\(/, 'School-year campaign must use the
 assert.match(source, /if\(\(campaignBoss\|\|isBossMode&&bossSpawned\)&&forcedKind!=='boss'\)return/, 'Every boss encounter must not spawn ordinary zombie crowds');
 assert.match(source, /data-summer-level/, 'Summer campaign must expose its own unlockable level map');
 assert.match(source, /upgradeWeaponProgress\(/, 'Fighter weapon upgrades must use the checked progression economy');
+assert.match(source, /damage:base\.damage\*\(1\+stages\*\.1\),rate:Math\.max\(40,base\.rate\*\(1-stages\*\.035\)\)/, 'Weapon upgrade stages must improve combat stats, not only change the UI');
+assert.match(source, /Пробуждение 6\/5:/, 'Fighter cards must explain their unique awakening effect');
 assert.match(source, /function showCrateAnimation\(/, 'Crate rewards must be revealed through the opening animation');
 assert.match(source, /setInterval\(refreshDailyMissions,30000\)/, 'Daily missions must refresh automatically at Moscow noon');
 assert.match(source, /const legacyLoadouts=/, 'Legacy fighters must also use personal weapon loadouts');
