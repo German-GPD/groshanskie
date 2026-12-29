@@ -103,7 +103,7 @@ assert.match(source, /game=\{cleanup,scene,renderer,player,selectWeapon,adminApi
 assert.match(source, /\$\('#leave-game'\)\.addEventListener\('click',\(\)=>\{if\(game\)\{game\.leave\(\);game=null;\}showView\('home'\);\}\)/, 'Leaving a match must use the scoped game-session API');
 
 assert.match(source, /buildCampaignLevels\(/, 'School-year campaign must use the weekday calendar builder');
-assert.match(source, /if\(campaignBoss&&forcedKind!=='boss'\)return/, 'Boss encounters must not spawn ordinary zombie crowds');
+assert.match(source, /if\(\(campaignBoss\|\|isBossMode&&bossSpawned\)&&forcedKind!=='boss'\)return/, 'Every boss encounter must not spawn ordinary zombie crowds');
 assert.match(source, /data-summer-level/, 'Summer campaign must expose its own unlockable level map');
 assert.match(source, /upgradeWeaponProgress\(/, 'Fighter weapon upgrades must use the checked progression economy');
 assert.match(source, /function showCrateAnimation\(/, 'Crate rewards must be revealed through the opening animation');
