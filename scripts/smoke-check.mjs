@@ -118,7 +118,8 @@ assert.match(source, /id:'zhuravskaya',name:'Журавельская'/, 'Zhurav
 assert.match(source, /id:'kohova',name:'Конговая'/, 'Kohova must be displayed with the correct name');
 assert.match(source, /getCampaignWave\(roundDuration-time,roundDuration\)/, 'Campaign levels must advance through five waves');
 assert.match(source, /isDailyCampaign\?Math\.max\(\.38,1\.35\/\(mode\.spawn\*scale\)\)/, 'Later campaign waves must spawn faster than earlier waves');
-assert.match(source, /Math\.min\(lowPowerDevice\?36:58/, 'Zombie count must remain bounded on weak devices');
+assert.match(source, /Math\.min\(lowPowerDevice\?24:40/, 'Zombie count must remain bounded on weak devices');
+assert.match(source, /baseSpawnLimit=campaignStage\?8:isBossMode\?0:22/, 'Campaign horde cap must stay within the reduced target');
 assert.match(source, /ability:'Кровавый натиск'/, 'Seasonal bosses must define their ability for the boss HUD');
 assert.match(source, /if\(!isBlocked\(nx,nz,.36\)\)/, 'Zombie crowd separation must respect map collision');
 assert.match(source, /campaignBoss\?\.id==='loginova'/, 'Mini-bosses must have their own visual model details');
