@@ -38,7 +38,7 @@ try {
   await page.locator('.nav-btn[data-view="fighters"]').click();
   await page.waitForFunction(() => document.querySelector('#view-fighters')?.classList.contains('active'));
   const fighterText = await page.locator('#fighter-list').innerText();
-  for (const fighterName of ['Савченко','Юра','Метлицкий','Черников','Требуш','Кутик']) assert.ok(fighterText.includes(fighterName), 'Missing new fighter');
+  for (const fighterName of ['Савченко','Юра','Метлицкий','Черников','Требуш','Кутик']) assert.ok(fighterText.toLocaleUpperCase('ru-RU').includes(fighterName.toLocaleUpperCase('ru-RU')), 'Missing new fighter: ' + fighterName);
   for (const view of ['fighters','crates','missions','campaign','difficulty','records','cheats','settings']) {
     await page.locator('.nav-btn[data-view="' + view + '"]').click();
     await page.waitForFunction(name => document.querySelector('#view-' + name)?.classList.contains('active'), view);
