@@ -40,8 +40,8 @@ export function buildSummerCampaign(){
   {id:'kosinets',name:'Космолёд',hp:9000,damage:34,speed:1.12,ability:'Ледяная ловушка'},
   {id:'zhuravskaya',name:'Журавельская',hp:10800,damage:36,speed:1.2,ability:'Ядовитое облако'}
  ];
- returningBosses.forEach((boss,index)=>{const levelIndex=(index+1)*9-1;levels[levelIndex]={...levels[levelIndex],boss:{...boss,alien:true}};});
- levels[89]={...levels[89],season:'summer',boss:{id:'kohova-alien',name:'Кохова',hp:30000,damage:38,speed:.9,ability:'Инопланетный натиск',alien:true},finale:[{id:'kohova-alien',name:'Кохова',hp:30000},{id:'ufo',name:'Летающая тарелка',hp:20000,damage:32,speed:1.15,ability:'Орбитальный залп'}]};
+ returningBosses.forEach((boss,index)=>{const levelIndex=(index+1)*9-1;levels[levelIndex]={...levels[levelIndex],boss:{...boss,alien:true,difficulty:'ИНОПЛАНЕТНЫЙ'}};});
+ levels[89]={...levels[89],season:'summer',boss:{id:'kohova-alien',name:'Кохова',hp:30000,damage:38,speed:.9,ability:'Инопланетный натиск',alien:true,difficulty:'ФИНАЛ 12/10'},finale:[{id:'kohova-alien',name:'Кохова',hp:30000},{id:'ufo',name:'Летающая тарелка',hp:20000,damage:32,speed:1.15,ability:'Орбитальный залп'}]};
  return levels;
 }
 export function getMoscowDayKey(timestamp=Date.now()){
