@@ -761,7 +761,6 @@ function darken(material){return material;}
    const center=player.position.clone(),ring=new THREE.Mesh(new THREE.RingGeometry(.35,.58,40),new THREE.MeshBasicMaterial({color:0xd9ae5d,transparent:true,opacity:.9,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(center.x,.09,center.z);scene.add(ring);effects.push({mesh:ring,life:.65,max:.65});abilityActive=1.6;let hitCount=0;
    for(let i=zombies.length-1;i>=0;i--){const z=zombies[i],delta=new THREE.Vector3().subVectors(z.position,center),dist=delta.length();if(dist<7.5){hitCount++;z.userData.hp-=155;delta.normalize();z.position.addScaledVector(delta,3.2);if(z.userData.hp<=0&&removeZombieAt(i))return;}}
    hp=Math.min(maxHp,hp+Math.min(60,hitCount*10));toast('ОРЛИНЫЙ НАТИСК · '+hitCount+' ЦЕЛЕЙ · ВОССТАНОВЛЕНО '+Math.min(60,hitCount*10)+' HP');
-  }
   }else if(selected.id==='metlitsky'){abilityActive=5;burst(player.position);toast('ПЕРЕГРУЗКА · ЭЛЕКТРОИМПУЛЬС АКТИВЕН 5 СЕКУНД');}
   updateHud();
  }
