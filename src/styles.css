@@ -777,7 +777,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #f06a62;outline-offse
 .summer-campaign .campaign-level.boss{border-color:rgba(135,226,220,.65);background:rgba(22,87,90,.22)}
 .summer-campaign .campaign-level.locked{opacity:.52}
 
-.crate-opening{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(5,8,11,.88);backdrop-filter:blur(5px)}
+.crate-opening{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(5,8,11,.94)}
 .crate-opening[hidden]{display:none}
 .crate-opening-panel{position:relative;width:min(620px,100%);padding:30px;border:1px solid rgba(135,226,220,.35);background:#121a20;box-shadow:0 24px 90px rgba(0,0,0,.55);text-align:center}
 .crate-close{position:absolute;right:14px;top:10px;border:0;background:transparent;color:#d9e3e3;font-size:28px;cursor:pointer}
