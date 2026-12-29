@@ -111,7 +111,7 @@ const fighters = [
   {id:'timofey',name:'Тимофей Лу́ковский',rarity:'Секретный',price:0,desc:'Гигантский толстяк. Очень крепкий, но оружие в руки не берёт и стрелять не умеет.',mark:'ТЛ',hp:245,speed:3.25,color:0x76513f,damage:.82,armor:34,ability:'Тяжёлый удар',style:'timofey',secret:true},
   {id:'german',name:'Герман',rarity:'Секретный',price:0,desc:'Легендарный орёл Грошанских. Самый мощный боец: орлиная броня, невероятная скорость и сокрушительный воздушный удар.',mark:'ОРЁЛ',hp:320,speed:7.4,color:0x51412e,damage:1.65,armor:55,ability:'Орлиный натиск',style:'german',secret:true}
 ];
-fighters.push(...V4_FIGHTERS.map((f,index)=>({id:f.id,name:f.name,rarity:f.rarity,price:f.rarity==='Редкий'?5200:f.rarity==='Эпический'?9800:18500,desc:'Новый боец версии 4.0.0. Индивидуальное оружие: '+f.weapon.name+'.',mark:['С','Ю','М','Ч','Т','К'][index],hp:f.hp,speed:f.speed,color:[0x52636c,0x76513f,0x315c76,0x4c5a50,0x5e5147,0x485d69][index],damage:1,armor:f.rarity==='Редкий'?12:f.rarity==='Эпический'?18:22,ability:f.ability?.name||'Нет',style:'soldier',upgrade6:f.upgrade6,weaponConfig:{...f.weapon,id:'v4-'+f.id,rarity:f.rarity,mark:f.weapon.name.slice(0,2).toUpperCase()}})));
+fighters.push(...V4_FIGHTERS.map((f,index)=>({id:f.id,name:f.name,rarity:f.rarity,price:f.rarity==='Редкий'?5200:f.rarity==='Эпический'?9800:18500,desc:'Новый боец версии 4.0.0. Индивидуальное оружие: '+f.weapon.name+'.',mark:['С','Ю','М','Ч','Т','К'][index],hp:f.hp,speed:f.speed,color:[0x52636c,0x76513f,0x315c76,0x4c5a50,0x5e5147,0x485d69][index],damage:1,armor:f.rarity==='Редкий'?12:f.rarity==='Эпический'?18:22,ability:f.ability?.name||'Нет',style:['scout','heavy','veteran','felix','boris','runner'][index],upgrade6:f.upgrade6,weaponConfig:{...f.weapon,id:'v4-'+f.id,rarity:f.rarity,mark:f.weapon.name.slice(0,2).toUpperCase()}})));
 const legacyLoadouts={klimov:['ak','burn'],tretyak:['m4','freeze'],matyuk:['shotgun','pierce'],smolyakov:['rifle','chain'],felix:['m4','freeze'],boris:['minigun','burn']};for(const f of fighters){const loadout=legacyLoadouts[f.id];if(loadout){const base=weapons.find(w=>w.id===loadout[0]);f.upgrade6=f.upgrade6||loadout[1];f.weaponConfig={...base,id:'personal-'+f.id,name:base.name+' · '+f.name,rarity:f.rarity,mark:base.mark};}}
 for(const item of [...fighters,...weapons])if(item.price>0)item.price=Math.ceil(item.price*1.2/100)*100;
 const defaults = {gameMode:'survival',pathProgress:0,campaignCompleted:0,campaignLevel:1,map:'quarantine',nickname:'Боец Грошанских',coins:200,stars:0,wins:0,kills:0,cratesOpened:0,claimedMissions:[],difficulty:'normal',ownedWeapons:['ak'],weapon:'ak',ownedFighters:['klimov'],fighter:'klimov',freeCrates:0,dust:0,fighterUpgrades:{},dailyMissionDay:null,dailyMissionProgress:{},summerUnlocked:false,summerCompleted:0,summerLevel:1,fullControlUnlocked:false};
@@ -388,6 +388,14 @@ function makeCharacter(color,scale=1,variant='klimov'){
  else if(variant==='scout'){part(root,new THREE.BoxGeometry(.67,.22,.56),mat(0x283c37),0,1.88,.02);part(root,new THREE.BoxGeometry(.34,.42,.24),mat(0x293d39),0,1.02,.34);part(root,new THREE.BoxGeometry(.24,.18,.24),mat(0x9b8a69),-.35,1.4,0);part(root,new THREE.BoxGeometry(.24,.18,.24),mat(0x9b8a69),.35,1.4,0);}
  else if(variant==='heavy'){part(root,new THREE.BoxGeometry(.9,.35,.57),mat(0x343b3c),0,1.42,.02);part(root,new THREE.BoxGeometry(.74,.27,.58),mat(0x77736a),0,1.92,.02);part(root,new THREE.BoxGeometry(.34,.18,.34),mat(0x242729),0,1.77,-.22);}
  else if(variant==='veteran'){part(root,new THREE.SphereGeometry(.29,14,10),mat(0x642b25),0,1.94,.01);part(root,new THREE.BoxGeometry(.74,.13,.52),mat(0x9a4033),0,1.45,-.02);part(root,new THREE.BoxGeometry(.2,.14,.12),mat(0xd0a36b),-.42,1.42,-.02);part(root,new THREE.BoxGeometry(.2,.14,.12),mat(0xd0a36b),.42,1.42,-.02);}
+ else if(variant==='runner'){
+   const light=mat(0x293d49),stripe=mat(0x8db6b0),visor=mat(0x74d9d2,.28,.48);
+   part(root,new THREE.BoxGeometry(.64,.2,.54),light,0,1.9,.02);
+   part(root,new THREE.BoxGeometry(.42,.12,.08),visor,0,1.76,-.3);
+   part(root,new THREE.BoxGeometry(.28,.48,.2),light,0,1.02,.34);
+   part(root,new THREE.BoxGeometry(.68,.08,.08),stripe,0,1.42,-.34);
+   for(const x of [-.31,.31])part(root,new THREE.BoxGeometry(.18,.22,.2),stripe,x,.42,-.18);
+ }
  else if(variant==='felix'){
    const teal=mat(0x263e39),olive=mat(0x9a9270),cream=mat(0xb4a58c);
    part(root,new THREE.BoxGeometry(.72,.25,.58),teal,0,1.9,.02);part(root,new THREE.BoxGeometry(.48,.12,.08),cream,0,1.42,-.34);
