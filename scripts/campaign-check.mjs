@@ -30,4 +30,7 @@ const september={monthIndex:8},may={monthIndex:4};
 for(const key of ['hp','damage','speed','spawn','intelligence'])assert.ok(getCampaignScaling(may,1)[key]>getCampaignScaling(september,1)[key],key+' must scale through the school year');
 for(const key of ['hp','damage','speed','intelligence'])assert.equal(getCampaignScaling(may,5)[key],getCampaignScaling(may,1)[key],key+' must not increase between waves');
 assert.ok(getCampaignScaling(may,5).spawn>getCampaignScaling(may,1).spawn,'Later waves must increase horde volume only');
+assert.ok(getCampaignScaling(may,5).hp<1.6,'Late campaign HP scaling must remain below 1.6x');
+assert.ok(getCampaignScaling(may,5).damage<1.4,'Late campaign damage scaling must remain below 1.4x');
+assert.ok(getCampaignScaling(may,5).spawn<1.8,'Late campaign horde scaling must remain below 1.8x');
 console.log('Campaign checks passed: weekday calendar, event bosses, mini-boss placement, monthly scaling and five waves.');
