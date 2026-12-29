@@ -770,3 +770,9 @@ button:focus-visible,input:focus-visible{outline:2px solid #f06a62;outline-offse
 @media(max-width:600px){.map-editor-sidebar{grid-template-columns:1fr}.map-editor-canvas-wrap{padding:7px}.map-editor-legend{gap:8px}.custom-map-row{align-items:flex-start;flex-direction:column}}
 
 .map-editor-sidebar select{width:100%;padding:10px;background:#0d1116;border:1px solid #3b4651;color:#eef1f4;font:11px Manrope}
+
+.summer-campaign{margin-top:30px;border:1px solid rgba(98,220,211,.28);background:linear-gradient(135deg,rgba(18,73,75,.22),rgba(17,24,31,.7));padding:20px}
+.summer-campaign>h3{color:#8fe8df;letter-spacing:.08em}
+.summer-campaign>p{color:var(--muted,#a0a5ad);margin:8px 0 16px}
+.summer-campaign .campaign-level.boss{border-color:rgba(135,226,220,.65);background:rgba(22,87,90,.22)}
+.summer-campaign .campaign-level.locked{opacity:.52}
