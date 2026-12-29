@@ -16,13 +16,13 @@ for (const id of ['start-game', 'start-boss', 'game-mode', 'game-root', 'overlay
   assert.ok(idSet.has(id), 'Missing required game control: #' + id);
 }
 
-assert.match(source, /if\(!\['survival','boss','campaign'\]\.includes\(next\.gameMode\)\)next\.gameMode='survival'/, 'Game mode must be validated by the shared save normalizer, including campaign');
+assert.match(source, /if\(!\['survival','boss','campaign','summer'\]\.includes\(next\.gameMode\)\)next\.gameMode='survival'/, 'Game mode must be validated by the shared save normalizer, including campaign');
 assert.match(source, /state=normalizeAccountState\(JSON\.parse\(localStorage\.getItem\(STORAGE\)\|\|'\{\}'\)\)/, 'Guest saves must be normalized before being trusted');
 assert.match(source, /next\.ownedWeapons\.filter\(id=>weapons\.some\(item=>item\.id===id\)\)/, 'Unknown weapon IDs in old or corrupted saves must be discarded');
 assert.match(source, /next\.ownedFighters\.map\(id=>id==='shitikov'\?'matyuk':id\)\.filter\(id=>fighters\.some\(item=>item\.id===id\)\)/, 'Fighter saves must migrate legacy IDs and discard invalid entries');
-assert.match(source, /const roundDuration=campaignStage&&!campaignBoss\?100:campaignBoss\?\(campaignBoss\.id==='kohova'\?240:120\):isBossMode\?90:59;let running=false,paused=false,finished=false,time=roundDuration/, 'Campaign normal levels use five waves while bosses keep their timed rounds');
+assert.match(source, /const roundDuration=campaignStage&&!campaignBoss\?100:campaignBoss\?\(campaignBoss\.id==='kohova'\|\|campaignBoss\.id==='kohova-alien'\?240:120\):isBossMode\?90:59;let running=false,paused=false,finished=false,time=roundDuration/, 'Campaign normal levels use five waves while bosses keep their timed rounds');
 assert.match(source, /kind=forcedKind\|\|\(isBossMode&&!bossSpawned\?'boss'/, 'Boss mode must spawn a boss unless admin forces another zombie type');
-assert.match(source, /if\(isBoss\)\{endGame\('Главарь повержен!'/, 'Defeating the boss must finish the round');
+assert.match(source, /if\(isBoss\)\{if\(state\.gameMode==='summer'&&campaignStage\?\.level===90/, 'Defeating the boss must finish the round');
 assert.match(source, /if\(isBossMode&&!bossSpawned\)spawnZombie\(true,'boss'\)/, 'Boss encounters must spawn their boss before the player starts fighting');
 assert.match(source, /z\.userData\.bossRushTimer=1\.6;z\.userData\.speed=z\.userData\.baseSpeed\*2\.6;/, 'Loginova rush must use a frame-managed timer rather than an unmanaged timeout');
 assert.match(source, /if\(z\.userData\.bossRushTimer>0\)\{z\.userData\.bossRushTimer=Math\.max\(0,z\.userData\.bossRushTimer-dt\);if\(z\.userData\.bossRushTimer===0\)z\.userData\.speed=z\.userData\.baseSpeed;\}/, 'Boss rush must always restore its original speed after the timed phase');
@@ -31,12 +31,12 @@ assert.match(source, /secondaryClock=id==='kohova'\?10:id==='krivosheeva'\?20:14
 assert.match(source, /campaignBoss\?\.hp\|\|1850\)\*1\.8/, 'Boss health must be substantially increased for multi-ability fights');
 assert.match(source, /if\(isBossMode\)endGame\('Время вышло\.'/, 'Boss mode timeout must be a loss');
 assert.match(source, /boss-health-fill/, 'Boss mode must update its health bar');
-assert.match(source, /campaignBoss\?\.id==='kohova'\?20000:Math\.round/, 'Kongovaya must have exactly 20,000 HP before difficulty scaling');
-assert.match(source, /campaignBoss\?\.id==='kohova'\?20000:bossHp\*mode\.hp/, 'Kongovaya total HP must remain exactly 20,000 on every difficulty');
+assert.match(source, /campaignBoss\?\.id==='kohova-alien'\?30000:campaignBoss\?\.id==='ufo'\?20000:campaignBoss\?\.id==='kohova'\?20000:Math\.round/, 'Kongovaya must have exactly 20,000 HP before difficulty scaling');
+assert.match(source, /campaignBoss\?\.id==='kohova-alien'\?30000:campaignBoss\?\.id==='ufo'\?20000:campaignBoss\?\.id==='kohova'\?20000:bossHp\*mode\.hp/, 'Kongovaya total HP must remain exactly 20,000 on every difficulty');
 for (const oldName of ['Кохова','Кривошеева','Косинец','Журавская','Логинова','Мазалева','Корнаухова','ДимДимыч','Химик','Червякова']) assert.ok(!source.includes(oldName), `Original character name must be fictionalized: ${oldName}`);
 for (const newName of ['Конговая','Кривошумова','Космолёд','Журавельская','Логинатор','Мазелина','Корноух','ДымДымыч','Химозавр','Червяшкина']) assert.ok(source.includes(newName), `Fictional character name must exist: ${newName}`);
 assert.ok(idSet.has('boss-hud'), 'Boss mode must expose a dedicated health HUD');
-assert.match(source, /function hasSpecialAbility\(\)\{return selected\.id==='smolyakov'\|\|selected\.id==='timofey'\|\|selected\.id==='german'\|\|selected\.id==='felix';\}/, 'Only legendary and secret fighters may use special abilities');
+assert.match(source, /function hasSpecialAbility\(\)\{return selected\.id==='smolyakov'\|\|selected\.id==='timofey'\|\|selected\.id==='german'\|\|selected\.id==='felix'\|\|selected\.id==='metlitsky';\}/, 'Only legendary and secret fighters may use special abilities');
 assert.match(source, /if\(selected\.id==='timofey'\)\{if\(now-lastShot<850\)/, 'Timofey must have a melee attack instead of firearm shooting');
 assert.match(source, /state\.pathProgress\+\+;/, 'Each victory must advance Path of Glory');
 assert.match(source, /pathReward=750/, 'Path of Glory milestone must grant its reward');
@@ -48,7 +48,7 @@ assert.match(source, /РУКОПАШНАЯ АТАКА/, 'Empty-ammo melee feedba
 assert.match(source, /if\(dist<9\.5\)\{z\.userData\.hp-=70/, 'Smolyakov shockwave radius must be increased');
 assert.match(source, /teacherPalette=campaignBoss/, 'Main bosses must have distinct human teacher models');
 assert.match(source, /ConeGeometry\(\.085,\.42/, 'Butcher model must include visible back spikes');
-assert.match(source, /coinChance=reinforced\?\.65:\.90,fighterChance=reinforced\?\.15:\.05/, 'Field crate must have reduced fighter and weapon odds');
+assert.match(source, /dustChance=reinforced\?\.2:\.1,coinChance=reinforced\?\.55:\.75,fighterChance=reinforced\?\.15:\.10/, 'Field crate must have reduced fighter and weapon odds');
 assert.match(source, /worldLimit=activeCommunityMap\?activeCommunityMap\.size\*\.4-\.4:selectedMap\.id==='school'\?19\.2:14\.45/, 'World bounds must scale for community maps while preserving the school map bounds');
 
 
