@@ -29,7 +29,19 @@ export function buildSummerCampaign(){
  const start=Date.UTC(2027,5,1),end=Date.UTC(2027,7,31),skip=new Set(['2027-06-20','2027-07-18']),levels=[];
  for(let t=start;t<=end;t+=DAY_MS){const date=new Date(t).toISOString().slice(0,10);if(skip.has(date))continue;levels.push({level:levels.length+1,date,reward:Math.round((60+levels.length*12)*3),enemyFaction:'alien'});}
  if(levels.length!==90)throw new Error('Summer campaign must contain exactly 90 levels');
- levels[89]={...levels[89],season:'summer',boss:{id:'kohova-alien',name:'Кохова',hp:30000,damage:38,speed:.9,ability:'Инопланетный натиск'},finale:[{id:'kohova-alien',name:'Кохова',hp:30000},{id:'ufo',name:'Летающая тарелка',hp:20000,damage:32,speed:1.15,ability:'Орбитальный залп'}]};
+ const returningBosses=[
+  {id:'loginova',name:'Логинатор',hp:2600,damage:22,speed:1.3,ability:'Инопланетный рывок'},
+  {id:'mazaleva',name:'Мазелина',hp:3200,damage:24,speed:1.0,ability:'Ядовитая туманность'},
+  {id:'kornaukhova',name:'Корноух',hp:3900,damage:26,speed:1.08,ability:'Двойная огненная зона'},
+  {id:'dimdimych',name:'ДымДымыч',hp:4600,damage:28,speed:.92,ability:'Гравитационный удар'},
+  {id:'khimik',name:'Химозавр',hp:5400,damage:29,speed:1.12,ability:'Кислотный выброс'},
+  {id:'chervyakova',name:'Червяшкина',hp:6200,damage:28,speed:.96,ability:'Регенерация и кислота'},
+  {id:'krivosheeva',name:'Кривошумова',hp:7600,damage:31,speed:1.05,ability:'Кровавый натиск'},
+  {id:'kosinets',name:'Космолёд',hp:9000,damage:34,speed:1.12,ability:'Ледяная ловушка'},
+  {id:'zhuravskaya',name:'Журавельская',hp:10800,damage:36,speed:1.2,ability:'Ядовитое облако'}
+ ];
+ returningBosses.forEach((boss,index)=>{const levelIndex=(index+1)*9-1;levels[levelIndex]={...levels[levelIndex],boss:{...boss,alien:true}};});
+ levels[89]={...levels[89],season:'summer',boss:{id:'kohova-alien',name:'Кохова',hp:30000,damage:38,speed:.9,ability:'Инопланетный натиск',alien:true},finale:[{id:'kohova-alien',name:'Кохова',hp:30000},{id:'ufo',name:'Летающая тарелка',hp:20000,damage:32,speed:1.15,ability:'Орбитальный залп'}]};
  return levels;
 }
 export function getMoscowDayKey(timestamp=Date.now()){
