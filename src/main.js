@@ -702,7 +702,7 @@ function startGame(){
  function spawnZombie(force=false,forcedKind=null){
  const currentWave=campaignStage&&!campaignBoss?getCampaignWave(roundDuration-time,roundDuration):1;
   const waveScaling=campaignStage?getCampaignScaling(campaignStage,currentWave):null;
-  if((campaignBoss||isBossMode&&bossSpawned)&&forcedKind!=='boss')return;const spawnLimit=Math.min(lowPowerDevice?36:58,Math.round((isBossMode?20:34)*mode.spawn*(waveScaling?.spawn||1)));if(!force&&zombies.length>=spawnLimit)return;
+  if((campaignBoss||isBossMode&&bossSpawned)&&forcedKind!=='boss')return;const baseSpawnLimit=campaignStage?8:isBossMode?0:22,spawnLimit=Math.min(lowPowerDevice?24:40,Math.round(baseSpawnLimit*mode.spawn*(waveScaling?.spawn||1)));if(!force&&zombies.length>=spawnLimit)return;
  const spawn=findZombieSpawn();if(!spawn)return;
  const z=new THREE.Group();
  const roll=Math.random(),pressure=campaignProgression?.score||0;const kind=forcedKind||(isBossMode&&!bossSpawned?'boss':chooseCampaignZombieKind(pressure,roll,campaignStage?.date));if(!['walker','runner','brute','boss','butcher','spitter','burrower','knight','santa','screamer'].includes(kind))return;if(kind==='boss')bossSpawned=true;else if(selectedMap.id==='school'&&Math.random()<.08)playSfx('cricket');else if(Math.random()<.12)playSfx(campaignStage?.enemyFaction==='alien'?'alien':'zombie');
