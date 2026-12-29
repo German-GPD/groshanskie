@@ -1,11 +1,11 @@
 const DAY_MS=86400000;
 export const V4_FIGHTERS=Object.freeze([
- {id:'savchenko',name:'Савченко',rarity:'Редкий',hp:125,speed:4.8,weapon:{name:'ПП «Шершень»',damage:13,rate:105,mag:32,reload:1.45},ability:null,upgrade6:'burn'},
- {id:'yura',name:'Юра',rarity:'Эпический',hp:165,speed:4.2,weapon:{name:'Дробовик «Гром»',damage:9,pellets:7,rate:720,mag:7,reload:2.05},ability:null,upgrade6:'freeze'},
- {id:'metlitsky',name:'Метлицкий',rarity:'Легендарный',hp:150,speed:4.5,weapon:{name:'Импульсная винтовка',damage:31,rate:430,mag:24,reload:1.8},ability:{id:'overload',name:'Перегрузка',duration:5,cooldown:22},upgrade6:'chain'},
- {id:'chernikov',name:'Черников',rarity:'Эпический',hp:145,speed:4.6,weapon:{name:'Карабин «Сокол»',damage:24,rate:560,mag:20,reload:1.65},ability:null,upgrade6:'pierce'},
- {id:'trebush',name:'Требуш',rarity:'Редкий',hp:190,speed:3.8,weapon:{name:'Тяжёлый пулемёт',damage:17,rate:125,mag:90,reload:3.1},ability:null,upgrade6:'burn'},
- {id:'kutik',name:'Кутик',rarity:'Редкий',hp:110,speed:5.2,weapon:{name:'Лёгкий автомат',damage:11,rate:95,mag:28,reload:1.35},ability:null,upgrade6:'freeze'}
+ {id:'savchenko',name:'Савченко',rarity:'Редкий',hp:125,speed:4.8,weapon:{name:'ПП «Шершень»',damage:13,rate:105,mag:32,reserve:160,reload:1.45,spread:.045,speed:25},ability:null,upgrade6:'burn'},
+ {id:'yura',name:'Юра',rarity:'Эпический',hp:165,speed:4.2,weapon:{name:'Дробовик «Гром»',damage:9,pellets:7,rate:720,mag:7,reserve:42,reload:2.05,spread:.22,speed:18},ability:null,upgrade6:'freeze'},
+ {id:'metlitsky',name:'Метлицкий',rarity:'Легендарный',hp:150,speed:4.5,weapon:{name:'Импульсная винтовка',damage:31,rate:430,mag:24,reserve:96,reload:1.8,spread:.018,speed:28},ability:{id:'overload',name:'Перегрузка',duration:5,cooldown:22},upgrade6:'chain'},
+ {id:'chernikov',name:'Черников',rarity:'Эпический',hp:145,speed:4.6,weapon:{name:'Карабин «Сокол»',damage:24,rate:560,mag:20,reserve:80,reload:1.65,spread:.01,speed:31},ability:null,upgrade6:'pierce'},
+ {id:'trebush',name:'Требуш',rarity:'Редкий',hp:190,speed:3.8,weapon:{name:'Тяжёлый пулемёт',damage:17,rate:125,mag:90,reserve:360,reload:3.1,spread:.08,speed:22},ability:null,upgrade6:'burn'},
+ {id:'kutik',name:'Кутик',rarity:'Редкий',hp:110,speed:5.2,weapon:{name:'Лёгкий автомат',damage:11,rate:95,mag:28,reserve:140,reload:1.35,spread:.06,speed:25},ability:null,upgrade6:'freeze'}
 ]);
 export const UPGRADE_COSTS=Object.freeze({
  rare:Object.freeze([120,220,360,560,800]),
