@@ -93,7 +93,7 @@ assert.match(source, /id:'german',name:'Герман'/, 'German eagle fighter mu
 assert.match(source, /code==='56Ю'/, '56Ю cheat must unlock German');
 assert.match(source, /style:'german'/, 'German must have a unique eagle character model');
 assert.match(source, /selected.id==='german'/, 'German must have a dedicated eagle ability');
-assert.match(source, /function hasSpecialAbility\(\)\{return selected\.id==='smolyakov'\|\|selected\.id==='timofey'\|\|selected\.id==='german'\|\|selected\.id==='felix';\}/, 'German and Felix must be eligible for special abilities');
+assert.match(source, /function hasSpecialAbility\(\)\{return selected\.id==='smolyakov'\|\|selected\.id==='timofey'\|\|selected\.id==='german'\|\|selected\.id==='felix'\|\|selected\.id==='metlitsky';\}/, 'German and Felix must be eligible for special abilities');
 
 assert.ok(source.indexOf('const weaponParts=[],minigunParts=[];') < source.indexOf('weaponParts.push(part(root,new THREE.BoxGeometry(.13,.13,.46)'), 'Weapon model arrays must be initialized before use');
 assert.match(source, /const arms=\[\],legs=\[\],wings=\[\]/, 'Character rig must initialize the eagle wing collection');
