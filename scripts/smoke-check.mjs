@@ -111,6 +111,8 @@ assert.match(source, /Пробуждение 6\/5:/, 'Fighter cards must explain
 assert.match(source, /function showCrateAnimation\(/, 'Crate rewards must be revealed through the opening animation');
 assert.match(source, /setInterval\(refreshDailyMissions,30000\)/, 'Daily missions must refresh automatically at Moscow noon');
 assert.match(source, /const legacyLoadouts=/, 'Legacy fighters must also use personal weapon loadouts');
+assert.match(source, /weaponMigrationV4=true/, 'Legacy weapon ownership must migrate only once');
+assert.match(source, /ownedWeapons\.filter\(id=>id!=='ak'\)\.length\)\*250/, 'Legacy weapon unlocks must receive migration compensation');
 assert.match(source, /'2026-10-31'.*'2026-12-25'.*'2027-04-01'.*'2027-05-31'/, 'Seasonal bosses must be scheduled on the requested dates');
 assert.match(source, /id:'krivosheeva',name:'Кривошумова'/, 'Krivosheeva must be displayed with the correct name');
 assert.match(source, /id:'kosinets',name:'Космолёд'/, 'Kosinets must be displayed with the correct name');
