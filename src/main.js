@@ -41,7 +41,7 @@ function stopMusic(){
 }
 function updateAudioSettings(){
  if(audioSettings.musicEnabled&&audioSettings.musicVolume>0){if(musicStarted&&musicMaster)musicMaster.gain.setTargetAtTime(audioSettings.musicVolume/100*.55,audioContext.currentTime,.12);else startMusic();}
- else stopMusic();
+ else{stopBossMusic();stopMusic();}
 }
 function playSfx(kind,weaponId='ak'){
  if(!audioSettings.sfxEnabled||audioSettings.sfxVolume<=0)return;
