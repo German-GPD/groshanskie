@@ -112,10 +112,10 @@ assert.match(source, /function showCrateAnimation\(/, 'Crate rewards must be rev
 assert.match(source, /setInterval\(refreshDailyMissions,30000\)/, 'Daily missions must refresh automatically at Moscow noon');
 assert.match(source, /const legacyLoadouts=/, 'Legacy fighters must also use personal weapon loadouts');
 assert.match(source, /'2026-10-31'.*'2026-12-25'.*'2027-04-01'.*'2027-05-31'/, 'Seasonal bosses must be scheduled on the requested dates');
-assert.match(source, /id:'krivosheeva',name:'Кривошеева'/, 'Krivosheeva must be displayed with the correct name');
-assert.match(source, /id:'kosinets',name:'Косинец'/, 'Kosinets must be displayed with the correct name');
-assert.match(source, /id:'zhuravskaya',name:'Журавская'/, 'Zhuravskaya must be displayed with the correct name');
-assert.match(source, /id:'kohova',name:'Кохова'/, 'Kohova must be displayed with the correct name');
+assert.match(source, /id:'krivosheeva',name:'Кривошумова'/, 'Krivosheeva must be displayed with the correct name');
+assert.match(source, /id:'kosinets',name:'Космолёд'/, 'Kosinets must be displayed with the correct name');
+assert.match(source, /id:'zhuravskaya',name:'Журавельская'/, 'Zhuravskaya must be displayed with the correct name');
+assert.match(source, /id:'kohova',name:'Конговая'/, 'Kohova must be displayed with the correct name');
 assert.match(source, /getCampaignWave\(roundDuration-time,roundDuration\)/, 'Campaign levels must advance through five waves');
 assert.match(source, /isDailyCampaign\?Math\.max\(\.38,1\.35\/\(mode\.spawn\*scale\)\)/, 'Later campaign waves must spawn faster than earlier waves');
 assert.match(source, /Math\.min\(lowPowerDevice\?36:58/, 'Zombie count must remain bounded on weak devices');
