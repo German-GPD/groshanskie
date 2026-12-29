@@ -576,12 +576,13 @@ function startGame(){
       for(const x of [-2.4,2.4]){box(scene,.18,1.45,.18,steel,x,.72,13.8);box(scene,2.5,.12,.16,hazard,x*.5,.95,13.8);addCircleSolid(x,13.8,.22);}
       box(scene,1.5,.08,.2,wood,0,.75,13.8);
       for(const [x,z] of [[-5,10],[-5,13],[4,2],[4,13]]){addRectSolid(x,z,1.9,.55);box(scene,1.9,.16,.55,wood,x,.52,z);for(const dx of [-.7,.7])box(scene,.12,.5,.12,steel,x+dx,.25,z);}
-      // Rear stadium: marked field, centre circle, sidelines and two goals.
-      const stadium=new THREE.Mesh(new THREE.PlaneGeometry(15,10),new THREE.MeshStandardMaterial({color:0x31523b,roughness:.96}));stadium.rotation.x=-Math.PI/2;stadium.position.set(8,.035,9);scene.add(stadium);
-      const fieldLine=new THREE.MeshBasicMaterial({color:0xd0d5bd});for(const x of [2.5,13.5])box(scene,.055,.025,7,fieldLine,x,.065,9);for(const z of [5.5,12.5])box(scene,11,.025,.055,fieldLine,8,.065,z);box(scene,.045,.025,7,fieldLine,8,.066,9);
-      const centreCircle=new THREE.Mesh(new THREE.TorusGeometry(1.05,.025,5,32),fieldLine);centreCircle.rotation.x=Math.PI/2;centreCircle.position.set(8,.07,9);scene.add(centreCircle);
-      for(const x of [2.5,13.5]){for(const z of [7.9,10.1]){box(scene,.12,1.55,.12,steel,x,.78,z);addRectSolid(x,z,.2,.2);}box(scene,.12,.12,2.2,steel,x,1.52,9);}
-      for(const [x,z] of [[1,6],[1,12],[15,6],[15,12]])tree(x,z,.62);
+      // Expanded rear stadium: a full-size school field with clear lanes and spectator benches.
+      const stadium=new THREE.Mesh(new THREE.PlaneGeometry(18,13),new THREE.MeshStandardMaterial({color:0x315b40,roughness:.96}));stadium.rotation.x=-Math.PI/2;stadium.position.set(7,.035,9.25);scene.add(stadium);
+      const fieldLine=new THREE.MeshBasicMaterial({color:0xd0d5bd});for(const x of [-2,16])box(scene,.055,.025,13,fieldLine,x,.065,9.25);for(const z of [2.75,15.75])box(scene,18,.025,.055,fieldLine,7,.065,z);box(scene,.045,.025,13,fieldLine,7,.066,9.25);
+      const centreCircle=new THREE.Mesh(new THREE.TorusGeometry(1.4,.025,5,40),fieldLine);centreCircle.rotation.x=Math.PI/2;centreCircle.position.set(7,.07,9.25);scene.add(centreCircle);
+      for(const x of [-2,16]){for(const z of [6.8,11.7]){box(scene,.12,1.7,.12,steel,x,.85,z);addRectSolid(x,z,.2,.2);}box(scene,.12,.12,4.9,steel,x,1.68,9.25);}
+      for(const [x,z] of [[-1,3.8],[-1,14.7],[15,3.8],[15,14.7]])tree(x,z,.58);
+      for(let row=0;row<3;row++){const benchZ=16.15+row*.48;box(scene,13,.22,.48,wood,7,.22+row*.28,benchZ);for(const x of [.8,3.4,6,8.6,11.2,13.8])box(scene,.1,.7,.1,steel,x,.35+row*.28,benchZ);}
       // Side-road connectors are kept clear so players can circle between both yards.
       for(const x of [-12,12]){box(scene,.16,.12,23,concrete,x,.08,1);for(const z of [-8,-2,4,10])box(scene,.55,.08,.55,hazard,x,.16,z);}
       box(scene,2.4,.12,.7,wood,8,.22,14);box(scene,2.2,.12,.7,wood,-8,.22,14);
