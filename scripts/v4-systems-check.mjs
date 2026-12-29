@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {V4_FIGHTERS,upgradeWeaponProgress,getCrateDust,buildSummerCampaign,getMoscowDayKey,getDailyMissionSet} from '../src/v4-systems.js';
 assert.equal(V4_FIGHTERS.length,6);assert.ok(V4_FIGHTERS.every(x=>x.weapon.reserve>0&&x.weapon.speed>0&&x.weapon.spread>=0),'Every personal weapon must have ammo and projectile parameters');
 assert.equal(V4_FIGHTERS.find(x=>x.id==='metlitsky').rarity,'Легендарный');
-const rare=upgradeWeaponProgress(5,'Редкий',1000,150);
+const rare=upgradeWeaponProgress(5,'Редкий',1000,150);const epic=upgradeWeaponProgress(5,'Эпик',1500,220);assert.equal(epic.ok,true);assert.equal(epic.level,6);
 assert.equal(rare.ok,true);assert.equal(rare.level,6);assert.equal(rare.coins,0);assert.equal(rare.dust,0);
 const poor=upgradeWeaponProgress(5,'Редкий',999,150);assert.equal(poor.ok,false);assert.equal(poor.coins,999);assert.equal(poor.dust,150);
 assert.equal(upgradeWeaponProgress(1,'Редкий',120).level,2);
