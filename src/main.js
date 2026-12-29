@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { buildCampaignLevels, getCampaignScaling, getCampaignWave } from './campaign.js';
 import { chooseCampaignZombieKind, getZombieArchetype } from './zombies.js';
 import { initMapTools, validateCommunityMap } from './map-editor.js';
-import { V4_FIGHTERS, getCrateDust, getDailyMissionSet } from './v4-systems.js';
+import { V4_FIGHTERS, getCrateDust, getDailyMissionSet, buildSummerCampaign } from './v4-systems.js';
 const SETTINGS_KEY='groshanskie_settings_v1';
 const SETTINGS_DEFAULTS={musicEnabled:true,musicVolume:22,sfxEnabled:true,sfxVolume:65,graphicsQuality:'auto',graphicsResolution:'auto',language:'ru'};
 const clampSetting=value=>Math.max(0,Math.min(100,Math.round(Number(value)||0)));
@@ -84,6 +84,7 @@ const miniBosses=[{id:'loginova',name:'Логинатор',ability:'Рывок �
 const seasonBosses={'2026-10-31':{id:'krivosheeva',name:'Кривошумова',ability:'Кровавый натиск',season:'autumn',hp:2600,damage:27,speed:1.05,difficulty:'4/10'},'2026-12-25':{id:'kosinets',name:'Космолёд',ability:'Ледяной порыв',season:'winter',hp:3600,damage:31,speed:1.12,difficulty:'6/10'},'2027-04-01':{id:'zhuravskaya',name:'Журавельская',ability:'Ядовитое облако',season:'spring',hp:4900,damage:36,speed:1.2,difficulty:'8/10'},'2027-05-31':{id:'kohova',name:'Конговая',ability:'Последний натиск',season:'final',hp:18500,damage:48,speed:1.42,difficulty:'11/10'}};
 const miniBossLevels={15:0,30:1,46:2,75:3,90:4,105:5},campaignStart=Date.UTC(2026,8,1),campaignEnd=Date.UTC(2027,4,31);
 const campaignLevels=buildCampaignLevels({start:campaignStart,end:campaignEnd,bosses:seasonBosses,miniBosses,miniBossLevels});
+const summerLevels=buildSummerCampaign();
 
 const weapons = [
   {id:'ak',name:'АК-74М',rarity:'Обычный',price:0,damage:27,rate:145,spread:.035,mag:30,reserve:120,reload:1.55,speed:22,mark:'АК'},
@@ -105,7 +106,7 @@ const fighters = [
 ];
 fighters.push(...V4_FIGHTERS.map((f,index)=>({id:f.id,name:f.name,rarity:f.rarity,price:f.rarity==='Редкий'?5200:f.rarity==='Эпический'?9800:18500,desc:'Новый боец версии 4.0.0. Индивидуальное оружие: '+f.weapon.name+'.',mark:['С','Ю','М','Ч','Т','К'][index],hp:f.hp,speed:f.speed,color:[0x52636c,0x76513f,0x315c76,0x4c5a50,0x5e5147,0x485d69][index],damage:1,armor:f.rarity==='Редкий'?12:f.rarity==='Эпический'?18:22,ability:f.ability?.name||'Нет',style:'soldier',weaponConfig:{...f.weapon,id:'v4-'+f.id,rarity:f.rarity,mark:f.weapon.name.slice(0,2).toUpperCase()}})));
 for(const item of [...fighters,...weapons])if(item.price>0)item.price=Math.ceil(item.price*1.2/100)*100;
-const defaults = {gameMode:'survival',pathProgress:0,campaignCompleted:0,campaignLevel:1,map:'quarantine',nickname:'Боец Грошанских',coins:200,stars:0,wins:0,kills:0,cratesOpened:0,claimedMissions:[],difficulty:'normal',ownedWeapons:['ak'],weapon:'ak',ownedFighters:['klimov'],fighter:'klimov',freeCrates:0,dust:0,dailyMissionDay:null,dailyMissionProgress:{},fullControlUnlocked:false};
+const defaults = {gameMode:'survival',pathProgress:0,campaignCompleted:0,campaignLevel:1,map:'quarantine',nickname:'Боец Грошанских',coins:200,stars:0,wins:0,kills:0,cratesOpened:0,claimedMissions:[],difficulty:'normal',ownedWeapons:['ak'],weapon:'ak',ownedFighters:['klimov'],fighter:'klimov',freeCrates:0,dust:0,dailyMissionDay:null,dailyMissionProgress:{},summerUnlocked:false,summerCompleted:0,summerLevel:1,fullControlUnlocked:false};
 const difficultyModes={easy:{label:'Лёгкая',spawn:.78,hp:.82,speed:.84,damage:.78,reward:.8,playerHp:1.15,desc:'Меньше заражённых, медленнее орда и больше здоровья.'},normal:{label:'Нормальная',spawn:1,hp:1,speed:1,damage:1,reward:1,playerHp:1,desc:'Сбалансированная сложность для обычного прохождения.'},hard:{label:'Тяжёлая',spawn:1.28,hp:1.22,speed:1.16,damage:1.2,reward:1.5,playerHp:.9,desc:'Орда быстрее и опаснее, зато награда выше.'}};
 const difficultySettings=()=>difficultyModes[state.difficulty]||difficultyModes.normal;
 const dailyMissionSet=getDailyMissionSet();
@@ -241,7 +242,7 @@ function normalizeAccountState(source){
  next.claimedMissions=Array.isArray(next.claimedMissions)?[...new Set(next.claimedMissions.filter(id=>missions.some(item=>item.id===id)))]:[];
  if(!difficultyModes[next.difficulty])next.difficulty='normal';
  if(!mapDefinitions.some(m=>m.id===next.map)&&!(typeof next.map==='string'&&/^custom:[a-z0-9-]{2,48}$/.test(next.map)))next.map='quarantine';
- if(!['survival','boss','campaign'].includes(next.gameMode))next.gameMode='survival';
+ if(!['survival','boss','campaign','summer'].includes(next.gameMode))next.gameMode='survival';next.summerUnlocked=next.summerUnlocked===true;next.summerCompleted=Math.min(90,count(next.summerCompleted));next.summerLevel=Math.max(1,Math.min(90,count(next.summerLevel)||1));
  next.coins=count(next.coins);next.dust=count(next.dust);next.dailyMissionProgress=next.dailyMissionProgress&&typeof next.dailyMissionProgress==='object'&&!Array.isArray(next.dailyMissionProgress)?next.dailyMissionProgress:{};next.stars=count(next.stars);next.wins=count(next.wins);next.kills=count(next.kills);next.cratesOpened=count(next.cratesOpened);next.freeCrates=count(next.freeCrates);
  next.campaignCompleted=cursed?count(next.campaignCompleted):Math.min(campaignLevels.length,count(next.campaignCompleted));next.campaignLevel=cursed?Math.max(1,Math.min(campaignLevels.length,Math.abs(count(next.campaignLevel))||1)):Math.max(1,Math.min(campaignLevels.length,count(next.campaignLevel)||1));
  next.pathProgress=cursed?count(next.pathProgress):Math.min(4,count(next.pathProgress));next.nickname=String(next.nickname||defaults.nickname).slice(0,20);
@@ -424,7 +425,7 @@ function startGame(){
  const oldResults=$('#result-actions');if(oldResults){oldResults.replaceChildren();oldResults.hidden=true;}$('#overlay-action').hidden=false;
  const host=$('#game-root');host.innerHTML='';
  const scene=new THREE.Scene();scene.background=new THREE.Color(0x10090a);scene.fog=new THREE.FogExp2(0x16090a,.027);
- const campaignStage=state.gameMode==='campaign'?campaignLevels[state.campaignLevel-1]:null;
+ const campaignStage=state.gameMode==='campaign'?campaignLevels[state.campaignLevel-1]:state.gameMode==='summer'?summerLevels[state.summerLevel-1]:null;
  const selectedMap=campaignStage?mapDefinitions.find(m=>m.id==='school'):mapDefinitions.find(m=>m.id===state.map)||mapDefinitions[0];
  const environmentCanvas=document.createElement('canvas');environmentCanvas.width=512;environmentCanvas.height=256;const envCtx=environmentCanvas.getContext('2d');const envGradient=envCtx.createLinearGradient(0,0,0,256);envGradient.addColorStop(0,'#26313b');envGradient.addColorStop(.42,'#687078');envGradient.addColorStop(.58,'#302b2d');envGradient.addColorStop(1,'#101316');envCtx.fillStyle=envGradient;envCtx.fillRect(0,0,512,256);for(let i=0;i<34;i++){const x=i*16+Math.random()*8,h=18+Math.random()*68;envCtx.fillStyle=i%4===0?'#b16b50':'#25272b';envCtx.fillRect(x,150-h,9,h);if(i%3===0){envCtx.fillStyle='#d5a477';envCtx.fillRect(x+3,158-h,2,3);}}envCtx.fillStyle='rgba(219,153,112,.18)';envCtx.fillRect(0,130,512,5);const environmentTexture=new THREE.CanvasTexture(environmentCanvas);environmentTexture.mapping=THREE.EquirectangularReflectionMapping;environmentTexture.colorSpace=THREE.SRGBColorSpace;scene.environment=environmentTexture;scene.environmentIntensity=.78;
  const camera=new THREE.PerspectiveCamera(45,1,.1,100);camera.position.set(0,18,16.5);
@@ -442,9 +443,9 @@ function startGame(){
   const campaignProgression=campaignStage?getCampaignScaling(campaignStage):null;
   const seasonParticleColor=campaignStage?.season==='winter'?0xe5f2ff:campaignStage?.season==='autumn'?0xd68b42:campaignStage?.season==='spring'?0x9dcf9a:0xd6aaa0;
   const ashCount=190,ashPositions=new Float32Array(ashCount*3),ashSpeeds=new Float32Array(ashCount);for(let i=0;i<ashCount;i++){ashPositions[i*3]=(Math.random()-.5)*34;ashPositions[i*3+1]=Math.random()*5+.2;ashPositions[i*3+2]=(Math.random()-.5)*34;ashSpeeds[i]=.12+Math.random()*.28;}const ashGeometry=new THREE.BufferGeometry();ashGeometry.setAttribute('position',new THREE.BufferAttribute(ashPositions,3));const ash=new THREE.Points(ashGeometry,new THREE.PointsMaterial({color:seasonParticleColor,size:campaignStage?.season==='winter'?.065:.055,transparent:true,opacity:.48,depthWrite:false,sizeAttenuation:true}));scene.add(ash);
- const campaignBoss=campaignStage?.boss||campaignStage?.miniBoss||null;
+ let campaignBoss=campaignStage?.boss||campaignStage?.miniBoss||null;
  const isBossMode=state.gameMode==='boss'||Boolean(campaignBoss);
- $('#game-mode').textContent=campaignStage?(campaignBoss?'КАМПАНИЯ · БОСС':'КАМПАНИЯ · УРОВЕНЬ '+campaignStage.level):isBossMode?'БОСС-РЕЖИМ':'ВЫЖИВАНИЕ';
+ $('#game-mode').textContent=state.gameMode==='summer'?(campaignBoss?'ЛЕТО · ФИНАЛЬНЫЙ БОСС':'ЛЕТНЯЯ КАМПАНИЯ · ИНОПЛАНЕТЯНЕ'):campaignStage?(campaignBoss?'КАМПАНИЯ · БОСС':'КАМПАНИЯ · УРОВЕНЬ '+campaignStage.level):isBossMode?'БОСС-РЕЖИМ':'ВЫЖИВАНИЕ';
  $('#game-map').textContent=selectedMap.name.toUpperCase();
  const atmosphere={
    quarantine:{background:0x10090a,fog:0x16090a,density:.027,light:0xffc1a0,hemi:0x9b7470},
@@ -668,17 +669,17 @@ function startGame(){
  const spawn=findZombieSpawn();if(!spawn)return;
  const z=new THREE.Group();
  const roll=Math.random(),pressure=campaignProgression?.score||0;const kind=forcedKind||(isBossMode&&!bossSpawned?'boss':chooseCampaignZombieKind(pressure,roll,campaignStage?.date));if(!['walker','runner','brute','boss','butcher','spitter','burrower','knight','santa','screamer'].includes(kind))return;if(kind==='boss')bossSpawned=true;
- const skin=kind==='brute'?0x53634b:kind==='runner'?0x8a9870:kind==='butcher'?0x57302b:kind==='spitter'?0x7d9950:kind==='knight'?0x626d70:kind==='burrower'?0x6a665b:kind==='santa'?0x8b3030:kind==='screamer'?0x8d8c75:campaignBoss?.id==='kohova'?0x211c25:campaignBoss?.id==='kosinets'?0x9db8c8:campaignBoss?.id==='khimik'?0x8aa34d:0x71866a;
- const flesh=new THREE.MeshStandardMaterial({color:skin,roughness:.88});
+ const alienCampaign=campaignStage?.enemyFaction==='alien';const skin=alienCampaign?0x4c9f9b:kind==='brute'?0x53634b:kind==='runner'?0x8a9870:kind==='butcher'?0x57302b:kind==='spitter'?0x7d9950:kind==='knight'?0x626d70:kind==='burrower'?0x6a665b:kind==='santa'?0x8b3030:kind==='screamer'?0x8d8c75:campaignBoss?.id==='kohova'||campaignBoss?.id==='kohova-alien'?0x211c25:campaignBoss?.id==='ufo'?0x4c9f9b:campaignBoss?.id==='kosinets'?0x9db8c8:campaignBoss?.id==='khimik'?0x8aa34d:0x71866a;
+ const flesh=new THREE.MeshStandardMaterial({color:skin,roughness:alienCampaign?.38:.88,metalness:alienCampaign?.28:0,emissive:alienCampaign?0x0b3436:0x000000,emissiveIntensity:alienCampaign?.75:0});
  const rotten=new THREE.MeshStandardMaterial({color:0x343b30,roughness:.94});
  const torn=new THREE.MeshStandardMaterial({color:0x4b2929,roughness:.9});
  const add=(geo,m,x,y,zz,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,zz);o.rotation.set(rx,ry,rz);o.castShadow=true;z.add(o);return o;};
- const archetype=getZombieArchetype(kind);const scale=kind==='boss'?(campaignBoss?.id==='kohova'?2.25:campaignBoss?.id==='krivosheeva'?1.9:1.75):archetype.scale||(kind==='brute'?1.3:kind==='runner'?.82:1);
+ const archetype=getZombieArchetype(kind);const scale=kind==='boss'?(campaignBoss?.id==='kohova'||campaignBoss?.id==='kohova-alien'?2.25:campaignBoss?.id==='ufo'?2.05:campaignBoss?.id==='krivosheeva'?1.9:1.75):archetype.scale||(kind==='brute'?1.3:kind==='runner'?.82:1);
  add(new THREE.BoxGeometry(.72*scale,1.0*scale,.46*scale),rotten,0,.92*scale,0,.12,0,.08);
  add(new THREE.SphereGeometry(.27*scale,12,10),flesh,0,1.63*scale,-.03);
  // Distinct decomposed face, glowing eyes and jaw.
  add(new THREE.BoxGeometry(.34*scale,.11*scale,.16*scale),torn,0,1.48*scale,-.22*scale);
- for(const x of [-.105,.105]){const eye=add(new THREE.SphereGeometry(.045*scale,8,6),new THREE.MeshBasicMaterial({color:0xff554b}),x,1.66*scale,-.26*scale);eye.userData.glow=true;}
+ for(const x of [-.105,.105]){const eye=add(new THREE.SphereGeometry(.045*scale,8,6),new THREE.MeshBasicMaterial({color:alienCampaign?0x8ffff0:0xff554b}),x,1.66*scale,-.26*scale);eye.userData.glow=true;}
  add(new THREE.BoxGeometry(.25*scale,.07*scale,.08*scale),darken(torn),0,1.37*scale,-.2*scale);
  const legs=[],arms=[];let shieldMesh=null;
  for(const x of [-.43,.43]){
@@ -725,7 +726,7 @@ function startGame(){
   else if(campaignBoss?.id==='chervyakova'){const segmented=new THREE.MeshStandardMaterial({color:0x58683f,roughness:.95});for(let n=0;n<4;n++)add(new THREE.SphereGeometry(.2*scale,9,7),segmented,(n%2?-.22:.22)*scale,(.75+n*.3)*scale,.3*scale);add(new THREE.BoxGeometry(.92*scale,.18*scale,.6*scale),torn,0,1.7*scale,.02);}
   else{add(new THREE.BoxGeometry(.95,.18,.55),coat,0,1.86*scale,.02);}}
  z.scale.setScalar(1);z.position.set(spawn.x,0,spawn.z);
- const bossHp=campaignBoss?.id==='kohova'?20000:Math.round((campaignBoss?.hp||1850)*1.8*(waveScaling?.hp||1)),bossDamage=(campaignBoss?.damage||24)*(waveScaling?.damage||1),bossSpeed=(campaignBoss?.speed||.82)*(waveScaling?.speed||1);const profile=archetype;const baseEnemyHp=kind==='brute'?125:kind==='runner'?30:52;const enemyHp=kind==='boss'?(campaignBoss?.id==='kohova'?20000:bossHp*mode.hp):(profile.hp||baseEnemyHp+Math.floor((roundDuration-time)/12)*8)*mode.hp*(waveScaling?.hp||1);const baseSpeed=profile.speed||(kind==='boss'?bossSpeed:kind==='brute'?.68:kind==='runner'?2.25:1.22);const enemySpeed=(baseSpeed+Math.random()*.3+((isBossMode?120:roundDuration)-time)*.009)*mode.speed*(kind==='boss'?1:(waveScaling?.speed||1));const enemyDamage=kind==='boss'?bossDamage:(profile.damage||(kind==='brute'?19:kind==='runner'?7:10));z.userData={kind,santaPhase:0,screamClock:3+Math.random()*3,secondaryClock:12+Math.random()*3,intelligence:waveScaling?.intelligence||1,legs,arms,shieldMesh,shieldHp:kind==='knight'?50:0,maxShieldHp:kind==='knight'?50:0,armor:profile.armor||0,attackDamage:enemyDamage,baseAttackDamage:enemyDamage,baseSpeed:enemySpeed,rageTimer:0,rageCooldown:25,rageBuffTimer:0,consumeTimer:0,consumeHeal:0,hookClock:8,rangedDamage:profile.rangedDamage||0,rangedClock:1+Math.random()*1.5,burrowed:kind==='burrower',emerged:kind!=='burrower',burrowTimer:2+Math.random()*2,hp:enemyHp,maxHp:enemyHp,speed:enemySpeed,hit:0,phase:Math.random()*6,parts:z.children,bossId:campaignBoss?.id||'horde',bossName:campaignBoss?.name||'Главарь орды',bossDamage,abilityClock:4};if(kind==='boss'&&campaignBoss){const bossLabel=$('#boss-hud')?.querySelector('.boss-hud-head span');if(bossLabel)bossLabel.textContent=campaignBoss.name.toUpperCase()+' · '+campaignBoss.ability.toUpperCase()+(campaignBoss.difficulty?' · '+campaignBoss.difficulty:'');playSfx('boss');}
+ const bossHp=campaignBoss?.id==='kohova-alien'?30000:campaignBoss?.id==='ufo'?20000:campaignBoss?.id==='kohova'?20000:Math.round((campaignBoss?.hp||1850)*1.8*(waveScaling?.hp||1)),bossDamage=(campaignBoss?.damage||24)*(waveScaling?.damage||1),bossSpeed=(campaignBoss?.speed||.82)*(waveScaling?.speed||1);const profile=archetype;const baseEnemyHp=kind==='brute'?125:kind==='runner'?30:52;const enemyHp=kind==='boss'?(campaignBoss?.id==='kohova-alien'?30000:campaignBoss?.id==='ufo'?20000:campaignBoss?.id==='kohova'?20000:bossHp*mode.hp):(profile.hp||baseEnemyHp+Math.floor((roundDuration-time)/12)*8)*mode.hp*(waveScaling?.hp||1);const baseSpeed=profile.speed||(kind==='boss'?bossSpeed:kind==='brute'?.68:kind==='runner'?2.25:1.22);const enemySpeed=(baseSpeed+Math.random()*.3+((isBossMode?120:roundDuration)-time)*.009)*mode.speed*(kind==='boss'?1:(waveScaling?.speed||1));const enemyDamage=kind==='boss'?bossDamage:(profile.damage||(kind==='brute'?19:kind==='runner'?7:10));z.userData={kind,santaPhase:0,screamClock:3+Math.random()*3,secondaryClock:12+Math.random()*3,intelligence:waveScaling?.intelligence||1,legs,arms,shieldMesh,shieldHp:kind==='knight'?50:0,maxShieldHp:kind==='knight'?50:0,armor:profile.armor||0,attackDamage:enemyDamage,baseAttackDamage:enemyDamage,baseSpeed:enemySpeed,rageTimer:0,rageCooldown:25,rageBuffTimer:0,consumeTimer:0,consumeHeal:0,hookClock:8,rangedDamage:profile.rangedDamage||0,rangedClock:1+Math.random()*1.5,burrowed:kind==='burrower',emerged:kind!=='burrower',burrowTimer:2+Math.random()*2,hp:enemyHp,maxHp:enemyHp,speed:enemySpeed,hit:0,phase:Math.random()*6,parts:z.children,bossId:campaignBoss?.id||'horde',bossName:campaignBoss?.name||'Главарь орды',bossDamage,abilityClock:4};if(kind==='boss'&&campaignBoss){const bossLabel=$('#boss-hud')?.querySelector('.boss-hud-head span');if(bossLabel)bossLabel.textContent=campaignBoss.name.toUpperCase()+' · '+campaignBoss.ability.toUpperCase()+(campaignBoss.difficulty?' · '+campaignBoss.difficulty:'');playSfx('boss');}
  if(kind==='burrower'){z.position.y=-.58;z.visible=false;}scene.add(z);zombies.push(z);
 }
 function darken(material){return material;}
