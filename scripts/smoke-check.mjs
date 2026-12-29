@@ -37,7 +37,7 @@ for (const oldName of ['Кохова','Кривошеева','Косинец','�
 for (const newName of ['Конговая','Кривошумова','Космолёд','Журавельская','Логинатор','Мазелина','Корноух','ДымДымыч','Химозавр','Червяшкина']) assert.ok(source.includes(newName), `Fictional character name must exist: ${newName}`);
 assert.ok(idSet.has('boss-hud'), 'Boss mode must expose a dedicated health HUD');
 assert.match(source, /function hasSpecialAbility\(\)\{return selected\.id==='smolyakov'\|\|selected\.id==='timofey'\|\|selected\.id==='german'\|\|selected\.id==='felix'\|\|selected\.id==='metlitsky';\}/, 'Only legendary and secret fighters may use special abilities');
-assert.match(source, /if\(selected\.id==='timofey'\)\{if\(now-lastShot<850\)/, 'Timofey must have a melee attack instead of firearm shooting');
+assert.match(source, /if\(selected\.id==='timofey'\)\{const meleeWeapon=weapon\(\);if\(now-lastShot<meleeWeapon\.rate\)/, 'Timofey must have a melee attack instead of firearm shooting');
 assert.match(source, /state\.pathProgress\+\+;/, 'Each victory must advance Path of Glory');
 assert.match(source, /pathReward=750/, 'Path of Glory milestone must grant its reward');
 
