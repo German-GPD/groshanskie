@@ -110,8 +110,8 @@ for(const item of [...fighters,...weapons])if(item.price>0)item.price=Math.ceil(
 const defaults = {gameMode:'survival',pathProgress:0,campaignCompleted:0,campaignLevel:1,map:'quarantine',nickname:'Боец Грошанских',coins:200,stars:0,wins:0,kills:0,cratesOpened:0,claimedMissions:[],difficulty:'normal',ownedWeapons:['ak'],weapon:'ak',ownedFighters:['klimov'],fighter:'klimov',freeCrates:0,dust:0,fighterUpgrades:{},dailyMissionDay:null,dailyMissionProgress:{},summerUnlocked:false,summerCompleted:0,summerLevel:1,fullControlUnlocked:false};
 const difficultyModes={easy:{label:'Лёгкая',spawn:.78,hp:.82,speed:.84,damage:.78,reward:.8,playerHp:1.15,desc:'Меньше заражённых, медленнее орда и больше здоровья.'},normal:{label:'Нормальная',spawn:1,hp:1,speed:1,damage:1,reward:1,playerHp:1,desc:'Сбалансированная сложность для обычного прохождения.'},hard:{label:'Тяжёлая',spawn:1.28,hp:1.22,speed:1.16,damage:1.2,reward:1.5,playerHp:.9,desc:'Орда быстрее и опаснее, зато награда выше.'}};
 const difficultySettings=()=>difficultyModes[state.difficulty]||difficultyModes.normal;
-const dailyMissionSet=getDailyMissionSet();
-const missions=dailyMissionSet.missions.map(m=>({...m,id:dailyMissionSet.day+'-'+m.id,progress:()=>Math.min(m.target,Number(state.dailyMissionProgress?.[m.id]||0))}));
+let dailyMissionSet=getDailyMissionSet();
+let missions=dailyMissionSet.missions.map(m=>({...m,id:dailyMissionSet.day+'-'+m.id,progress:()=>Math.min(m.target,Number(state.dailyMissionProgress?.[m.id]||0))}));
 let state;
 try { state=normalizeAccountState(JSON.parse(localStorage.getItem(STORAGE)||'{}')); } catch { state=normalizeAccountState(defaults); }
 if(state.dailyMissionDay!==dailyMissionSet.day){state.dailyMissionDay=dailyMissionSet.day;state.dailyMissionProgress={};state.claimedMissions=[];}
@@ -192,6 +192,11 @@ function renderCatalog(){
   $('#weapon-list').innerHTML=weapons.map(w=>{const owned=state.ownedWeapons.includes(w.id),active=state.weapon===w.id;return '<article class="catalog-card"><div class="item-mark">'+w.mark+'</div><h3>'+w.name+'</h3><p>'+w.rarity+' · Урон '+w.damage+' · '+(w.pellets||1)+' снаряд(а)</p><div class="item-foot"><span class="price">'+(owned?'В СОБСТВЕННОСТИ':w.price.toLocaleString('ru-RU')+' ◈')+'</span><button class="small-btn '+(active?'equipped':'')+'" data-weapon="'+w.id+'">'+(active?'Выбрано':owned?'Экипировать':'Купить')+'</button></div></article>';}).join('');
   $('#fighter-list').innerHTML=fighters.filter(f=>!f.secret||state.ownedFighters.includes(f.id)).map(f=>{const owned=state.ownedFighters.includes(f.id),active=state.fighter===f.id,level=state.fighterUpgrades?.[f.id]?.level||1,key=rarityKey(f.rarity),cost=level===5?AWAKENING_COST[key]:{coins:UPGRADE_COSTS[key][level-1]||0,dust:0},upgradeLabel=level===6?'ОРУЖИЕ 6/5 · МАКС':level===5?'ПРОБУДИТЬ · '+cost.dust+' ✧ + '+cost.coins+' ◈':'УЛУЧШИТЬ '+(level+1)+'/5 · '+cost.coins+' ◈';return '<article class="catalog-card"><div class="item-mark">'+f.mark+'</div><h3>'+f.name+'</h3><p>'+f.rarity+' · '+f.hp+' HP · Скорость '+(f.speedRating?f.speedRating+'/5':f.speed)+' · Урон ×'+f.damage+' · Защита '+f.armor+'%<br>Способность: '+f.ability+'<br>'+f.desc+(f.weaponConfig?'<br>Личное оружие: '+f.weaponConfig.name+' · '+level+'/5':'')+'</p><div class="item-foot"><span class="price">'+(owned?'В СОБСТВЕННОСТИ':f.price.toLocaleString('ru-RU')+' ◈')+'</span><button class="small-btn '+(active?'equipped':'')+'" data-fighter="'+f.id+'">'+(active?'Выбран':owned?'Выбрать':'Купить')+'</button></div>'+(f.weaponConfig&&owned?'<div class="item-foot"><span class="price">'+(level===6?'ПРОБУЖДЕНО':'ПРОГРЕССИЯ '+level+'/5')+'</span><button class="small-btn" data-upgrade-fighter="'+f.id+'" '+(level===6?'disabled':'')+'>'+upgradeLabel+'</button></div>':'')+'</article>';}).join('');
 }
+function refreshDailyMissions(){
+ const next=getDailyMissionSet();if(next.day===dailyMissionSet.day)return;
+ dailyMissionSet=next;missions=next.missions.map(m=>({...m,id:next.day+'-'+m.id,progress:()=>Math.min(m.target,Number(state.dailyMissionProgress?.[m.id]||0))}));
+ state.dailyMissionDay=next.day;state.dailyMissionProgress={};state.claimedMissions=[];save();renderMissions();toast('ЕЖЕДНЕВНЫЕ ЗАДАНИЯ ОБНОВЛЕНЫ · 12:00 МСК');
+}
 function renderMissions(){const root=$('#mission-list');if(!root)return;root.innerHTML=missions.map(m=>{const progress=Math.min(m.target,m.progress()),done=progress>=m.target,claimed=state.claimedMissions.includes(m.id);return '<article class="mission-card"><div class="mission-top"><span class="mission-kicker">ЗАДАНИЕ</span><span class="mission-reward">+'+m.reward+' ◈</span></div><h3>'+m.title+'</h3><p>'+m.desc+'</p><div class="mission-progress"><i style="width:'+(progress/m.target*100)+'%"></i></div><div class="mission-bottom"><span>'+progress+' / '+m.target+'</span><button class="small-btn" data-claim-mission="'+m.id+'" '+(!done||claimed?'disabled':'')+'>'+(claimed?'Получено':done?'Забрать':'В процессе')+'</button></div></article>';}).join('');}
 function showCrateAnimation(message){
  let layer=document.getElementById('crate-opening');
@@ -244,6 +249,7 @@ $('#reset-save').addEventListener('click',()=>{if(confirm('Удалить вес
 $('#leave-game').addEventListener('click',()=>{if(game){game.leave();game=null;}showView('home');});
 renderHeader();renderCatalog();renderMissions();renderDifficulty();renderMaps();loadCommunityMaps();renderCampaign();
 initSettings();
+setInterval(refreshDailyMissions,30000);
 
 function normalizeAccountState(source){
  const next={...defaults,...(source&&typeof source==='object'&&!Array.isArray(source)?source:{})};
