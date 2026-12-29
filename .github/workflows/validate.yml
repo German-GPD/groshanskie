@@ -21,10 +21,12 @@ jobs:
         with:
           node-version: 22
       - name: Check game source syntax
-        run: node --check src/main.js && node --check src/campaign.js && node --check src/zombies.js && node --check src/map-editor.js
+        run: node --check src/main.js && node --check src/campaign.js && node --check src/zombies.js && node --check src/map-editor.js && node --check src/v4-systems.js && node --check scripts/v4-systems-check.mjs
       - name: Run game smoke checks
         run: node scripts/smoke-check.mjs
       - name: Run campaign unit checks
         run: node scripts/campaign-check.mjs
       - name: Run zombie archetype checks
         run: node scripts/zombie-check.mjs
+      - name: Run version 4 system checks
+        run: node scripts/v4-systems-check.mjs
