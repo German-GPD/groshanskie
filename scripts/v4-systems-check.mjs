@@ -8,7 +8,7 @@ const poor=upgradeWeaponProgress(5,'Редкий',999,150);assert.equal(poor.ok,
 assert.equal(upgradeWeaponProgress(1,'Редкий',120).level,2);
 assert.equal(getCrateDust('field',0),1);assert.equal(getCrateDust('field',.999),10);
 assert.equal(getCrateDust('tactical',0),11);assert.equal(getCrateDust('tactical',.999),30);
-const summer=buildSummerCampaign();assert.equal(summer.length,90);assert.equal(summer[0].date,'2027-06-01');assert.equal(summer.at(-1).date,'2027-08-31');
+const summer=buildSummerCampaign();assert.equal(summer.length,90);assert.equal(summer.filter(x=>x.boss).length,10,'All nine returning bosses and the final Kohova must return as aliens');assert.ok(summer.filter(x=>x.boss).every(x=>x.boss.alien===true),'Returning bosses must be marked as alien faction');assert.equal(summer[0].date,'2027-06-01');assert.equal(summer.at(-1).date,'2027-08-31');
 assert.deepEqual(summer[89].finale.map(x=>x.hp),[30000,20000]);assert.equal(summer[89].boss.id,'kohova-alien');assert.ok(summer.every(x=>x.reward%1===0&&x.enemyFaction==='alien'));
 const noonUtc=Date.parse('2027-06-01T09:00:00Z');assert.equal(getMoscowDayKey(noonUtc),'2027-06-01');assert.equal(getMoscowDayKey(Date.parse('2027-06-01T08:59:00Z')),'2027-05-31','Daily reset must not happen before 12:00 Moscow time');
 const daily=getDailyMissionSet(noonUtc);assert.equal(daily.missions.length,3);assert.equal(daily.day,'2027-06-01');
