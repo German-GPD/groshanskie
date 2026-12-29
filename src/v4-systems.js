@@ -33,7 +33,10 @@ export function buildSummerCampaign(){
  return levels;
 }
 export function getMoscowDayKey(timestamp=Date.now()){
- return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(timestamp));
+ const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date(timestamp));
+ const value=Object.fromEntries(parts.map(part=>[part.type,part.value]));
+ const date=new Date(Date.UTC(Number(value.year),Number(value.month)-1,Number(value.day))-(Number(value.hour)<12?DAY_MS:0));
+ return date.toISOString().slice(0,10);
 }
 export function getDailyMissionSet(timestamp=Date.now()){
  const day=getMoscowDayKey(timestamp),seed=Number(day.replaceAll('-',''));
