@@ -133,6 +133,8 @@ assert.match(source, /МЯСНИК · КРОВАВЫЙ РЁВ/, 'Butcher must en
 assert.match(source, /ЯЩИК ПОМОЩИ · БОЕПРИПАСЫ ПОПОЛНЕНЫ/, 'Supply drops must include ammunition');
 assert.match(source, /function playSfx\(/, 'Gameplay must have a lightweight sound system');
 assert.match(source, /function startBossMusic\(/, 'Boss encounters must switch to an ominous music layer');
+assert.match(source, /bossHud\.hidden=!\(isBossMode\|\|Boolean\(campaignBoss\)\)\|\|!boss;/, 'Campaign boss fights must display the boss health bar');
+assert.match(source, /m\.description\|\|m\.desc/, 'Daily mission descriptions must render from the v4 mission schema');
 assert.match(source, /cricket:\[2100,1450/, 'School maps must include occasional cricket ambience');
 assert.match(source, /if\(kind==='boss'\)startBossMusic\(\)/, 'Every boss encounter must start its dedicated music');
 assert.match(source, /function playSfx\(kind,weaponId='ak'\)\{\s*if\(!audioSettings\.sfxEnabled\|\|audioSettings\.sfxVolume<=0\)return;/, 'Gameplay sound effects must respect the SFX toggle and volume');
