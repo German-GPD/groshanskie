@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { buildCampaignLevels, getCampaignScaling, getCampaignWave } from './campaign.js';
 import { chooseCampaignZombieKind, getZombieArchetype } from './zombies.js';
 import { initMapTools, validateCommunityMap } from './map-editor.js';
-import { V4_FIGHTERS, getCrateDust } from './v4-systems.js';
+import { V4_FIGHTERS, getCrateDust, getDailyMissionSet } from './v4-systems.js';
 const SETTINGS_KEY='groshanskie_settings_v1';
 const SETTINGS_DEFAULTS={musicEnabled:true,musicVolume:22,sfxEnabled:true,sfxVolume:65,graphicsQuality:'auto',graphicsResolution:'auto',language:'ru'};
 const clampSetting=value=>Math.max(0,Math.min(100,Math.round(Number(value)||0)));
@@ -105,12 +105,14 @@ const fighters = [
 ];
 fighters.push(...V4_FIGHTERS.map((f,index)=>({id:f.id,name:f.name,rarity:f.rarity,price:f.rarity==='Редкий'?5200:f.rarity==='Эпический'?9800:18500,desc:'Новый боец версии 4.0.0. Индивидуальное оружие: '+f.weapon.name+'.',mark:['С','Ю','М','Ч','Т','К'][index],hp:f.hp,speed:f.speed,color:[0x52636c,0x76513f,0x315c76,0x4c5a50,0x5e5147,0x485d69][index],damage:1,armor:f.rarity==='Редкий'?12:f.rarity==='Эпический'?18:22,ability:f.ability?.name||'Нет',style:'soldier',weaponConfig:{...f.weapon,id:'v4-'+f.id,rarity:f.rarity,mark:f.weapon.name.slice(0,2).toUpperCase()}})));
 for(const item of [...fighters,...weapons])if(item.price>0)item.price=Math.ceil(item.price*1.2/100)*100;
-const defaults = {gameMode:'survival',pathProgress:0,campaignCompleted:0,campaignLevel:1,map:'quarantine',nickname:'Боец Грошанских',coins:200,stars:0,wins:0,kills:0,cratesOpened:0,claimedMissions:[],difficulty:'normal',ownedWeapons:['ak'],weapon:'ak',ownedFighters:['klimov'],fighter:'klimov',freeCrates:0,dust:0,fullControlUnlocked:false};
+const defaults = {gameMode:'survival',pathProgress:0,campaignCompleted:0,campaignLevel:1,map:'quarantine',nickname:'Боец Грошанских',coins:200,stars:0,wins:0,kills:0,cratesOpened:0,claimedMissions:[],difficulty:'normal',ownedWeapons:['ak'],weapon:'ak',ownedFighters:['klimov'],fighter:'klimov',freeCrates:0,dust:0,dailyMissionDay:null,dailyMissionProgress:{},fullControlUnlocked:false};
 const difficultyModes={easy:{label:'Лёгкая',spawn:.78,hp:.82,speed:.84,damage:.78,reward:.8,playerHp:1.15,desc:'Меньше заражённых, медленнее орда и больше здоровья.'},normal:{label:'Нормальная',spawn:1,hp:1,speed:1,damage:1,reward:1,playerHp:1,desc:'Сбалансированная сложность для обычного прохождения.'},hard:{label:'Тяжёлая',spawn:1.28,hp:1.22,speed:1.16,damage:1.2,reward:1.5,playerHp:.9,desc:'Орда быстрее и опаснее, зато награда выше.'}};
 const difficultySettings=()=>difficultyModes[state.difficulty]||difficultyModes.normal;
-const missions=[{id:'kills-25',title:'Зачистка',desc:'Убей 25 заражённых',target:25,reward:250,progress:()=>state.kills},{id:'wins-2',title:'Дожить до рассвета',desc:'Выиграй 2 раунда',target:2,reward:400,progress:()=>state.wins},{id:'crates-3',title:'Снабжение',desc:'Открой 3 ящика',target:3,reward:300,progress:()=>state.cratesOpened}];
+const dailyMissionSet=getDailyMissionSet();
+const missions=dailyMissionSet.missions.map(m=>({...m,id:dailyMissionSet.day+'-'+m.id,progress:()=>Math.min(m.target,Number(state.dailyMissionProgress?.[m.id]||0))}));
 let state;
 try { state=normalizeAccountState(JSON.parse(localStorage.getItem(STORAGE)||'{}')); } catch { state=normalizeAccountState(defaults); }
+if(state.dailyMissionDay!==dailyMissionSet.day){state.dailyMissionDay=dailyMissionSet.day;state.dailyMissionProgress={};state.claimedMissions=[];}
 const save=()=>{try{const snapshot=JSON.stringify(state);localStorage.setItem(activeAccount?'groshanskie_account_save_'+activeAccount:STORAGE,snapshot);}catch(error){console.warn('Не удалось сохранить прогресс:',error);}renderHeader();};
 const creatorStick={id:'creator-stick',name:'Палка CREATOR',rarity:'Секретное',price:0,damage:999999,rate:420,spread:0,mag:999999,reserve:999999,reload:0,speed:0,mark:'✦',creatorOnly:true};
 const weapon=()=>{const selectedFighter=fighters.find(x=>x.id===state.fighter);if(selectedFighter?.weaponConfig)return selectedFighter.weaponConfig;return state.weapon==='creator-stick'&&state.fighter==='german'?creatorStick:weapons.find(x=>x.id===state.weapon)||weapons[0];};
@@ -240,7 +242,7 @@ function normalizeAccountState(source){
  if(!difficultyModes[next.difficulty])next.difficulty='normal';
  if(!mapDefinitions.some(m=>m.id===next.map)&&!(typeof next.map==='string'&&/^custom:[a-z0-9-]{2,48}$/.test(next.map)))next.map='quarantine';
  if(!['survival','boss','campaign'].includes(next.gameMode))next.gameMode='survival';
- next.coins=count(next.coins);next.dust=count(next.dust);next.stars=count(next.stars);next.wins=count(next.wins);next.kills=count(next.kills);next.cratesOpened=count(next.cratesOpened);next.freeCrates=count(next.freeCrates);
+ next.coins=count(next.coins);next.dust=count(next.dust);next.dailyMissionProgress=next.dailyMissionProgress&&typeof next.dailyMissionProgress==='object'&&!Array.isArray(next.dailyMissionProgress)?next.dailyMissionProgress:{};next.stars=count(next.stars);next.wins=count(next.wins);next.kills=count(next.kills);next.cratesOpened=count(next.cratesOpened);next.freeCrates=count(next.freeCrates);
  next.campaignCompleted=cursed?count(next.campaignCompleted):Math.min(campaignLevels.length,count(next.campaignCompleted));next.campaignLevel=cursed?Math.max(1,Math.min(campaignLevels.length,Math.abs(count(next.campaignLevel))||1)):Math.max(1,Math.min(campaignLevels.length,count(next.campaignLevel)||1));
  next.pathProgress=cursed?count(next.pathProgress):Math.min(4,count(next.pathProgress));next.nickname=String(next.nickname||defaults.nickname).slice(0,20);
  next.fullControlUnlocked=next.adminAccount===true&&next.fullControlUnlocked===true;
@@ -731,7 +733,7 @@ function darken(material){return material;}
  function hasSpecialAbility(){return selected.id==='smolyakov'||selected.id==='timofey'||selected.id==='german'||selected.id==='felix'||selected.id==='metlitsky';}
  function useAbility(){
   if(!hasSpecialAbility()||abilityCooldown>0||!running||paused||finished)return;
-  abilityCooldown=selected.id==='metlitsky'?22:15;
+  abilityCooldown=selected.id==='metlitsky'?22:15;state.dailyMissionProgress.ability=(Number(state.dailyMissionProgress.ability)||0)+1;
   if(selected.id==='felix'){const restored=Math.min(65,maxHp-hp);hp+=restored;const center=player.position.clone();burst(center);for(let i=zombies.length-1;i>=0;i--){const z=zombies[i],delta=new THREE.Vector3().subVectors(z.position,center),dist=delta.length();if(dist<3.8){z.userData.hp-=35;delta.normalize();z.position.addScaledVector(delta,1.4);if(z.userData.hp<=0&&removeZombieAt(i))return;}}toast('МЕДИЦИНСКИЙ ИМПУЛЬС · +'+restored+' HP');}else if(selected.id==='smolyakov'){
    const center=player.position.clone();burst(center);
    for(let i=zombies.length-1;i>=0;i--){
@@ -784,6 +786,9 @@ function endGame(title,desc,win){
   finished=true;running=false;mouseDown=false;touchFire=false;releaseInputs();playSfx(win?'win':'hit');
   if(activeAccount==='admin'){const logs=Array.isArray(state.levelLogs)?state.levelLogs:[];logs.unshift({at:new Date().toISOString(),level:campaignStage?.level||null,mode:campaignBoss?'boss':(state.gameMode||'survival'),map:selectedMap.id,result:win?'win':'loss',kills,duration:Math.max(0,Math.round(roundDuration-time))});state.levelLogs=logs.slice(0,100);}
   if(win){
+    state.dailyMissionProgress.survivor=(Number(state.dailyMissionProgress.survivor)||0)+1;
+    if(isBossMode)state.dailyMissionProgress.boss=(Number(state.dailyMissionProgress.boss)||0)+1;
+    if(campaignStage&&!campaignBoss)state.dailyMissionProgress.campaign=(Number(state.dailyMissionProgress.campaign)||0)+1;
     state.wins++;state.stars+=5;
     const reward=Math.round((10+kills*2)*mode.reward);state.coins+=reward;state.pathProgress++;
     let pathReward=0;if(state.pathProgress>=5){state.pathProgress=0;pathReward=750;state.coins+=pathReward;}
@@ -797,6 +802,7 @@ function endGame(title,desc,win){
     }
     toast('Победа! +5 звёзд, '+reward+' монет'+(campaignReward?' · Кампания +'+campaignReward:'')+(pathReward?' · Путь славы +'+pathReward:'')+'.');
   }else toast('Бой окончен. Убийств: '+kills);
+  state.dailyMissionProgress['alien-hunt']=(Number(state.dailyMissionProgress['alien-hunt'])||0)+kills;
   state.kills+=kills;save();renderHeader();renderMissions();renderCampaign();renderAdminLevelLogs();
   overlay(title,desc,win?'MISSION COMPLETE':'MISSION FAILED','Ещё раз');
   const card=$('#game-overlay .overlay-card');
