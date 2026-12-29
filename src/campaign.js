@@ -35,5 +35,5 @@ export function getCampaignWave(elapsed,duration=100){
 }
 export function getCampaignScaling(stage,wave=1){
   const score=getCampaignMonthDifficulty(stage),waveStep=Math.max(0,Math.min(4,Math.floor(wave)-1));
-  return {score,hp:1+score*.085,damage:1+score*.06,speed:1+score*.025,spawn:1+score*.055+waveStep*.18,intelligence:1+score*.075};
+  return {score,hp:1+score*.045,damage:1+score*.035,speed:1+score*.015,spawn:1+score*.025+waveStep*.12,intelligence:1+score*.04};
 }
