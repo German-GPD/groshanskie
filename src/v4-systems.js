@@ -29,7 +29,7 @@ export function buildSummerCampaign(){
  const start=Date.UTC(2027,5,1),end=Date.UTC(2027,7,31),skip=new Set(['2027-06-20','2027-07-18']),levels=[];
  for(let t=start;t<=end;t+=DAY_MS){const date=new Date(t).toISOString().slice(0,10);if(skip.has(date))continue;levels.push({level:levels.length+1,date,reward:Math.round((60+levels.length*12)*3),enemyFaction:'alien'});}
  if(levels.length!==90)throw new Error('Summer campaign must contain exactly 90 levels');
- levels[89]={...levels[89],finale:[{id:'kohova-alien',name:'Кохова',hp:30000},{id:'ufo',name:'Летающая тарелка',hp:20000}]};
+ levels[89]={...levels[89],season:'summer',boss:{id:'kohova-alien',name:'Кохова',hp:30000,damage:38,speed:.9,ability:'Инопланетный натиск'},finale:[{id:'kohova-alien',name:'Кохова',hp:30000},{id:'ufo',name:'Летающая тарелка',hp:20000,damage:32,speed:1.15,ability:'Орбитальный залп'}]};
  return levels;
 }
 export function getMoscowDayKey(timestamp=Date.now()){
