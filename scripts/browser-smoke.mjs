@@ -33,8 +33,10 @@ try {
   await page.locator('#play-as-guest').click();
   await page.waitForFunction(() => document.querySelector('#account-gate')?.style.display === 'none', null, { timeout:10000 });
   await page.locator('#guest-warning-ok').click();
-  await page.locator('.nav-btn[data-view="armory"]').click();
-  await page.waitForFunction(() => document.querySelector('#view-armory')?.classList.contains('active'));
+  assert.equal(await page.locator('.nav-btn[data-view="armory"]').isVisible(), false, 'Legacy armory must be hidden after personal weapon migration');
+  assert.equal(await page.locator('#open-armory').isVisible(), false, 'Legacy armory shortcut must be hidden');
+  await page.locator('.nav-btn[data-view="fighters"]').click();
+  await page.waitForFunction(() => document.querySelector('#view-fighters')?.classList.contains('active'));
   for (const view of ['fighters','crates','missions','campaign','difficulty','records','cheats','settings']) {
     await page.locator('.nav-btn[data-view="' + view + '"]').click();
     await page.waitForFunction(name => document.querySelector('#view-' + name)?.classList.contains('active'), view);
