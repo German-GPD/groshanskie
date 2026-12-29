@@ -27,7 +27,7 @@ assert.match(source, /if\(isBossMode&&!bossSpawned\)spawnZombie\(true,'boss'\)/,
 assert.match(source, /z\.userData\.bossRushTimer=1\.6;z\.userData\.speed=z\.userData\.baseSpeed\*2\.6;/, 'Loginova rush must use a frame-managed timer rather than an unmanaged timeout');
 assert.match(source, /if\(z\.userData\.bossRushTimer>0\)\{z\.userData\.bossRushTimer=Math\.max\(0,z\.userData\.bossRushTimer-dt\);if\(z\.userData\.bossRushTimer===0\)z\.userData\.speed=z\.userData\.baseSpeed;\}/, 'Boss rush must always restore its original speed after the timed phase');
 assert.match(source, /if\(isBlocked\(player\.position\.x,player\.position\.z,\.43\)\)\{player\.position\.x=lastSafePlayer\.x/, 'Player position must be restored if horde pressure pushes it into geometry');
-assert.match(source, /secondaryClock=id==='kohova'\?10:id==='krivosheeva'\?20:14/, 'Krivosheeva must have a slower secondary summon cycle');
+assert.match(source, /secondaryClock=id==='kohova'\|\|id==='kohova-alien'\|\|id==='ufo'\?10:id==='krivosheeva'\?20:14/, 'Krivosheeva must have a slower secondary summon cycle');
 assert.match(source, /campaignBoss\?\.hp\|\|1850\)\*1\.8/, 'Boss health must be substantially increased for multi-ability fights');
 assert.match(source, /if\(isBossMode\)endGame\('Время вышло\.'/, 'Boss mode timeout must be a loss');
 assert.match(source, /boss-health-fill/, 'Boss mode must update its health bar');
