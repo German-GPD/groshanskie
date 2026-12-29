@@ -139,13 +139,13 @@ assert.match(source, /createBloodCloud\(/, 'Butcher blood clouds must be impleme
 assert.match(source, /acidArmorDebuff=8/, 'Spitter acid fan must weaken player armor');
 
 assert.match(source, /campaignBoss\?\.id==='krivosheeva'\?Math\.max\(1\.25,\(2\.4-time\*\.004\)\/mode\.spawn\)/, 'Krivosheeva encounter must have a reduced ambient spawn rate');
-assert.match(source, /else if\(id==='krivosheeva'\)\{spawnZombie\(false,'runner'\);toast/, 'Krivosheeva primary summon must create only one runner');
-assert.match(source, /if\(id==='krivosheeva'\)\{spawnZombie\(false,'runner'\);\}else\{spawnZombie\(false,'runner'\);spawnZombie\(false,'runner'\);\}/, 'Krivosheeva secondary summon must create only one runner');
+assert.match(source, /else if\(id==='krivosheeva'\)\{createAcidPuddle\(player\.position\.x,player\.position\.z\)/, 'Krivosheeva must create a targeted hazard instead of adding minions');
+assert.match(source, /УСКОРЕННЫЙ НАТИСК/, 'Boss secondary attacks must use a distinct rush pattern rather than spawning minions');
 assert.match(source, /acidPuddles\.push\(\{mesh,x,z,life:6,tick:2\}\)/, 'Acid puddle must tick once every two seconds');
 assert.match(source, /hp-=7\.5\*\(1-selected\.armor\/100\)/, 'Spitter close acid attack damage must be halved');
 assert.match(source, /damage:z\.userData\.rangedDamage\|\|15/, 'Spitter projectile default damage must be halved');
-assert.match(source, /spawnZombie\(false,'brute'\);spawnZombie\(false,'runner'\)/, 'Boss summons must respect the normal zombie cap to prevent runaway horde growth');
-assert.match(source, /spawnZombie\(false,'burrower'\)/, 'Chervyakova support summons must respect the normal zombie cap');
+assert.ok(!source.includes('spawnZombie(false'), 'Boss abilities must not add ordinary minions to boss encounters');
+assert.match(source, /РЕГЕНЕРАЦИЯ И КИСЛОТНАЯ ЗОНА/, 'Chervyakova must use regeneration and a ground hazard instead of a support summon');
 
 assert.match(source, /Math\.ceil\(item\.price\*1\.2\/100\)\*100/, 'Paid fighter and weapon prices must be rebalanced');
 assert.match(source, /stadium=new THREE\.Mesh/, 'Gymnasium map must include a stadium');
